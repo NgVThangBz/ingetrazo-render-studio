@@ -22,16 +22,16 @@ def build(glass):
     sc.render.engine = "BLENDER_EEVEE"
     sc.render.resolution_x, sc.render.resolution_y = 160, 90
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
-    def mat(c, alpha=1.0):
-        m = bpy.data.materials.new("m"); m.use_nodes = True
+    def mat(c, alpha=1.0, name="m"):
+        m = bpy.data.materials.new(name); m.use_nodes = True
         b = m.node_tree.nodes["Principled BSDF"]; b.inputs[0].default_value = c; b.inputs["Alpha"].default_value = alpha
         return m
     def box(loc, size, m):
         bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object; o.scale = size; o.data.materials.append(m)
-    bpy.ops.mesh.primitive_plane_add(size=400); bpy.context.object.data.materials.append(mat((0.4, 0.5, 0.4, 1)))
-    box((0, 20, 2), (6, 2, 4), mat((0.8, 0.2, 0.2, 1)))                       # a wall 20 m ahead
+    bpy.ops.mesh.primitive_plane_add(size=400); bpy.context.object.data.materials.append(mat((0.4, 0.5, 0.4, 1), name="Ground"))
+    box((0, 20, 2), (6, 2, 4), mat((0.8, 0.2, 0.2, 1), name="Wall"))                       # a wall 20 m ahead
     if glass:
-        box((0, 8, 2), (6, 0.1, 4), mat((0.8, 0.9, 1, 1), 0.25))                # a pane 8 m ahead, in front of it
+        box((0, 8, 2), (6, 0.1, 4), mat((0.8, 0.9, 1, 1), 0.25, name="Pane"))                # a pane 8 m ahead, in front of it
     bpy.ops.object.camera_add(location=(0, 0, 2), rotation=(math.radians(90), 0, 0)); sc.camera = bpy.context.object
     sc.render.filepath = os.path.join(OUT, "pic.png")
     return sc
@@ -48,7 +48,13 @@ ok(depth.shape == (90, 160), f"the size of the picture ({depth.shape})")
 ok(abs(float(depth[45, 80]) - 19.0) < 0.2, f"the wall in the middle is 19 m (the wall's face, {float(depth[45, 80]):.2f})")
 ok(float(depth[0, 0]) > 1e8, "the sky has no distance")
 ok(float(depth[85, 80]) < 15.0, f"the ground at the foot of the picture is nearer than the wall ({float(depth[85, 80]):.1f} m)")
-ok(d.files == ["depth"], "no glass: no second depth")
+ok("solid" not in d.files, "no glass: no second depth")
+ok("ids" in d.files and d["ids"].shape == (90, 160) and d["ids"].dtype == np.int16, "which material each pixel shows, as small numbers")
+names = list(d["names"])
+ok(sorted(names) == ["Ground", "Wall"], f"…and the materials' names ({names})")
+ids = d["ids"]
+ok(names[ids[45, 80] - 1] == "Wall" and names[ids[85, 80] - 1] == "Ground" and ids[0, 0] == 0, "…the wall is the wall, the ground the ground, the sky nothing")
+ok(set(np.unique(ids)) <= {0, 1, 2} and len(np.unique(ids)) == 3, "…and no edge is a blend of two materials")
 ok(before == (sc.render.filepath, sc.render.image_settings.file_format, getattr(sc.render, "use_compositing", None), sc.eevee.taa_render_samples), "the scene is as it was")
 ok(not [n for n in bpy.data.node_groups if "depth" in n.name], "no node group left behind")
 ok(not os.path.exists(os.path.join(OUT, "_depth.exr")), "no temporary file left")
@@ -60,6 +66,11 @@ d = np.load(studio["depth_file"](png))
 ok("solid" in d.files, "glass: a second depth is kept")
 ok(abs(float(d["depth"][45, 80]) - 19.0) < 0.2, "the first depth looks through the glass to the wall")
 ok(abs(float(d["solid"][45, 80]) - 7.95) < 0.2, f"the second stops at the glass ({float(d['solid'][45, 80]):.2f} m)")
+ids = d["ids"]; names = list(d["names"])
+ok(names[ids[45, 80] - 1] == "Pane", "glass: the pane is a material of its own to pick, though the render looks through it")
+ok(not [m for m in bpy.data.materials if m.name.startswith("rs_id_")], "the flat materials are gone")
+ok(all(s.material is not None and not s.material.name.startswith("rs_id_") for o in bpy.data.objects if o.type == "MESH" for s in o.material_slots), "every object has its own materials back")
+ok(sc.render.film_transparent is False and sc.render.filter_size > 0.5, "the render settings are as they were")
 pane = [m for m in bpy.data.materials if m.use_nodes and m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value < 0.5 or abs(m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value - 0.25) < 1e-6]
 ok(len(pane) == 1, "the glass is as clear as it was after the second depth")
 sys.exit(1 if fails else 0)

@@ -5391,6 +5391,73 @@ def _render_depth(scene):
         bpy.data.node_groups.remove(ng)
 
 
+def _render_ids(scene):
+    """One quick render of which material each pixel shows: every material is swapped for a flat emission of its own number (so a pane of
+    glass counts as a solid, and no edge is blended with its neighbour), rendered raw. Returns ``(ids, names)``: ``ids`` an H×W int16 array,
+    rows from the top, 0 where nothing is (the sky); ``names[i - 1]`` is the material numbered ``i``. The scene is left as it was found."""
+    import numpy as np
+    order = []
+    for obj in bpy.data.objects:
+        if obj.type == "MESH":
+            for slot in obj.material_slots:
+                if slot.material is not None and slot.material not in order:
+                    order.append(slot.material)
+    if not order:
+        return None
+    r, vs = scene.render, scene.view_settings
+    keep = (r.filepath, r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode, r.film_transparent,
+            r.filter_size, r.dither_intensity, getattr(r, "use_compositing", None), vs.view_transform, vs.look,
+            getattr(scene.eevee, "taa_render_samples", None), getattr(getattr(scene, "cycles", None), "samples", None))
+    tmp = os.path.join(os.path.dirname(r.filepath) or HERE, "_ids.exr")
+    flat, held = {}, []
+    try:
+        for number, mat in enumerate(order, 1):
+            f = bpy.data.materials.new(f"rs_id_{number}")
+            f.use_nodes = True
+            tree = f.node_tree
+            tree.nodes.clear()
+            em, out = tree.nodes.new("ShaderNodeEmission"), tree.nodes.new("ShaderNodeOutputMaterial")
+            em.inputs["Strength"].default_value = float(number)
+            em.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+            tree.links.new(em.outputs[0], out.inputs[0])
+            flat[mat] = f
+        for obj in bpy.data.objects:
+            if obj.type == "MESH":
+                for slot in obj.material_slots:
+                    if slot.material in flat:
+                        held.append((slot, slot.material))
+                        slot.material = flat[slot.material]
+        r.film_transparent = True
+        r.filter_size = 0.0
+        r.dither_intensity = 0.0
+        vs.view_transform, vs.look = "Standard", "None"
+        if hasattr(r, "use_compositing"):
+            r.use_compositing = False
+        r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode = "OPEN_EXR", "32", "RGBA"
+        r.filepath = tmp
+        core["set_samples"](scene, 1)
+        bpy.ops.render.render(write_still=True)
+        ids = np.rint(_read_pixels(tmp)[..., 0]).astype(np.int16)
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return ids, [str(m.get("ingetrazo_material") or m.name) for m in order]
+    finally:
+        for slot, mat in held:
+            slot.material = mat
+        for f in flat.values():
+            bpy.data.materials.remove(f)
+        (r.filepath, r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode, r.film_transparent,
+         r.filter_size, r.dither_intensity, ucomp, vs.view_transform, vs.look, eevee_samples, cycles_samples) = keep
+        if ucomp is not None:
+            r.use_compositing = ucomp
+        if eevee_samples is not None:
+            scene.eevee.taa_render_samples = eevee_samples
+        if cycles_samples is not None:
+            scene.cycles.samples = cycles_samples
+
+
 def save_depth(scene, png):
     """After the final picture: its depth, and the depth with every see-through material made opaque (which stops at a pane of glass
     where the render's own looks through it), in :func:`depth_file`. Never stops a render: without it the picture has no distance
@@ -5419,8 +5486,15 @@ def save_depth(scene, png):
                     sock.default_value = value
             if np.any(solid < depth * 0.98 - 1e-3):
                 arrays["solid"] = solid.astype(np.float32)
+        try:
+            got = _render_ids(scene)
+        except Exception as exc:  # noqa: BLE001 - the distances are kept without the materials
+            say("materials failed", exc)
+            got = None
+        if got is not None:
+            arrays["ids"], arrays["names"] = got[0], np.array(got[1])
         np.savez_compressed(depth_file(png), **arrays)
-        say("depth", depth_file(png), "with glass" if "solid" in arrays else "")
+        say("depth", depth_file(png), "with glass" if "solid" in arrays else "", "materials %d" % len(arrays["names"]) if "names" in arrays else "")
     except Exception as exc:  # noqa: BLE001 - the picture is done; only its distance retouches are lost
         say("depth failed", exc)
     finally:

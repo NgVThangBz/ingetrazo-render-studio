@@ -238,3 +238,25 @@ def retouch(rgb, depth, solid, values, focus=None, sky_rgb=None, alpha=None):
     if dof > 0.0:
         out = depth_of_field(out, depth, focus if focus else default_focus(depth), dof, solid=solid, zone=float(values.get("zone", 0.0)))
     return out
+
+
+def load_all(png, shape):
+    """What the render kept beside ``png`` as a dict (``depth``, ``solid`` or ``None``, ``ids`` or ``None`` and ``names``); ``None`` when
+    there is no file or it does not fit ``shape`` (H, W)."""
+    import os
+    path = depth_file(png)
+    if not os.path.isfile(path):
+        return None
+    try:
+        with np.load(path) as z:
+            got = {k: z[k] for k in z.files}
+    except (OSError, ValueError, KeyError):
+        return None
+    depth = got.get("depth")
+    if depth is None or depth.shape != tuple(shape[:2]):
+        return None
+    solid = got.get("solid")
+    ids = got.get("ids")
+    return {"depth": depth, "solid": solid if solid is not None and solid.shape == depth.shape else None,
+            "ids": ids if ids is not None and ids.shape == depth.shape else None,
+            "names": [str(n) for n in got["names"]] if "names" in got else []}

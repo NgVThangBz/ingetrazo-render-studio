@@ -1205,5 +1205,11 @@
 "Then click the preview where it should be sharp: the focal point becomes the distance of what you click": "Luego haz clic en la vista previa donde deba quedar nítido: el punto focal pasa a ser la distancia de lo que pulses",
 "Click the preview where it should be sharp.": "Haz clic en la vista previa donde deba quedar nítido.",
 "There is no model there: click on something of the model.": "Aquí no hay modelo: haz clic en algo del modelo.",
-"Focused at {d:.1f} m.": "Enfocado a {d:.1f} m."
+"Focused at {d:.1f} m.": "Enfocado a {d:.1f} m.",
+"Turns the material's colours round the colour wheel": "Gira los colores del material por la rueda de colores",
+"How vivid the material is (0 = grey)": "Lo vivo que es el material (0 = gris)",
+"Brighter or darker material, in stops": "Material más claro o más oscuro, en pasos",
+"Cooler ← → warmer": "Más frío ← → más cálido",
+"Then click on the picture the material to retouch: only what shows that material changes": "Luego haz clic en la imagen en el material a retocar: solo cambia lo que muestra ese material",
+"There is no material there (the sky). Click on something else.": "Aquí no hay ningún material (el cielo). Haz clic en otra cosa."
 }
