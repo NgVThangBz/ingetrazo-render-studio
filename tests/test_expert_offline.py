@@ -113,7 +113,7 @@ for kind in kinds:
 # -- every page's groups are cards, Section and Output too
 from render_studio import widgets as _widgets
 for _tab, _titles in ((panel.section_tab, {"Sections in the drawing", "Cap", "Cap outline", "Light"}),
-                      (panel.output_tab, {"Projection", "Size", "File", "Layers", "What to render", "Save"})):
+                      (panel.output_tab, {"Projection", "Size", "File", "Post-processing layers", "What to render", "Save"})):
     _cards = _tab.findChildren(_widgets.Card)
     ok({c.title() for c in _cards} == _titles and all(c.icon_key for c in _cards), f"{type(_tab).__name__}: its groups are cards with icons ({sorted(c.title() for c in _cards)})")
     _buttons = [b for b in _tab.findChildren(QWidget) if type(b).__name__ in ("QPushButton", "QToolButton") and b.objectName() != "colourSwatch" and not type(b).__name__ == "ColourButton"]

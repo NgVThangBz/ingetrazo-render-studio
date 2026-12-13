@@ -132,7 +132,7 @@ from PySide6.QtWidgets import QToolButton
 from render_studio.widgets import Card
 heads = [tab.layout().itemAt(i).widget().title() for i in range(tab.layout().count())
          if isinstance(tab.layout().itemAt(i).widget(), Card)]                      # as they are laid out, top to bottom
-ok(heads == ["Projection", "Size", "File", "Layers", "What to render", "Save"], f"the Output tab's order ({heads})")
+ok(heads == ["Projection", "Size", "File", "Post-processing layers", "What to render", "Save"], f"the Output tab's order ({heads})")
 ok(not any(b.text() == "?" for b in tab.findChildren(QToolButton)), "the Output tab has no help button (the panel's is beside the tabs)")
 # the ground: the radius sliders
 from render_studio import ground as G

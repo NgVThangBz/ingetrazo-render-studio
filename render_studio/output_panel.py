@@ -165,12 +165,12 @@ class OutputTab(QWidget):
         self.file_note.setStyleSheet("color: gray; font-size: 11px")
         form2.addRow(self.file_note)
 
-        layers_box = widgets.Card("Layers", "output_layers", icon="grp_layers")
+        layers_box = widgets.Card("Post-processing layers", "output_layers", icon="grp_layers")
         lay.addWidget(layers_box)
         form_l = layers_box.form
         self._layers_form = form_l
-        self.layers_note = QLabel(tr("Tick what to keep from the render. The picture's window retouches Distances, Materials and Light; "
-                                     "the PSD has every ticked one as a layer."))
+        self.layers_note = QLabel(tr("Once the picture is taken, these layers allow quick retouching and adjustments in place, in the picture's window, "
+                                     "or exporting to a PSD for image editing programs. Tick what to keep from the render."))
         self.layers_note.setWordWrap(True)
         self.layers_note.setStyleSheet("color: gray; font-size: 11px")
         form_l.addRow(self.layers_note)
