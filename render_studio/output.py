@@ -58,7 +58,7 @@ FORMAT_ORDER = ("png", "jpeg", "png16", "tiff16", "exr")
 
 PROJECTIONS = ("normal", "flat", "360")
 DEFAULT = {"size": "view", "height": 1080, "dpi": 300, "format": "png", "jpeg_quality": 92, "transparent": False,
-           "projection": "normal", "angle": 180, "distances": False, "materials": False, "light": False}
+           "projection": "normal", "angle": 180, "distances": False, "materials": False, "light": False, "layers_file": False}
 
 
 def _int(v, lo, hi, default):
@@ -91,6 +91,7 @@ def clean(raw) -> dict:
     out["distances"] = bool(raw.get("distances", False)) and can
     out["materials"] = bool(raw.get("materials", False)) and can
     out["light"] = bool(raw.get("light", False)) and can
+    out["layers_file"] = bool(raw.get("layers_file", False)) and out["projection"] == "normal"     # (a PSD beside the picture, any format)
     return out
 
 
@@ -154,7 +155,7 @@ def blender_settings(out: dict) -> dict:
     s["color_mode"] = "RGBA" if out["transparent"] and alpha else "RGB"
     return {"format": out["format"], "extension": ext, "image_settings": s,
             "transparent": out["transparent"] and alpha, "projection": out["projection"], "angle": out["angle"],
-            "depth": out["distances"], "keep_materials": out["materials"], "keep_light": out["light"]}
+            "depth": out["distances"], "keep_materials": out["materials"], "keep_light": out["light"], "psd_layers": out["layers_file"]}
 
 
 def extension(fmt: str) -> str:

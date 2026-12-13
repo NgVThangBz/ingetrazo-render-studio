@@ -35,7 +35,7 @@ quad([(-3, 0, 0), (3, 0, 0), (3, 0, 5), (-3, 0, 5)], {"mat": "Vidre", "color": (
 cam = OrbitCamera(); cam.target = QVector3D(0, 0, 2.5); cam.distance = 14
 cam.yaw = math.radians(-90); cam.pitch = math.radians(0)
 
-def render(name, depth, keep_materials=False, keep_light=False, engine="eevee"):
+def render(name, depth, keep_materials=False, keep_light=False, engine="eevee", psd=False):
     d = out / name
     job, script = P.write_studio_job(scene, cam, d, "clear", {}, engine=engine, quality=0, width=400, height=300,
                                      materials=copy.deepcopy({}), live=False)
@@ -47,6 +47,9 @@ def render(name, depth, keep_materials=False, keep_light=False, engine="eevee"):
         data["studio"]["keep_materials"] = True
     if keep_light:
         data["studio"]["keep_light"] = True
+    if psd:
+        data["studio"]["psd_layers"] = True
+        data["studio"]["layer_names"] = ["Direct light", "Bounced light", "Reflections", "Emission and sky"]
     job.write_text(json.dumps(data, indent=2), encoding="utf-8")
     r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python", str(script), "--", str(job)],
                        capture_output=True, text=True, timeout=600)
@@ -70,6 +73,20 @@ for eng in ("eevee", "cycles"):
     set_value(w_.light_sl["direct"], 0.0); qa.processEvents()
     ok(w_.shown.astype(int).sum() < w_.original.astype(int).sum() * 0.9, f"{eng}: less direct light makes the real picture darker")
     w_.close()
+sys.path.insert(0, os.path.join(REPO, "tests"))
+import psd_reader
+for eng in ("eevee", "cycles"):
+    png, log = render("psd_" + eng, False, psd=True, engine=eng)
+    f = depth_fx.layers_file(png)
+    ok(Path(f).is_file() and not Path(depth_fx.depth_file(png)).exists(), f"{eng}: a PSD beside the picture, and no other file asked for")
+    psd = psd_reader.read(f)
+    names = [l["name"] for l in psd["layers"]]
+    ok(psd["size"] == (300, 400) and names[0] == "Emission and sky" and "Direct light" in names, f"{eng}: layers at the picture's size ({names})")
+    total = sum(l["rgb"].astype(np.int64) for l in psd["layers"])
+    ok(int(np.abs(total - psd["merged"].astype(np.int64)).max()) == 0, f"{eng}: they stack back into the merged picture exactly")
+    ref = QImage(str(png)).convertToFormat(QImage.Format_RGB888)
+    arr = np.frombuffer(ref.constBits(), np.uint8, ref.bytesPerLine() * 300).reshape(300, ref.bytesPerLine())[:, :1200].reshape(300, 400, 3)
+    ok(int(np.abs((psd["merged"] >> 8).astype(int) - arr.astype(int)).max()) <= 1, f"{eng}: the merged picture is the one rendered")
 png, log = render("kept", True)
 ok(png.is_file() and Path(depth_fx.depth_file(png)).is_file(), "a render that asks: the distances beside the picture")
 got = depth_fx.load(png, (300, 400))

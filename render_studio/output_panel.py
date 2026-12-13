@@ -160,6 +160,13 @@ class OutputTab(QWidget):
                                     "sky behind it. The exposure is measured with the sky, as usual.")
         self.transparent.toggled.connect(self._emit)
         form2.addRow("", self.transparent)
+        self.layers_file = QCheckBox("Layers (PSD)")
+        self.layers_file.setIcon(icons.icon("grp_layers"))
+        self.layers_file.setToolTip("Also saves a PSD with the picture's light in layers (direct light, bounced light, reflections and the "
+                                    "rest) that stack back into the picture, to edit them in GIMP, Krita or Photoshop. It renders the picture "
+                                    "a second time, for the light.")
+        self.layers_file.toggled.connect(self._emit)
+        form2.addRow("", self.layers_file)
         self.file_note = QLabel("")
         self.file_note.setWordWrap(True)
         self.file_note.setStyleSheet("color: gray; font-size: 11px")
@@ -270,7 +277,7 @@ class OutputTab(QWidget):
         h = self._kept_height if self.size.currentData() == "view" else self.height.value()
         return O.clean({"size": self.size.currentData(), "height": h, "dpi": self.dpi.value(),
                         "format": self.format.currentData(), "jpeg_quality": self.jpeg_quality.value(),
-                        "transparent": self.transparent.isChecked(), "distances": self.distances.isChecked(), "materials": self.materials.isChecked(), "light": self.light.isChecked(),
+                        "transparent": self.transparent.isChecked(), "distances": self.distances.isChecked(), "materials": self.materials.isChecked(), "light": self.light.isChecked(), "layers_file": self.layers_file.isChecked(),
                         "projection": self.projection.currentData(), "angle": self.angle.value()})
 
     def apply(self, out: dict, width: int | None = None) -> None:
@@ -278,7 +285,7 @@ class OutputTab(QWidget):
         out = O.clean(out)
         self._filling = True
         widgets = (self.size, self.width, self.height, self.dpi, self.format, self.jpeg_quality, self.transparent,
-                   self.projection, self.angle, self.distances, self.materials, self.light)
+                   self.projection, self.angle, self.distances, self.materials, self.light, self.layers_file)
         for w in widgets:
             w.blockSignals(True)
         try:
@@ -294,6 +301,7 @@ class OutputTab(QWidget):
             self.distances.setChecked(out["distances"])
             self.materials.setChecked(out["materials"])
             self.light.setChecked(out["light"])
+            self.layers_file.setChecked(out["layers_file"])
             self.projection.setCurrentIndex(max(0, self.projection.findData(out["projection"])))
             self.angle.setValue(out["angle"])
             self._fill_preset()
@@ -461,6 +469,7 @@ class OutputTab(QWidget):
         self.distances.setEnabled(can)
         self.materials.setEnabled(can)
         self.light.setEnabled(can)
+        self.layers_file.setEnabled(self.projection.currentData() == "normal")
         if not alpha:
             self.transparent.setChecked(False)
         self.file_note.setText(

@@ -4310,6 +4310,8 @@ def serve(scene, figures):
         render_styled(scene, _STATE.get("style"), req["output"], req.get("lines"))
         if req.get("final") and (req.get("depth") or req.get("keep_materials") or req.get("keep_light")):
             save_depth(scene, req["output"], bool(req.get("depth")), bool(req.get("keep_materials")), bool(req.get("keep_light")))
+        if req.get("final") and req.get("psd_layers"):
+            save_layers(scene, req["output"], req.get("layer_names"))
         if req.get("final"):
             as_draft(scene)
         say("done", req["output"])
@@ -5400,12 +5402,13 @@ LIGHT_PASSES = ("diffuse_direct", "diffuse_indirect", "diffuse_color", "glossy_d
                 "environment")
 
 
-def _render_light(scene):
+def _render_light(scene, full=False):
     """One render, at half size and a few samples, of how much of each pixel's light is direct, bounced and reflected, as an H×W×3 array
     of shares (rows from the top; red: diffuse direct light, green: diffuse bounced light, blue: reflections; what is left up to 1 is
     emission and sky). Each share is the component's brightness over the sum of them, worked out in the compositor from the render
     passes, so that a picture times (1 + gains × shares) is the picture itself while every gain is 1, whatever the picture's own
-    compositing did. EEVEE has no bounced light apart (its diffuse light is all red)."""
+    compositing did. EEVEE has no bounced light apart (its diffuse light is all red). ``full``: at the picture's size and samples (for
+    the layers of a PSD), not half size and at most 16."""
     import numpy as np
     r = scene.render
     vl = bpy.context.view_layer
@@ -5471,15 +5474,16 @@ def _render_light(scene):
         links.new(combine.outputs[0], out.inputs[0])
         scene.compositing_node_group = ng
         r.use_compositing = True
-        r.resolution_percentage = 50
+        r.resolution_percentage = 100 if full else 50
         r.image_settings.file_format = "OPEN_EXR"
         r.image_settings.color_depth = "32"
         r.image_settings.color_mode = "RGBA"
         r.filepath = tmp
-        if samples[0] is not None:
-            scene.eevee.taa_render_samples = min(samples[0], 16)
-        if samples[1] is not None:
-            scene.cycles.samples = min(samples[1], 16)
+        if not full:
+            if samples[0] is not None:
+                scene.eevee.taa_render_samples = min(samples[0], 16)
+            if samples[1] is not None:
+                scene.cycles.samples = min(samples[1], 16)
         bpy.ops.render.render(write_still=True)
         arr = np.clip(_read_pixels(tmp)[..., :3], 0.0, 1.0).copy()
         try:
@@ -5572,6 +5576,110 @@ def _render_ids(scene):
             scene.cycles.samples = cycles_samples
         if denoise is not None:
             scene.cycles.use_denoising = denoise
+
+
+def _psd_channel(plane):
+    """One 16-bit channel for a PSD: ZIP with prediction (each row as the difference from the one before it in the row)."""
+    import numpy as np
+    import zlib
+    q = plane.astype(np.int64)
+    d = (np.diff(q, axis=1, prepend=0) & 0xFFFF).astype(">u2")
+    return (3).to_bytes(2, "big") + zlib.compress(d.tobytes(), 6)
+
+
+def write_psd(path, layers, composite, alpha=None):
+    """A 16-bit RGB PSD. ``layers``: bottom to top, dicts ``name``, ``rgb`` (H×W×3 uint16), ``mode`` (a 4-letter PSD blend key: ``norm``
+    Normal, ``lddg`` Linear Dodge (Add)), ``visible``. ``composite``: H×W×3 uint16, what the layers add up to. ``alpha``: H×W uint16 for
+    a picture with a transparent sky, given to every layer and the composite."""
+    import io
+    import struct
+    import numpy as np
+    H, W = composite.shape[:2]
+    out = io.BytesIO()
+    channels = 3 if alpha is None else 4
+    out.write(b"8BPS" + struct.pack(">H", 1) + b"\0" * 6 + struct.pack(">HIIHH", channels, H, W, 16, 3))
+    out.write(struct.pack(">I", 0) + struct.pack(">I", 0))                 # colour mode data, image resources: none
+    recs, datas = io.BytesIO(), io.BytesIO()
+    for lay in layers:
+        planes = [(0, lay["rgb"][..., 0]), (1, lay["rgb"][..., 1]), (2, lay["rgb"][..., 2])]
+        if alpha is not None:
+            planes.insert(0, (-1, alpha))
+        blobs = [(cid, _psd_channel(pl)) for cid, pl in planes]
+        recs.write(struct.pack(">iiii", 0, 0, H, W) + struct.pack(">H", len(blobs)))
+        for cid, blob in blobs:
+            recs.write(struct.pack(">hI", cid, len(blob)))
+        name = str(lay["name"])
+        short = name.encode("latin-1", "replace")[:255]
+        pascal = bytes([len(short)]) + short
+        pascal += b"\0" * (-len(pascal) % 4)
+        uni = name.encode("utf-16-be")
+        size = 4 + len(uni)
+        luni = b"8BIM" + b"luni" + struct.pack(">I", (size + 3) & ~3) + struct.pack(">I", len(name)) + uni + b"\0" * (-size % 4)
+        extra = struct.pack(">I", 0) + struct.pack(">I", 0) + pascal + luni
+        flags = 0 if lay.get("visible", True) else 2
+        recs.write(b"8BIM" + lay.get("mode", "norm").encode("ascii") + struct.pack(">BBBB", 255, 0, flags, 0))
+        recs.write(struct.pack(">I", len(extra)) + extra)
+        for _cid, blob in blobs:
+            datas.write(blob)
+    body = struct.pack(">h", -len(layers) if alpha is not None else len(layers)) + recs.getvalue() + datas.getvalue()
+    body += b"\0" * (-len(body) % 4)
+    info = b"8BIM" + b"Lr16" + struct.pack(">I", len(body)) + body
+    section = struct.pack(">I", 0) + struct.pack(">I", 0) + info            # empty layer info, empty global mask, then Lr16
+    out.write(struct.pack(">I", len(section)) + section)
+    out.write(struct.pack(">H", 0))                                        # the merged picture, raw and planar
+    planes = [composite[..., c] for c in range(3)] + ([alpha] if alpha is not None else [])
+    for pl in planes:
+        out.write(np.ascontiguousarray(pl, dtype=">u2").tobytes())
+    with open(path, "wb") as f:
+        f.write(out.getvalue())
+
+
+def save_layers(scene, png, names=None):
+    """Beside the final picture ``png``, ``<name>.psd``: its light as layers that add up to it (direct light, bounced light, reflections,
+    and the rest: emission and sky), each the picture times its share of the light (:func:`_render_light`, at full size), the first
+    Normal and the others Linear Dodge, so that stacked they give the picture back; a 16-bit file for GIMP, Krita and Photoshop. Never
+    stops a render. The scene is left as it was found."""
+    import numpy as np
+    r = scene.render
+    keep = r.resolution_percentage
+    try:
+        r.resolution_percentage = 100
+        shares = _render_light(scene, full=True)
+        pic = _read_pixels(png)
+        H, W = pic.shape[:2]
+        if shares.shape[:2] != (H, W):
+            say("layers failed: size", shares.shape[:2], (H, W))
+            return
+        rgb = np.clip(pic[..., :3], 0.0, 1.0)
+        has_alpha = pic.shape[2] == 4 and float(pic[..., 3].min()) < 0.999
+        names = list(names or [])
+        names += ["Direct light", "Bounced light", "Reflections", "Emission and sky"][len(names):]
+        sh = [shares[..., 0], shares[..., 1], shares[..., 2]]
+        tot = sh[0] + sh[1] + sh[2]
+        scale = np.where(tot > 1.0, 1.0 / np.maximum(tot, 1e-6), 1.0)
+        sh = [x * scale for x in sh]
+        rest = 1.0 - (sh[0] + sh[1] + sh[2])
+        total16 = np.rint(rgb * 65535.0).astype(np.int32)
+        parts = []
+        used = np.zeros_like(total16)
+        has = [float(x.max()) > 0.004 for x in sh]
+        cum = np.zeros_like(sh[0])
+        for share, present, name in zip(sh, has, names[:3]):
+            if present:
+                cum = cum + share                                       # cumulative shares never pass 1: no part takes more than is left
+                upto = np.rint(total16 * cum[..., None]).astype(np.int32)
+                parts.append((name, upto - used))
+                used = upto
+        base = total16 - used                                           # the rest, so that the layers add up exactly
+        layers = [{"name": names[3], "rgb": base.astype(np.uint16), "mode": "norm"}]
+        layers += [{"name": n, "rgb": np.clip(p, 0, 65535).astype(np.uint16), "mode": "lddg"} for n, p in parts]
+        alpha = np.rint(np.clip(pic[..., 3], 0.0, 1.0) * 65535.0).astype(np.uint16) if has_alpha else None
+        write_psd(os.path.splitext(png)[0] + ".psd", layers, total16.astype(np.uint16), alpha)
+        say("layers", os.path.splitext(png)[0] + ".psd", len(layers), "layers")
+    except Exception as exc:  # noqa: BLE001 - the picture is done; only the layers are lost
+        say("layers failed", exc)
+    finally:
+        r.resolution_percentage = keep
 
 
 def save_depth(scene, png, distances=True, materials=True, light=False):
@@ -5676,6 +5784,8 @@ def main():
     render_styled(scene, st_main.get("style"), job["output"], lines)
     if st_main.get("depth") or st_main.get("keep_materials") or st_main.get("keep_light"):
         save_depth(scene, job["output"], bool(st_main.get("depth")), bool(st_main.get("keep_materials")), bool(st_main.get("keep_light")))
+    if st_main.get("psd_layers"):
+        save_layers(scene, job["output"], st_main.get("layer_names"))
     if out.get("path") and (flat_of(scene) or {}).get("transparent") and \
             (out.get("image_settings") or {}).get("file_format") != "JPEG":
         out = dict(out, image_settings=dict(out.get("image_settings") or {}, color_mode="RGBA"))

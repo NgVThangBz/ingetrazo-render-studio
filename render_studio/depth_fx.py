@@ -240,6 +240,26 @@ def retouch(rgb, depth, solid, values, focus=None, sky_rgb=None, alpha=None):
     return out
 
 
+def layers_file(png):
+    """The PSD of the layers a render made beside its picture ``png``: ``<name>.psd``."""
+    import os
+    return os.path.splitext(str(png))[0] + ".psd"
+
+
+def copy_layers(src, dest) -> bool:
+    """When the picture ``src`` has its layers (PSD) beside it, the same beside ``dest``, named as ``dest`` is. Never raises."""
+    import os
+    import shutil
+    try:
+        mine = layers_file(src)
+        if os.path.isfile(mine):
+            shutil.copyfile(mine, layers_file(dest))
+            return True
+    except OSError:
+        pass
+    return False
+
+
 def load_all(png, shape):
     """What the render kept beside ``png`` as a dict (``depth``, ``solid`` or ``None``, ``ids`` or ``None`` and ``names``); ``None`` when
     there is no file or it does not fit ``shape`` (H, W)."""

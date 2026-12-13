@@ -36,7 +36,7 @@ from . import preset_files
 from .ambient import AmbientBox
 from .preset_gallery import PresetGallery, presets_folder
 from . import bindings, engine_probe, icons, layouts
-from . import blender_download
+from . import blender_download, depth_fx
 from .blender_download_box import BlenderDownloadBox
 from .expert import ExpertTab
 from .fine_controls import FineControls
@@ -442,6 +442,9 @@ def write_studio_job(scene, camera, work: Path, preset_key: str, sliders: dict, 
         block["depth"] = bool(o["depth"])
         block["keep_materials"] = bool(o["keep_materials"])
         block["keep_light"] = bool(o["keep_light"])
+        block["psd_layers"] = bool(o["psd_layers"])
+        if block["psd_layers"]:
+            block["layer_names"] = [tr("Direct light"), tr("Bounced light"), tr("Reflections"), tr("Emission and sky")]
     if model_token is not None:
         block["model_token"] = model_token
         if shared.delta_out is not None:
@@ -3084,7 +3087,7 @@ class StudioPanel(QWidget):
         self._final_lines = self.line_set(camera, width, height)
         lines = None
         sent = live.render_final(camera or self.app.viewport.camera, output_file, width, height,
-                                 rb.SAMPLES[engine][max(0, min(2, self.quality.currentIndex()))], engine, done, refused, lines=lines, depth=bool(out["distances"]), materials=bool(out["materials"]), light=bool(out["light"]))
+                                 rb.SAMPLES[engine][max(0, min(2, self.quality.currentIndex()))], engine, done, refused, lines=lines, depth=bool(out["distances"]), materials=bool(out["materials"]), light=bool(out["light"]), layers=bool(out["layers_file"]))
         if not sent:
             self._live_line_off()
             return False
@@ -3285,6 +3288,7 @@ class StudioPanel(QWidget):
                     img = flat
                 return img.save(path, "JPG", int(r.get("jpeg_quality", 92)))
             shutil.copyfile(r["file"], path)
+            depth_fx.copy_layers(r["file"], path)
             return True
         except OSError:
             _log.exception("could not save %s", path)

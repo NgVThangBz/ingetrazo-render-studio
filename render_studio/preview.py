@@ -83,6 +83,7 @@ class ImageWindow(QWidget):
         self.resize(1100, 780)
         self.path = None
         self._shrink_cache = {}
+        self._quick_used = False
         self.original = None            # H×W×3 uint8 of the final picture
         self.shown = None               # …as retouched
         self.alpha = None               # H×W uint8 when the sky was left transparent
@@ -515,15 +516,36 @@ class ImageWindow(QWidget):
         return self.ids is not None and any(not material_fx.is_neutral(v) for v in self.mat_adj.values())
 
     def _composed(self, quick: bool):
-        """The picture with the retouch of its materials, then of its distances (``quick``: see :meth:`_with_distance`)."""
+        """The picture with the retouch of its materials, then of its distances. ``quick``: on a smaller copy of a big picture, scaled back
+        (what the sliders show; ``_distance_pending`` says so); else at its own size (what is saved)."""
         base = self.original
-        if self._light_active():
+        self._quick_used = False
+        light = self._light_active()
+        if light:
             base = light_fx.apply(base, self.light, self._light_values())
-        if self._material_active():
+        mat, dist = self._material_active(), self._distance_active()
+        if quick and mat and not light:   # (the light is worked on the whole picture: no quick copy then)
+            small, sd, k = self._shrunk(self.original)
+            if k > 1:
+                h, w = sd.shape
+                ids = self._shrunk_ids(h, w, k)
+                small = material_fx.apply(small, ids, self.mat_adj)
+                self._quick_used = True
+                if dist:
+                    return self._distance_small(small, sd, k, base.shape, self.alpha)
+                return self._scale_back(small, base.shape)
+        if mat:
             base = material_fx.apply(base, self.ids, self.mat_adj)
-        if self._distance_active():
+        if dist:
             base = self._with_distance(base, quick=quick)
         return base
+
+    def _shrunk_ids(self, h, w, k):
+        hit = getattr(self, "_ids_small", None)
+        if hit is None or hit[0] is not self.ids or hit[1] != (h, w, k):
+            hit = (self.ids, (h, w, k), self.ids[:h * k:k, :w * k:k])
+            self._ids_small = hit
+        return hit[2]
 
     def _build_distance_box(self, parent_layout) -> None:
         """Fog, depth of field and a new sky, from the picture's distances (see :mod:`depth_fx`). Only there when the render kept them
@@ -620,20 +642,28 @@ class ImageWindow(QWidget):
         """``rgb`` with the distance retouches. ``quick``: on a smaller copy of the picture, scaled back (what the sliders show); else at
         its own size (what is saved)."""
         import numpy as np
+        small, sd, k = self._shrunk(rgb) if quick else (None, None, 1)
+        if k > 1:
+            self._quick_used = True
+            return self._distance_small(small, sd, k, rgb.shape, self.alpha)
         alpha = None if self.alpha is None else self.alpha.astype(np.float32) / 255.0
+        return depth_fx.retouch(rgb, self.depth, self.solid, self._distance_values(), self.focus, self.sky_arr, alpha)
+
+    def _distance_small(self, small, sd, k, shape, alpha):
+        """The distance retouches on the small copy ``small`` (depth ``sd``, shrunk ``k`` times), scaled back to ``shape``."""
+        import numpy as np
         vals = self._distance_values()
-        if not quick:
-            return depth_fx.retouch(rgb, self.depth, self.solid, vals, self.focus, self.sky_arr, alpha)
-        small, sd, k = self._shrunk(rgb)
-        if k == 1:
-            return depth_fx.retouch(rgb, self.depth, self.solid, vals, self.focus, self.sky_arr, alpha)
         h, w = sd.shape
         ss = None if self.solid is None else self.solid[:h * k:k, :w * k:k]
         sky = None if self.sky_arr is None else self._shrunk(self.sky_arr)[0]
-        al = None if alpha is None else alpha[:h * k:k, :w * k:k]
-        fx = depth_fx.retouch(small, sd, ss, vals, self.focus, sky, al)
+        al = None if alpha is None else alpha[:h * k:k, :w * k:k].astype(np.float32) / 255.0
+        return self._scale_back(depth_fx.retouch(small, sd, ss, vals, self.focus, sky, al), shape)
+
+    def _scale_back(self, fx, shape):
+        import numpy as np
+        h, w = fx.shape[:2]
         q = QImage(np.ascontiguousarray(fx).data, w, h, 3 * w, QImage.Format_RGB888)
-        H, W = rgb.shape[:2]
+        H, W = shape[:2]
         q = q.scaled(W, H, Qt.IgnoreAspectRatio, Qt.SmoothTransformation).convertToFormat(QImage.Format_RGB888)
         buf = np.frombuffer(q.constBits(), dtype=np.uint8, count=q.bytesPerLine() * H).reshape(H, q.bytesPerLine())
         return buf[:, : W * 3].reshape(H, W, 3).copy()
@@ -1165,8 +1195,7 @@ class ImageWindow(QWidget):
             return
         self._distance_pending = False
         base = self._composed(quick=True)
-        if self._distance_active():
-            self._distance_pending = base.shape == self.original.shape
+        self._distance_pending = self._quick_used
         out = post.adjust(base, self.adjustments())
         self.shown = out
         h, w = out.shape[:2]
@@ -1181,7 +1210,7 @@ class ImageWindow(QWidget):
 
     def _ensure_full(self) -> None:
         """The sliders of Distance show a quick version on a smaller copy; what is saved or copied is made at the picture's own size."""
-        if self._distance_pending and self._distance_active() and self.original is not None:
+        if self._distance_pending and (self._distance_active() or self._material_active()) and self.original is not None:
             QApplication.setOverrideCursor(Qt.WaitCursor)
             try:
                 self.shown = post.adjust(self._composed(quick=False), self.adjustments())
@@ -1190,6 +1219,12 @@ class ImageWindow(QWidget):
             self._distance_pending = False
 
     def save_to(self, path: str) -> bool:
+        ok = self._save_picture(path)
+        if ok and self.path:
+            depth_fx.copy_layers(self.path, path)
+        return ok
+
+    def _save_picture(self, path: str) -> bool:
         if self.shown is None:
             return False
         self._ensure_full()

@@ -43,6 +43,7 @@ ok(O.blender_settings({"distances": True})["depth"] is True and O.blender_settin
 ok(O.clean({"materials": True})["materials"] is True and O.clean({})["materials"] is False, "output: Materials is its own choice, off by default")
 ok(O.clean({"materials": True, "format": "exr"})["materials"] is False and O.clean({"materials": True, "projection": "360"})["materials"] is False, "…not for a file the window does not retouch, nor a panorama")
 ok(O.clean({"light": True})["light"] is True and O.clean({"light": True, "format": "exr"})["light"] is False and O.blender_settings({"light": True})["keep_light"] is True and O.blender_settings({})["keep_light"] is False, "output: Light is its own choice too, off by default")
+ok(O.clean({"layers_file": True, "format": "jpeg"})["layers_file"] is True and O.clean({"layers_file": True, "projection": "360"})["layers_file"] is False and O.blender_settings({"layers_file": True})["psd_layers"] is True and O.blender_settings({})["psd_layers"] is False, "output: Layers (PSD) is for any format with a normal view, off by default")
 ok(O.blender_settings({"materials": True})["keep_materials"] is True and O.blender_settings({"distances": True})["keep_materials"] is False, "…and the job says so to Blender, apart from the distances")
 
 # --- a picture without distances: nothing new
@@ -163,6 +164,15 @@ ok(np.array_equal(w.shown, base) and abs(value(w.light_sl["reflections"]) - 1.0)
 np.savez_compressed(depth_fx.depth_file(lpng), light=shares, depth=depth)
 w.set_image(lpng); qa.processEvents()
 ok(w.light_box.isVisible() and w.dist_box.isVisible(), "light and distances: both cards")
+
+# --- the PSD of the layers is copied with the picture
+src = tmp / "psd_src.png"; save_png(pic, src); (tmp / "psd_src.psd").write_bytes(b"8BPS-test")
+w.set_image(src); qa.processEvents()
+dst = tmp / "psd_dst.png"
+ok(w.save_to(str(dst)) and (tmp / "psd_dst.psd").read_bytes() == b"8BPS-test", "saving a picture that has layers saves the PSD beside the copy, named as it")
+src2 = tmp / "no_psd.png"; save_png(pic, src2); w.set_image(src2); qa.processEvents()
+w.save_to(str(tmp / "no_psd_copy.png"))
+ok(not (tmp / "no_psd_copy.psd").exists(), "a picture without layers: no PSD")
 
 # --- the quick version for a big picture
 Hb, Wb = 1200, 2000
