@@ -1,6 +1,6 @@
 # Estat i feina pendent (totes les extensions)
 
-Actualitzat el 12-12-2026 (neteja de branques feta). Aquest és el document **mestre**; si tanqueu o obriu alguna cosa, poseu-ho aquí al dia.
+Actualitzat el 13-12-2026 (Render Studio 0.31.0 publicada). Aquest és el document **mestre**; si tanqueu o obriu alguna cosa, poseu-ho aquí al dia.
 
 ## Les extensions
 
@@ -22,40 +22,43 @@ Als dos repositoris, `main` és la branca bona.
 - Tancats: #8 (Match Photo, arreglat a la 0.30.1) i #11 (panell construït quan cal, a la 0.30.5).
 - Branques: el 12-12-2026 s'han esborrat a GitHub totes les fusionades i les superades de Render Studio, de la Library/dc_tools i del catàleg (49 remotes) i les locals que en depenien. També la descartada `wip/bento-panel-2026-11-25`. Al repositori només queda `main`. Als clons locals, `preview-improvement-plan` encara és a la carpeta `rs-preview-plan` (només local).
 
-## Publicat a la 0.31.0 (13-12-2026); el que segueix sense provar dins IngeTrazo
+## Render Studio 0.31.0 (publicada el 13-12-2026)
 
-Publicat com a 0.31.0 (etiqueta `v0.31.0`). Encara falta provar-ho dins IngeTrazo amb un model real. Només al repositori de Render Studio: res al nucli. Inclou també el cel (estrelles darrere els núvols i al mar, núvols grisos), el fons sincronitzat amb l'estil (check «Mateix fons que l'estil»; l'enllaç «foto meva com a fons» de Horitzó s'ha tret) i les traduccions de les 18 llengües.
+Etiqueta `v0.31.0`, [release](https://github.com/moominot/ingetrazo-render-studio/releases/tag/v0.31.0), catàleg propi (`ingetrazo-cataleg`) al dia i petició al catàleg oficial: **`ingelibre/ingetrazo-extensions#644`** (espera el vistiplau del manteniment). Només al repositori de Render Studio: res al nucli. El 13-12 es va avisar en Marco a l'issue #9 (botó tret, fons sincronitzat amb l'estil).
 
 **Pestanya Sortida**
-- Grup **Fitxer**: format, qualitat JPEG, «Cel transparent» (amb icona) i **Capes (PSD)**.
-- Grup **Capes** (icona de capes): els renders addicionals que es guarden per retocar a la finestra de la imatge, cadascun el seu: **Distàncies**, **Materials** i **Llum**. Cada un afegeix un render ràpid; el fitxer és `<imatge>.depth.npz` (claus `depth`, `solid`, `ids`, `names`, `light`). Les claus del treball són `depth`, `keep_materials` i `keep_light` (no `materials`: és la taula de materials del dibuix, ja hi era).
+- Grup **Fitxer**: format, qualitat JPEG i «Cel transparent» (amb icona).
+- Grup **Capes de post-processat** (icona de capes): diu que, un cop feta la captura, permet retocs ràpids i ajustaments in situ o exportar a PSD. Caselles: **Distàncies**, **Materials**, **Llum** i **Oclusió ambiental** (només PSD), més **Desa un PSD amb aquestes capes**. Cada casella afegeix un render ràpid; el fitxer del retoc és `<imatge>.depth.npz` (claus `depth`, `solid`, `ids`, `names`, `light`). Claus del treball: `depth`, `keep_materials`, `keep_light`, `psd_layers`, `psd_parts` (no `materials`: és la taula de materials del dibuix).
+- Les caselles serveixen també amb formats de 16 bits (sense retoc a la finestra, però amb PSD).
 
 **Finestra de la imatge final** (targetes, només les que el render ha guardat)
-- **Distància**: boira, desenfocament, zona nítida, botó Focus (clic a la imatge) i cel nou. `depth_fx.py`.
+- **Distància**: boira, **Profunditat de camp** (abans «Desenfocament»: mateix nom que a Càmera), zona nítida, botó Focus (clic a la imatge) i cel nou. `depth_fx.py`.
 - **Material**: «Tria», clic a la imatge i to, saturació, exposició i calidesa d'aquell material. `material_fx.py`. El vidre també es pot triar.
-- **Llum**: llum directa (ombres), llum de rebot (només Cycles) i reflexos, de 0 a ×2. Les quotes es calculen al compositor (un render a mitja mida) i valen 1 = la imatge tal com va sortir. `light_fx.py`. EEVEE no separa el rebot: la seva llum directa és tota la difusa.
-- Els sliders de distància i de material treballen sobre una còpia reduïda en imatges de més de 1000 px; en desar es fa a mida completa. Cycles no denoisa els renders d'una mostra (profunditat, ids).
+- **Llum**: llum directa (ombres), llum de rebot (només Cycles) i reflexos, de 0 a ×2. `light_fx.py`. EEVEE no separa el rebot.
+- Per a imatges de més de 3000 px, distàncies i materials es fan a mitja mida; els sliders s'adapten si el retoc és lent. Cycles no denoisa els renders d'una mostra.
 
-**PSD amb capes** (Fitxer ▸ Capes (PSD)): un segon render a mida completa per a la llum (dobla el temps); `<imatge>.psd` de 16 bits escrit a mà, capes Emissió i cel (Normal) + Llum directa, Llum de rebot i Reflexos (Addició) que apilades donen la imatge exacta. En desar o copiar la imatge, el PSD es copia al costat. Provat amb GIMP 3.2 real. L'avaluació és als apunts del fil «Avaluar exportar passades a GIMP».
+**PSD amb capes**: surt del mateix render que la imatge (no hi ha segon render; si falla, torna al segon render de sempre). 16 bits escrit a mà. Visibles: cel (base), vidre (Cycles), emissió, llum directa, de rebot i reflexos (Addició) que apilades donen la imatge exacta. Amagades: oclusió ambiental (Multiply), profunditat i una carpeta de màscares, una per material. El retoc de llum de la finestra reaprofita les quotes del PSD. Provat amb GIMP 3.2 i Blender 5.3 (EEVEE i Cycles).
 
-**Altres canvis**
-- Botó **Focus al grup Càmera** del tauler: clic a la vista prèvia posa el punt focal a la distància del model clicat.
-- **Profunditat de camp**: el control vol dir el mateix desenfocament a qualsevol distància (abans era quasi invisible). Els dibuixos amb un valor guardat es veuran més desenfocats. Per a focus a més de ~20 m arriba al límit de Blender (f/0.1) abans del final del slider.
-- **Descarregar Blender amb un clic** (caixa «cal Blender» i grup «Blender» a Expert): Blender portàtil oficial amb comprovació SHA-256.
-- **Material del terra** a la vista simple només amb el terra «Custom» (`layouts.BASIC` puja a 4).
+**Càmera, cel i fons**
+- Grup Càmera: botó **Focus** i botó **Auto** (punt focal al mig de la vista); el lliscador del punt focal només es veu quan n'hi ha un. La profunditat de camp vol dir el mateix desenfocament a qualsevol distància (cal tornar a mirar els dibuixos amb valor guardat).
+- Cel: les estrelles són darrere els núvols i es reflecteixen a la mar (`night_sky`/`add_clouds`); els núvols de dies tapats són grisos per sota (`cloud_gloom`). `presets.py` ja no atenua les estrelles amb els núvols.
+- Fons: check **«Mateix fons que l'estil»** a la targeta Fons (apagat per defecte): el panorama 360° de l'estil del nucli (commit `ecd62c42` de Marco) i el de Render Studio es segueixen en les dues direccions (`style_panorama.py`). **S'ha tret** l'enllaç «Fes servir una foto meva com a fons…» de Horitzó (Marco, avisat, el pot demanar de tornar).
+- **Descarregar Blender amb un clic**, Highlights i balanç de blancs en kelvin, i la vista en viu que només envia el que ha canviat (ja eren a `main`).
+- Traduccions de les cadenes noves a les 18 llengües (automàtiques, sense revisar per parlants nadius; el lao, el tai, l'àrab i el búlgar, els més dubtosos).
 
-**Sense provar**: tot dins IngeTrazo amb un model real; la vista prèvia en viu amb aquestes opcions (només el camí del treball complet); models grans; imatges de 4000 px de punta a punta; Krita i Photoshop amb el PSD; Highlights combinats amb el retoc; el soroll del rebot amb qualitat esborrany (el control l'amplifica); les traduccions són només català i castellà (les altres 16 llengües, en anglès).
+**Proves fetes el 13-12**: 54 proves offline (fallen `test_expert_offline` i `test_hidden_export_offline`, ja fallaven); Blender 5.3 real: cel, profunditat, DoF, treball complet, referències, panorama, HDRI, fons, onades, terra d'ombres. Fallen igual que a la 0.30.5: vidre en viu, llums en treball i sortida en treball.
+
+**Sense provar**: tot dins IngeTrazo amb un model real; la vista prèvia en viu amb aquestes opcions; models grans; imatges de 4000 px de punta a punta; Krita i Photoshop amb el PSD; el vidre amb EEVEE; Highlights combinat amb el retoc; el soroll del rebot amb qualitat esborrany; si el tauler d'Estils del nucli es refresca sol quan Render Studio hi escriu; el sentit del gir del panorama entre Blender i la vista 3D; el gris dels núvols només s'ha vist sobre mar, no amb model i terra.
 
 **Idees pendents**
-- (Fet, sense confirmar) El PSD ja surt del mateix render que el final: `capture_light` afegeix les quotes i un node File Output al compositor; si falla, torna al segon render.
-- (Fet, sense confirmar) Capes de Sortida i PSD lligats: el grup «Capes» té Distàncies, Materials, Llum i Oclusió ambiental (només PSD) més «Desa un PSD amb aquestes capes»; el PSD només té les marcades (sense res marcat, la llum) i les caselles serveixen també amb formats de 16 bits (sense retoc a la finestra). Llum → cel, emissió, vidre, directa, rebot i reflexos; Distàncies → profunditat amagada; Materials → carpeta de màscares amagades. Mateix render que el final. Provat amb GIMP 3.2 i Blender 5.3. Pendent: Krita/Photoshop, 4000 px, el vidre amb EEVEE. El retoc de llum de la finestra reaprofita les quotes del PSD (mitja mida, del mateix render) i no fa el render de llum a part quan hi ha PSD amb Llum.
-- Retoc de material amb versió ràpida també per al desenfocament a mida completa en desar (~8 s a 4000 px, 2 GB de memòria).
-- Fer el segon «solid» només si hi ha vidre visible; a Cycles el render dels ids pot anar a meitat de resolució.
-- Mirar `test_hidden_export_offline` i `test_expert_offline`: fallen també sense aquests canvis.
+- Fer el segon «solid» només si hi ha vidre visible.
+- Versió ràpida del desenfocament a mida completa en desar (~8 s a 4000 px, 2 GB de memòria), tot i que ara és més ràpid.
+- Treure dels locales tres cadenes velles sense ús (`Blur`, el tooltip antic del desenfocament i `Layers`) si es vol netejar.
+- Mirar `test_hidden_export_offline` i `test_expert_offline` i les proves de Blender que fallen també a la 0.30.5.
 
 ## Peticions obertes (comproveu-ne l'estat abans de fer res)
 
-- Catàleg `ingelibre/ingetrazo-extensions`: la petició de Render Studio 0.30.0 (les de 0.29.0, Library 0.8.0 i dc_tools 0.3.9 es varen acceptar el 27-11-2026).
+- Catàleg `ingelibre/ingetrazo-extensions`: **#644** (Render Studio 0.31.0, oberta el 13-12-2026). Les anteriors, fins a la 0.30.5, s'han acceptat.
 - IngeTrazo `ingelibre/ingetrazo`: **#1612** (Cut Opening: triar el pla enrasat amb la paret) i **#1590** (treure la marca a la secció que talla mostra el model sencer). Quan #1612 s'accepti, cal revisar `dc_tools`.
 - `vicc3d/dispersa-ingetrazo` **#1** (extensió d'un altre autor): selecció ràpida en models grans.
 - Ja acceptades: `ingelibre/ingetrazo` #1497 (traducció al català) i `iamahsanmehmood/openskp` #530.
