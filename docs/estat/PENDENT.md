@@ -6,7 +6,7 @@ Actualitzat el 12-12-2026 (neteja de branques feta). Aquest és el document **me
 
 | Extensió | Carpeta | Repositori | Versió publicada |
 |---|---|---|---|
-| Render Studio | `render_studio/` | `moominot/ingetrazo-render-studio` | 0.30.5 (el `main` porta a sobre els canvis del PR #12, sense versió nova) |
+| Render Studio | `render_studio/` | `moominot/ingetrazo-render-studio` | 0.31.0 (13-12-2026) |
 | Render Studio Library | `asset_manager/` | `moominot/ingetrazo-skp-dc-import` | 0.8.0 |
 | Components dinàmics | `dc_tools/` | el mateix | 0.3.9 |
 | Fitxers .skp | `skp_dc_import/` | el mateix | 0.8.1 |
@@ -22,9 +22,9 @@ Als dos repositoris, `main` és la branca bona.
 - Tancats: #8 (Match Photo, arreglat a la 0.30.1) i #11 (panell construït quan cal, a la 0.30.5).
 - Branques: el 12-12-2026 s'han esborrat a GitHub totes les fusionades i les superades de Render Studio, de la Library/dc_tools i del catàleg (49 remotes) i les locals que en depenien. També la descartada `wip/bento-panel-2026-11-25`. Al repositori només queda `main`. Als clons locals, `preview-improvement-plan` encara és a la carpeta `rs-preview-plan` (només local).
 
-## Al `main` sense publicar (13-12-2026, proves pendents)
+## Publicat a la 0.31.0 (13-12-2026); el que segueix sense provar dins IngeTrazo
 
-Tot és a `main` però **no hi ha versió nova** (la publicada continua sent la 0.30.5). Falta provar-ho dins IngeTrazo, amb un model real, abans de publicar. Només al repositori de Render Studio: res al nucli.
+Publicat com a 0.31.0 (etiqueta `v0.31.0`). Encara falta provar-ho dins IngeTrazo amb un model real. Només al repositori de Render Studio: res al nucli. Inclou també el cel (estrelles darrere els núvols i al mar, núvols grisos), el fons sincronitzat amb l'estil (check «Mateix fons que l'estil»; l'enllaç «foto meva com a fons» de Horitzó s'ha tret) i les traduccions de les 18 llengües.
 
 **Pestanya Sortida**
 - Grup **Fitxer**: format, qualitat JPEG, «Cel transparent» (amb icona) i **Capes (PSD)**.
