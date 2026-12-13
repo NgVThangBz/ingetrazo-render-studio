@@ -22,17 +22,36 @@ Als dos repositoris, `main` és la branca bona.
 - Tancats: #8 (Match Photo, arreglat a la 0.30.1) i #11 (panell construït quan cal, a la 0.30.5).
 - Branques: el 12-12-2026 s'han esborrat a GitHub totes les fusionades i les superades de Render Studio, de la Library/dc_tools i del catàleg (49 remotes) i les locals que en depenien. També la descartada `wip/bento-panel-2026-11-25`. Al repositori només queda `main`. Als clons locals, `preview-improvement-plan` encara és a la carpeta `rs-preview-plan` (només local).
 
-## Al `main` sense publicar (12-12-2026, proves pendents)
+## Al `main` sense publicar (13-12-2026, proves pendents)
 
-Tot és a `main` però **no hi ha versió nova** (la publicada continua sent la 0.30.5). Falta provar-ho dins IngeTrazo abans de publicar.
+Tot és a `main` però **no hi ha versió nova** (la publicada continua sent la 0.30.5). Falta provar-ho dins IngeTrazo, amb un model real, abans de publicar. Només al repositori de Render Studio: res al nucli.
 
-- **Retoc per distància**: pestanya Sortida ▸ «Guarda les distàncies»; Blender desa `<imatge>.depth.npz` (profunditat i, amb vidre, la profunditat que s'atura al vidre). La finestra final té la targeta «Distància»: boira, desenfocament, zona nítida, botó Focus (clic a la imatge) i cel nou. Codi a `render_studio/depth_fx.py`; proves `test_depth_fx_offline`, `test_depth_window_offline`, `test_depth_blender` i `test_depth_job_blender` (aquestes dues amb Blender). Idea de fons: les passades del PR #1817 del nucli (només és una idea; no depèn d'aquell PR).
-- **Botó Focus al grup Càmera** del tauler: un clic a la vista prèvia posa el punt focal a la distància del model clicat.
-- **Profunditat de camp**: el control vol dir el mateix desenfocament a qualsevol distància (abans era quasi invisible). Els dibuixos que tinguin un valor guardat es veuran més desenfocats que abans.
-- **Descarregar Blender amb un clic** (caixa «cal Blender» i grup «Blender» a Expert): descarrega el Blender portàtil oficial amb comprovació SHA-256.
-- **Material del terra** a la vista simple només amb el terra «Custom» (`layouts.BASIC` puja a 4: qui tingui una vista simple desada torna a la nova).
-- Sense provar: vista prèvia en viu amb el desenfocament nou, model gran, imatges de 4000 px de punta a punta, i Highlights combinats amb el retoc per distància.
-- Només al repositori de Render Studio: res al nucli.
+**Pestanya Sortida**
+- Grup **Fitxer**: format, qualitat JPEG, «Cel transparent» (amb icona) i **Capes (PSD)**.
+- Grup **Capes** (icona de capes): els renders addicionals que es guarden per retocar a la finestra de la imatge, cadascun el seu: **Distàncies**, **Materials** i **Llum**. Cada un afegeix un render ràpid; el fitxer és `<imatge>.depth.npz` (claus `depth`, `solid`, `ids`, `names`, `light`). Les claus del treball són `depth`, `keep_materials` i `keep_light` (no `materials`: és la taula de materials del dibuix, ja hi era).
+
+**Finestra de la imatge final** (targetes, només les que el render ha guardat)
+- **Distància**: boira, desenfocament, zona nítida, botó Focus (clic a la imatge) i cel nou. `depth_fx.py`.
+- **Material**: «Tria», clic a la imatge i to, saturació, exposició i calidesa d'aquell material. `material_fx.py`. El vidre també es pot triar.
+- **Llum**: llum directa (ombres), llum de rebot (només Cycles) i reflexos, de 0 a ×2. Les quotes es calculen al compositor (un render a mitja mida) i valen 1 = la imatge tal com va sortir. `light_fx.py`. EEVEE no separa el rebot: la seva llum directa és tota la difusa.
+- Els sliders de distància i de material treballen sobre una còpia reduïda en imatges de més de 1000 px; en desar es fa a mida completa. Cycles no denoisa els renders d'una mostra (profunditat, ids).
+
+**PSD amb capes** (Fitxer ▸ Capes (PSD)): un segon render a mida completa per a la llum (dobla el temps); `<imatge>.psd` de 16 bits escrit a mà, capes Emissió i cel (Normal) + Llum directa, Llum de rebot i Reflexos (Addició) que apilades donen la imatge exacta. En desar o copiar la imatge, el PSD es copia al costat. Provat amb GIMP 3.2 real. L'avaluació és als apunts del fil «Avaluar exportar passades a GIMP».
+
+**Altres canvis**
+- Botó **Focus al grup Càmera** del tauler: clic a la vista prèvia posa el punt focal a la distància del model clicat.
+- **Profunditat de camp**: el control vol dir el mateix desenfocament a qualsevol distància (abans era quasi invisible). Els dibuixos amb un valor guardat es veuran més desenfocats. Per a focus a més de ~20 m arriba al límit de Blender (f/0.1) abans del final del slider.
+- **Descarregar Blender amb un clic** (caixa «cal Blender» i grup «Blender» a Expert): Blender portàtil oficial amb comprovació SHA-256.
+- **Material del terra** a la vista simple només amb el terra «Custom» (`layouts.BASIC` puja a 4).
+
+**Sense provar**: tot dins IngeTrazo amb un model real; la vista prèvia en viu amb aquestes opcions (només el camí del treball complet); models grans; imatges de 4000 px de punta a punta; Krita i Photoshop amb el PSD; Highlights combinats amb el retoc; el soroll del rebot amb qualitat esborrany (el control l'amplifica); les traduccions són només català i castellà (les altres 16 llengües, en anglès).
+
+**Idees pendents**
+- Fer el PSD amb el mateix render que el final, sense segon render (cal integrar-ho al compositor de `render_styled`).
+- Més capes al PSD: vidre, emissió i cel per separat, AO, profunditat i màscares per material.
+- Retoc de material amb versió ràpida també per al desenfocament a mida completa en desar (~8 s a 4000 px, 2 GB de memòria).
+- Fer el segon «solid» només si hi ha vidre visible; a Cycles el render dels ids pot anar a meitat de resolució.
+- Mirar `test_hidden_export_offline` i `test_expert_offline`: fallen també sense aquests canvis.
 
 ## Peticions obertes (comproveu-ne l'estat abans de fer res)
 
