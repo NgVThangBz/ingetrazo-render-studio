@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBo
                                QToolButton, QVBoxLayout, QWidget)
 
 from . import labels_above, wheel_guard
-from . import drawing_fog, lights as studio_lights, materials as mats, fast_export, output, pbr, presets, proxies, section, settings_store, studio_data, visibility, widgets
+from . import drawing_fog, style_panorama, lights as studio_lights, materials as mats, fast_export, output, pbr, presets, proxies, section, settings_store, studio_data, visibility, widgets
 from . import look_model, params, view_camera
 from .style_groups import StyleGroups
 from .toolbar import Commands
@@ -732,6 +732,14 @@ class StudioPanel(QWidget):
         self.bg_note = self._caption("")
         self.bg_note.setStyleSheet("color: #b36b00; font-size: 11px")
         form2.addRow(self.bg_note)
+        # The drawing's style may have a 360° panorama (Styles ▸ Background ▸ Panorama): ticked, both show the same one.
+        self.sync_style_pano = QCheckBox("Same background as the style")
+        self.sync_style_pano.setToolTip("On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's "
+                                        "style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.")
+        self.sync_style_pano.setChecked(str(st.value(_SETTINGS + "sync_style_pano", "false")).lower() == "true")
+        self._pano_syncing = False
+        self._style_pano_seen = "unset"
+        form2.addRow("", self.sync_style_pano)
         self.hdri = QComboBox()
         self.hdri.setToolTip(HDRI_TIP)
         self.hdri.addItem(tr("None"), "")
@@ -812,6 +820,10 @@ class StudioPanel(QWidget):
             "flat": [self.flat_colour],
         }
         self._form_bg = form2
+        self.sync_style_pano.toggled.connect(self._sync_style_pano_toggled)
+        for sig in (self.hdri.currentIndexChanged, self.bg_mode.currentIndexChanged,
+                    self.hdri_rotation.valueChanged, self.hdri_strength.valueChanged):
+            sig.connect(self._push_style_pano)
         self.bg_mode.currentIndexChanged.connect(self._bg_enable)
         self.bg_mode.currentIndexChanged.connect(self._floor_enable)
         col.addWidget(box_bg)
@@ -955,13 +967,6 @@ class StudioPanel(QWidget):
         form_h.addRow(self.skyline_more)
         self.skyline_note = self._caption("")
         form_h.addRow(self.skyline_note)
-        # A photo of the real place often does better than a drawn skyline: the way to it, where it is looked for.
-        # A label that wraps, not a button: the words are longer than a narrow tray is wide.
-        self.own_photo = _LinkLabel("Use a photo of mine as the background…")
-        self.own_photo.setToolTip("Shows a picture of yours flat behind the model, instead of the sky "
-                                  "(Background ▸ Show ▸ Fixed picture).")
-        self.own_photo.clicked.connect(self._use_own_photo)
-        form_h.addRow(self.own_photo)
         self.skyline_type.currentIndexChanged.connect(lambda _i: self._skyline_enable())
         self.skyline_type.currentIndexChanged.connect(self._swatches_follow)
         self.preset.currentIndexChanged.connect(self._swatches_follow)
@@ -982,6 +987,7 @@ class StudioPanel(QWidget):
         self._fog_timer = QTimer(self)                  # the drawing's fog is set in IngeTrazo's Styles: noticed when it changes
         self._fog_timer.setInterval(1000)
         self._fog_timer.timeout.connect(self._update_fog_note)
+        self._fog_timer.timeout.connect(self._style_pano_tick)
         self._fog_timer.start()
         col_sky.insertWidget(0, box_skyadj)          # first: the light decides the rest
         col_sky.insertWidget(1, self.shadows_box)    # and the shadows it casts
@@ -1392,6 +1398,76 @@ class StudioPanel(QWidget):
         scene = self.app.scene
         # Lights and the sun bump the version too, but the model file does not change.
         return (id(scene), getattr(scene, "content_version", 0) - getattr(scene, "_rs_not_model", 0))
+
+    def _style_panorama(self) -> dict | None:
+        try:
+            return style_panorama.of(self.app.scene)
+        except Exception:  # noqa: BLE001
+            return None
+
+    def _style_pano_tick(self) -> None:
+        """With «Same background as the style» ticked, a panorama changed in the style (Styles ▸ Background) is taken here."""
+        pano = self._style_panorama()
+        key = json.dumps(pano, sort_keys=True)
+        if key == self._style_pano_seen:
+            return
+        self._style_pano_seen = key
+        if self.sync_style_pano.isChecked():
+            self._pull_style_pano(pano)
+
+    def _pull_style_pano(self, pano: dict | None) -> None:
+        """The style's panorama (or its absence) becomes this render's background."""
+        self._pano_syncing = True
+        try:
+            if pano is not None:
+                self.set_hdri_path(pano["path"])
+                for slider, value, lo, hi in ((self.hdri_rotation, pano["rotation"], 0.0, 360.0),
+                                              (self.hdri_strength, pano["brightness"], -3.0, 3.0)):
+                    slider.setValue(int(round((value - lo) / (hi - lo) * slider.maximum())))
+            elif self.bg_mode.currentData() == "pano":
+                self.bg_mode.setCurrentIndex(self.bg_mode.findData("sky"))
+        finally:
+            self._pano_syncing = False
+        self._schedule_save()
+
+    def _push_style_pano(self, *_a) -> None:
+        """With «Same background as the style» ticked, this render's panorama (or its absence) is written to the drawing's style."""
+        if not self.sync_style_pano.isChecked() or self._pano_syncing:
+            return
+        win = getattr(self.app, "window", None)
+        own = getattr(win, "own_style", None)
+        try:
+            style = own() if callable(own) else getattr(self.app.scene, "display_style", None)
+            if style is None or not hasattr(style, "panorama"):
+                return
+            mine = self.hdri_settings()
+            if mine:
+                style.panorama = str(mine["path"])
+                style.panorama_rotation = style_panorama.to_style(_value(self.hdri_rotation))
+                style.panorama_exposure = max(-3.0, min(3.0, float(_value(self.hdri_strength))))
+                style.sky = True
+            elif self.bg_mode.currentData() != "pano" or not self.hdri.currentData():
+                style.panorama = ""
+                style.panorama_rotation = 0.0
+                style.panorama_exposure = 0.0
+            self._style_pano_seen = json.dumps(self._style_panorama(), sort_keys=True)
+            again = getattr(win, "repaint_styled", None)
+            if callable(again):
+                again()
+        except Exception:  # noqa: BLE001  (an IngeTrazo whose styles have no panorama: nothing to share)
+            return
+
+    def _sync_style_pano_toggled(self, on: bool) -> None:
+        """Ticking takes the style's panorama when it has one; otherwise it gives the style this render's."""
+        QSettings().setValue(_SETTINGS + "sync_style_pano", "true" if on else "false")
+        if not on:
+            return
+        pano = self._style_panorama()
+        self._style_pano_seen = json.dumps(pano, sort_keys=True)
+        if pano is not None:
+            self._pull_style_pano(pano)
+        else:
+            self._push_style_pano()
 
     def _update_fog_note(self) -> None:
         """When the drawing has fog on, it is the render's fog: the sliders of this group wait (they are used again when it is off)."""
@@ -2491,12 +2567,6 @@ class StudioPanel(QWidget):
         self.bg_note.setText(tr("The Output tab leaves the sky transparent, so this background will not show in the "
                                 "render. Untick «Transparent sky» there.") if hidden else "")
         self._form_bg.setRowVisible(self.bg_note, hidden)
-
-    def _use_own_photo(self) -> None:
-        """Horizon's «Use a photo of mine…»: the background becomes the fixed picture, and with none chosen yet, the file dialog."""
-        self.bg_mode.setCurrentIndex(max(0, self.bg_mode.findData("picture")))
-        if not self.backdrop.currentData():
-            self.backdrop.setCurrentIndex(self.backdrop.findData(_CHOOSE))
 
     def _backdrop_changed(self, i):
         if self.backdrop.itemData(i) == _CHOOSE:

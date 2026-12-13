@@ -63,7 +63,8 @@ PRESETS = {
                "exposure_max": 2.5, "saturation": 0.95, "bloom": 0.2, "vignette": 0.25}),
 }
 
-ORDER = ("clear", "partly_cloudy", "golden_hour", "overcast", "white_model", "interior", "night")
+# The looks the panel offers: the five light buttons of the Main page (the others stay defined for what already uses them).
+ORDER = ("clear", "overcast", "golden_hour", "night", "interior")
 
 
 def label(key: str, lang: str = "en") -> str:

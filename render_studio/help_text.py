@@ -13,10 +13,8 @@ from .i18n import language, localized_text, tr
 
 LOOKS = {
     "clear": "Physical sky, the sun coloured by its height, a few clouds. The all-round daylight look.",
-    "partly_cloudy": "More cloud and a softer sun.",
     "golden_hour": "A low, warm sun (7° above the horizon): long shadows and more contrast.",
     "overcast": "Soft light through full cloud cover: low contrast, no hard shadows.",
-    "white_model": "Every material white, a neutral finish: for studying volumes and light, as a model.",
     "interior": "Exposed for the room; the window may burn out, as in a photograph. It switches to "
                 "<b>Cycles</b>, because EEVEE cannot fill a room that is lit through a window.",
     "night": "Dark moonlight, stars and moonlit clouds. The lights of the Lights tab glow (light bloom).",

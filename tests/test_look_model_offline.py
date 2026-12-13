@@ -58,8 +58,8 @@ cases = dict(R.CASES)
 cases["pano"] = {"look": "clear", "hdri": {"path": str(work / "pano.hdr"), "rotation": 90, "brightness": 0.5, "height": 4, "light": False}}
 cases["picture"] = {"look": "interior", "backdrop": {"path": str(work / "sky.png"), "fit": "stretch", "brightness": -1}}
 cases["old_hatched_sketch"] = {"look": "clear", "style": {"mode": "sketch", "hatch": "cross", "hatch_spacing": 12, "color": [0.1, 0, 0]}}
-cases["ground_material"] = {"look": "partly_cloudy", "ground_material": {"name": "Fusta", "tile": 1.5}, "engine": "cycles", "quality": 2}
-cases["white_model_look"] = {"look": "white_model", "style": R._style()}
+cases["ground_material"] = {"look": "overcast", "ground_material": {"name": "Fusta", "tile": 1.5}, "engine": "cycles", "quality": 2}
+cases["night_look"] = {"look": "night", "style": R._style()}
 rng = random.Random(7)
 for n in range(40):                       # and forty mixtures of every style with every kind of the rest
     cases[f"mix{n}"] = {
