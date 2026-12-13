@@ -82,6 +82,7 @@ class ImageWindow(QWidget):
         self._compact, self._full_bar, self._scene_words = False, 0, ""
         self.resize(1100, 780)
         self.path = None
+        self._shrink_cache = {}
         self.original = None            # H×W×3 uint8 of the final picture
         self.shown = None               # …as retouched
         self.alpha = None               # H×W uint8 when the sky was left transparent
@@ -591,12 +592,12 @@ class ImageWindow(QWidget):
         vals = self._distance_values()
         if not quick:
             return depth_fx.retouch(rgb, self.depth, self.solid, vals, self.focus, self.sky_arr, alpha)
-        small, sd, k = depth_fx.shrink(rgb, self.depth, 1000)
+        small, sd, k = self._shrunk(rgb)
         if k == 1:
             return depth_fx.retouch(rgb, self.depth, self.solid, vals, self.focus, self.sky_arr, alpha)
         h, w = sd.shape
         ss = None if self.solid is None else self.solid[:h * k:k, :w * k:k]
-        sky = None if self.sky_arr is None else depth_fx.shrink(self.sky_arr, self.depth, 1000)[0]
+        sky = None if self.sky_arr is None else self._shrunk(self.sky_arr)[0]
         al = None if alpha is None else alpha[:h * k:k, :w * k:k]
         fx = depth_fx.retouch(small, sd, ss, vals, self.focus, sky, al)
         q = QImage(np.ascontiguousarray(fx).data, w, h, 3 * w, QImage.Format_RGB888)
@@ -604,6 +605,18 @@ class ImageWindow(QWidget):
         q = q.scaled(W, H, Qt.IgnoreAspectRatio, Qt.SmoothTransformation).convertToFormat(QImage.Format_RGB888)
         buf = np.frombuffer(q.constBits(), dtype=np.uint8, count=q.bytesPerLine() * H).reshape(H, q.bytesPerLine())
         return buf[:, : W * 3].reshape(H, W, 3).copy()
+
+    def _shrunk(self, rgb):
+        """``depth_fx.shrink`` of ``rgb`` and the depth, kept for the picture itself and the sky (they do not change while a slider moves)."""
+        for key in (self.original, self.sky_arr):
+            if rgb is key:
+                hit = self._shrink_cache.get(id(key))
+                if hit is None or hit[0] is not key:
+                    hit = (key,) + depth_fx.shrink(key, self.depth, 1000)
+                    self._shrink_cache = {i: v for i, v in self._shrink_cache.items() if v[0] is self.original or v[0] is self.sky_arr}
+                    self._shrink_cache[id(key)] = hit
+                return hit[1:]
+        return depth_fx.shrink(rgb, self.depth, 1000)
 
     def _build_lines_box(self, parent_layout) -> None:
         from PySide6.QtCore import QTimer
@@ -1050,6 +1063,7 @@ class ImageWindow(QWidget):
         self.focus = None
         self.sky_arr = None
         self._distance_pending = False
+        self._shrink_cache = {}
         if hasattr(self, "dist"):
             for key, s in self.dist.items():
                 set_value(s, depth_fx.NEUTRAL[key])

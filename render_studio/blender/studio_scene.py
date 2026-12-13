@@ -5361,6 +5361,7 @@ def _render_depth(scene):
             scene.view_settings.view_transform)
     tmp = os.path.join(os.path.dirname(r.filepath) or HERE, "_depth.exr")
     samples = (getattr(scene.eevee, "taa_render_samples", None), getattr(getattr(scene, "cycles", None), "samples", None))
+    denoise = getattr(getattr(scene, "cycles", None), "use_denoising", None)      # one sample is not worth denoising (15 s at 4000 px)
     ng = bpy.data.node_groups.new("IngeTrazo depth", "CompositorNodeTree")
     try:
         ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
@@ -5374,6 +5375,8 @@ def _render_depth(scene):
         r.image_settings.color_mode = "RGBA"
         r.filepath = tmp
         core["set_samples"](scene, 1)
+        if denoise is not None:
+            scene.cycles.use_denoising = False
         bpy.ops.render.render(write_still=True)
         arr = _read_pixels(tmp)[..., 0].copy()
         try:
@@ -5388,6 +5391,8 @@ def _render_depth(scene):
             scene.eevee.taa_render_samples = samples[0]
         if samples[1] is not None:
             scene.cycles.samples = samples[1]
+        if denoise is not None:
+            scene.cycles.use_denoising = denoise
         bpy.data.node_groups.remove(ng)
 
 
@@ -5409,6 +5414,7 @@ def _render_ids(scene):
             r.filter_size, r.dither_intensity, getattr(r, "use_compositing", None), vs.view_transform, vs.look,
             getattr(scene.eevee, "taa_render_samples", None), getattr(getattr(scene, "cycles", None), "samples", None))
     tmp = os.path.join(os.path.dirname(r.filepath) or HERE, "_ids.exr")
+    denoise = getattr(getattr(scene, "cycles", None), "use_denoising", None)      # it would also blur the numbers at the edges
     flat, held = {}, []
     try:
         for number, mat in enumerate(order, 1):
@@ -5436,6 +5442,8 @@ def _render_ids(scene):
         r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode = "OPEN_EXR", "32", "RGBA"
         r.filepath = tmp
         core["set_samples"](scene, 1)
+        if denoise is not None:
+            scene.cycles.use_denoising = False
         bpy.ops.render.render(write_still=True)
         ids = np.rint(_read_pixels(tmp)[..., 0]).astype(np.int16)
         try:
@@ -5456,6 +5464,8 @@ def _render_ids(scene):
             scene.eevee.taa_render_samples = eevee_samples
         if cycles_samples is not None:
             scene.cycles.samples = cycles_samples
+        if denoise is not None:
+            scene.cycles.use_denoising = denoise
 
 
 def save_depth(scene, png, distances=True, materials=True):
