@@ -33,6 +33,7 @@ def build(glass):
     if glass:
         box((0, 8, 2), (6, 0.1, 4), mat((0.8, 0.9, 1, 1), 0.25, name="Pane"))                # a pane 8 m ahead, in front of it
     bpy.ops.object.camera_add(location=(0, 0, 2), rotation=(math.radians(90), 0, 0)); sc.camera = bpy.context.object
+    bpy.ops.object.light_add(type="SUN", rotation=(math.radians(50), 0, math.radians(30))); bpy.context.object.data.energy = 3
     sc.render.filepath = os.path.join(OUT, "pic.png")
     return sc
 
@@ -84,4 +85,20 @@ for dist, mats in ((True, False), (False, True)):
 os.remove(studio["depth_file"](png))
 studio["save_depth"](sc, png, False, False)
 ok(not os.path.exists(studio["depth_file"](png)), "neither: no file")
+# the shares of light
+sc = build(glass=False); png = sc.render.filepath
+for flags, what in (((False, False, True), "light only"),):
+    os.remove(studio["depth_file"](png)) if os.path.exists(studio["depth_file"](png)) else None
+    keep = (sc.render.resolution_percentage, sc.render.use_compositing, sc.compositing_node_group, sc.eevee.taa_render_samples)
+    studio["save_depth"](sc, png, *flags)
+    with np.load(studio["depth_file"](png)) as z:
+        files = sorted(z.files)
+        lt = z["light"].astype(np.float32) / 255.0 if "light" in files else None
+    ok(files == ["light"], f"{what}: only the light is kept ({files})")
+    ok(lt is not None and lt.shape == (45, 80, 3), f"…at half size ({None if lt is None else lt.shape})")
+    ok(lt is not None and float(lt[40:, :, 0].mean()) > 0.3, f"…the ground is lit mostly by the sun's light ({float(lt[40:, :, 0].mean()):.2f})" if lt is not None else "…")
+    ok(lt is not None and float(lt[:, :, 1].max()) < 0.01, "…EEVEE has no bounced light apart: its share is 0")
+    ok(lt is not None and float(lt[2, 40].sum()) < 0.05, f"…the sky is neither direct, bounced nor reflected ({lt[2, 40].round(2).tolist() if lt is not None else ''})")
+    ok((sc.render.resolution_percentage, sc.render.use_compositing, sc.compositing_node_group, sc.eevee.taa_render_samples) == keep, "…and the scene is as it was")
+    ok(not [n for n in bpy.data.node_groups if "light" in n.name.lower()], "…no node group left behind")
 sys.exit(1 if fails else 0)

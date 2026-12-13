@@ -35,9 +35,9 @@ quad([(-3, 0, 0), (3, 0, 0), (3, 0, 5), (-3, 0, 5)], {"mat": "Vidre", "color": (
 cam = OrbitCamera(); cam.target = QVector3D(0, 0, 2.5); cam.distance = 14
 cam.yaw = math.radians(-90); cam.pitch = math.radians(0)
 
-def render(name, depth, keep_materials=False):
+def render(name, depth, keep_materials=False, keep_light=False, engine="eevee"):
     d = out / name
-    job, script = P.write_studio_job(scene, cam, d, "clear", {}, engine="eevee", quality=0, width=400, height=300,
+    job, script = P.write_studio_job(scene, cam, d, "clear", {}, engine=engine, quality=0, width=400, height=300,
                                      materials=copy.deepcopy({}), live=False)
     data = json.loads(job.read_text(encoding="utf-8"))
     data["studio"]["auto_exposure"] = False; data["exposure"] = -0.4
@@ -45,6 +45,8 @@ def render(name, depth, keep_materials=False):
         data["studio"]["depth"] = True
     if keep_materials:
         data["studio"]["keep_materials"] = True
+    if keep_light:
+        data["studio"]["keep_light"] = True
     job.write_text(json.dumps(data, indent=2), encoding="utf-8")
     r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python", str(script), "--", str(job)],
                        capture_output=True, text=True, timeout=600)
@@ -55,6 +57,19 @@ ok(png.is_file() and not Path(depth_fx.depth_file(png)).exists(), "a render that
 png, log = render("mats", False, True)
 with np.load(depth_fx.depth_file(png)) as z:
     ok(z.files == ["ids", "names"], f"only the materials asked for: only they are kept ({z.files})")
+for eng in ("eevee", "cycles"):
+    png, log = render("light_" + eng, False, False, True, eng)
+    with np.load(depth_fx.depth_file(png)) as z:
+        files = z.files
+        lt = z["light"] if "light" in files else None
+    ok(files == ["light"] and lt is not None and lt.shape == (150, 200, 3), f"{eng}: only the light is kept, at half size ({files})")
+    ok(lt is not None and lt[..., 0].max() > 100, f"{eng}: there is direct light in it")
+    if eng == "cycles":
+        ok(lt is not None and lt[..., 1].max() > 5, "cycles: and bounced light apart, which EEVEE has not")
+    w_ = ImageWindow(); w_.set_image(png); qa.processEvents()
+    set_value(w_.light_sl["direct"], 0.0); qa.processEvents()
+    ok(w_.shown.astype(int).sum() < w_.original.astype(int).sum() * 0.9, f"{eng}: less direct light makes the real picture darker")
+    w_.close()
 png, log = render("kept", True)
 ok(png.is_file() and Path(depth_fx.depth_file(png)).is_file(), "a render that asks: the distances beside the picture")
 got = depth_fx.load(png, (300, 400))

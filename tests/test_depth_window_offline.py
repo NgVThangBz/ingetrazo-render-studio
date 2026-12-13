@@ -42,6 +42,7 @@ ok(O.clean({"distances": True, "projection": "360"})["distances"] is False, "…
 ok(O.blender_settings({"distances": True})["depth"] is True and O.blender_settings({})["depth"] is False, "…and the job says so to Blender")
 ok(O.clean({"materials": True})["materials"] is True and O.clean({})["materials"] is False, "output: Materials is its own choice, off by default")
 ok(O.clean({"materials": True, "format": "exr"})["materials"] is False and O.clean({"materials": True, "projection": "360"})["materials"] is False, "…not for a file the window does not retouch, nor a panorama")
+ok(O.clean({"light": True})["light"] is True and O.clean({"light": True, "format": "exr"})["light"] is False and O.blender_settings({"light": True})["keep_light"] is True and O.blender_settings({})["keep_light"] is False, "output: Light is its own choice too, off by default")
 ok(O.blender_settings({"materials": True})["keep_materials"] is True and O.blender_settings({"distances": True})["keep_materials"] is False, "…and the job says so to Blender, apart from the distances")
 
 # --- a picture without distances: nothing new
@@ -143,6 +144,25 @@ ok(w.ids is not None and w.mat_box.isVisible() and w.depth is None and not w.dis
 np.savez_compressed(depth_fx.depth_file(mpng), depth=depth)
 w.set_image(mpng); qa.processEvents()
 ok(w.ids is None and not w.mat_box.isVisible() and w.dist_box.isVisible(), "distances without materials: only the Distance card")
+
+# --- the light of a picture: more or less direct light and reflections
+lpng = tmp / "light.png"; save_png(pic, lpng)
+shares = np.zeros((H // 2, W // 2, 3), np.uint8); shares[60:, :W // 4, 0] = 255; shares[60:, W // 4:, 2] = 255
+np.savez_compressed(depth_fx.depth_file(lpng), light=shares)
+w.set_image(lpng); qa.processEvents()
+ok(w.light is not None and w.light_box.isVisible() and not w.dist_box.isVisible() and not w.mat_box.isVisible(), "only the light kept: only the Light card")
+ok(w.light_rows["direct"].isVisible() and w.light_rows["reflections"].isVisible() and not w.light_rows["bounced"].isVisible(), "…without Bounced, which EEVEE has no share of")
+base = w.shown.copy()
+set_value(w.light_sl["direct"], 0.0); qa.processEvents()
+ok(int(w.shown[250:, :W // 2 - 8].max()) < int(base[250:, :W // 2 - 8].max()) - 20 and np.array_equal(w.shown[:100], base[:100]), "less direct light: the sunlit part darkens, the sky does not")
+ok(np.array_equal(w.shown[250:, W // 2 + 8:], base[250:, W // 2 + 8:]), "…and the reflecting part is as it was")
+set_value(w.light_sl["direct"], 1.0); set_value(w.light_sl["reflections"], 0.0); qa.processEvents()
+ok(int(w.shown[250:, W // 2 + 8:].max()) < int(base[250:, W // 2 + 8:].max()) - 20, "no reflections: the reflecting part darkens")
+w._reset(); qa.processEvents()
+ok(np.array_equal(w.shown, base) and abs(value(w.light_sl["reflections"]) - 1.0) < 1e-6, "Reset retouch: the light too")
+np.savez_compressed(depth_fx.depth_file(lpng), light=shares, depth=depth)
+w.set_image(lpng); qa.processEvents()
+ok(w.light_box.isVisible() and w.dist_box.isVisible(), "light and distances: both cards")
 
 # --- the quick version for a big picture
 Hb, Wb = 1200, 2000

@@ -177,7 +177,7 @@ class LiveSession(QObject):
         """Off: the live scene keeps its model and materials (look and sliders still apply)."""
         self.follow_changes = bool(on)
 
-    def render_final(self, camera, output, width, height, samples, engine, on_done, on_refused, lines=None, depth=False, materials=False) -> bool:
+    def render_final(self, camera, output, width, height, samples, engine, on_done, on_refused, lines=None, depth=False, materials=False, light=False) -> bool:
         """The final picture of ``camera`` made by THIS Blender, in the scene it already has (the model, the materials and the look
         are in it: nothing is exported or built again). False when it cannot: no scene that is ready and up to date with the
         panel. ``on_done(path)`` when the picture is written, ``on_refused()`` when Blender says its scene is only a draft (see
@@ -198,6 +198,8 @@ class LiveSession(QObject):
             req["depth"] = True
         if materials:
             req["keep_materials"] = True
+        if light:
+            req["keep_light"] = True
         if lines:
             req["lines"] = str(lines)
         self._final = (on_done, on_refused)

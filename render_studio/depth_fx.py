@@ -257,9 +257,11 @@ def load_all(png, shape):
     depth = depth if depth is not None and depth.shape == shape else None
     ids = got.get("ids")
     ids = ids if ids is not None and ids.shape == shape else None
-    if depth is None and ids is None:
+    light = got.get("light")
+    light = light if light is not None and light.ndim == 3 and light.shape[2] == 3 else None
+    if depth is None and ids is None and light is None:
         return None
     solid = got.get("solid")
     return {"depth": depth, "solid": solid if depth is not None and solid is not None and solid.shape == shape else None,
-            "ids": ids,
+            "ids": ids, "light": light,
             "names": [str(n) for n in got["names"]] if "names" in got else []}

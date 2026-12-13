@@ -4308,8 +4308,8 @@ def serve(scene, figures):
         r.filepath = req["output"]
         say("rendering", w, "x", h)
         render_styled(scene, _STATE.get("style"), req["output"], req.get("lines"))
-        if req.get("final") and (req.get("depth") or req.get("keep_materials")):
-            save_depth(scene, req["output"], bool(req.get("depth")), bool(req.get("keep_materials")))
+        if req.get("final") and (req.get("depth") or req.get("keep_materials") or req.get("keep_light")):
+            save_depth(scene, req["output"], bool(req.get("depth")), bool(req.get("keep_materials")), bool(req.get("keep_light")))
         if req.get("final"):
             as_draft(scene)
         say("done", req["output"])
@@ -5396,6 +5396,112 @@ def _render_depth(scene):
         bpy.data.node_groups.remove(ng)
 
 
+LIGHT_PASSES = ("diffuse_direct", "diffuse_indirect", "diffuse_color", "glossy_direct", "glossy_indirect", "glossy_color", "emit",
+                "environment")
+
+
+def _render_light(scene):
+    """One render, at half size and a few samples, of how much of each pixel's light is direct, bounced and reflected, as an H×W×3 array
+    of shares (rows from the top; red: diffuse direct light, green: diffuse bounced light, blue: reflections; what is left up to 1 is
+    emission and sky). Each share is the component's brightness over the sum of them, worked out in the compositor from the render
+    passes, so that a picture times (1 + gains × shares) is the picture itself while every gain is 1, whatever the picture's own
+    compositing did. EEVEE has no bounced light apart (its diffuse light is all red)."""
+    import numpy as np
+    r = scene.render
+    vl = bpy.context.view_layer
+    keep = (r.filepath, r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode,
+            getattr(r, "use_compositing", None), getattr(scene, "compositing_node_group", None), r.resolution_percentage,
+            {a: getattr(vl, "use_pass_" + a, None) for a in LIGHT_PASSES})
+    tmp = os.path.join(os.path.dirname(r.filepath) or HERE, "_light.exr")
+    samples = (getattr(scene.eevee, "taa_render_samples", None), getattr(getattr(scene, "cycles", None), "samples", None))
+    denoise = getattr(getattr(scene, "cycles", None), "use_denoising", None)      # a few samples are noisy: the shares are denoised
+    ng = bpy.data.node_groups.new("IngeTrazo light", "CompositorNodeTree")
+    try:
+        if denoise is not None:
+            scene.cycles.use_denoising = True
+        for a in LIGHT_PASSES:
+            if getattr(vl, "use_pass_" + a, None) is not None:
+                setattr(vl, "use_pass_" + a, True)
+        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        nodes, links = ng.nodes, ng.links
+        rl, out = nodes.new("CompositorNodeRLayers"), nodes.new("NodeGroupOutput")
+
+        def pas(name):
+            return rl.outputs.get(name)
+
+        def mix(a, b, op):
+            m = nodes.new("ShaderNodeMix")
+            m.data_type, m.blend_type = "RGBA", op
+            m.inputs[0].default_value = 1.0
+            cols = [i for i in m.inputs if i.type == "RGBA"]
+            for i, x in ((0, a), (1, b)):
+                if x is not None:
+                    links.new(x, cols[i])
+            return [o for o in m.outputs if o.type == "RGBA"][0]
+
+        def lum(x):
+            b = nodes.new("CompositorNodeRGBToBW")
+            links.new(x, b.inputs[0])
+            return b.outputs[0]
+
+        def div(a, b):
+            m = nodes.new("ShaderNodeMath")
+            m.operation, m.use_clamp = "DIVIDE", True
+            links.new(a, m.inputs[0])
+            links.new(b, m.inputs[1])
+            return m.outputs[0]
+
+        direct = mix(pas("Diffuse Color"), pas("Diffuse Direct"), "MULTIPLY")
+        bounced = mix(pas("Diffuse Color"), pas("Diffuse Indirect"), "MULTIPLY") if pas("Diffuse Indirect") else None
+        gloss = mix(pas("Glossy Direct"), pas("Glossy Indirect"), "ADD") if pas("Glossy Indirect") else pas("Glossy Direct")
+        gloss = mix(pas("Glossy Color"), gloss, "MULTIPLY")
+        total = mix(direct, gloss, "ADD")
+        if bounced is not None:
+            total = mix(total, bounced, "ADD")
+        total = mix(total, mix(pas("Emission"), pas("Environment"), "ADD"), "ADD")
+        floor = nodes.new("ShaderNodeMath")
+        floor.operation = "MAXIMUM"
+        links.new(lum(total), floor.inputs[0])
+        floor.inputs[1].default_value = 1e-6
+        combine = nodes.new("CompositorNodeCombineColor")
+        links.new(div(lum(direct), floor.outputs[0]), combine.inputs[0])
+        if bounced is not None:
+            links.new(div(lum(bounced), floor.outputs[0]), combine.inputs[1])
+        links.new(div(lum(gloss), floor.outputs[0]), combine.inputs[2])
+        links.new(combine.outputs[0], out.inputs[0])
+        scene.compositing_node_group = ng
+        r.use_compositing = True
+        r.resolution_percentage = 50
+        r.image_settings.file_format = "OPEN_EXR"
+        r.image_settings.color_depth = "32"
+        r.image_settings.color_mode = "RGBA"
+        r.filepath = tmp
+        if samples[0] is not None:
+            scene.eevee.taa_render_samples = min(samples[0], 16)
+        if samples[1] is not None:
+            scene.cycles.samples = min(samples[1], 16)
+        bpy.ops.render.render(write_still=True)
+        arr = np.clip(_read_pixels(tmp)[..., :3], 0.0, 1.0).copy()
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return arr
+    finally:
+        (r.filepath, r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode, r.use_compositing,
+         scene.compositing_node_group, r.resolution_percentage, passes) = keep
+        for a, v in passes.items():
+            if v is not None:
+                setattr(vl, "use_pass_" + a, v)
+        if samples[0] is not None:
+            scene.eevee.taa_render_samples = samples[0]
+        if samples[1] is not None:
+            scene.cycles.samples = samples[1]
+        if denoise is not None:
+            scene.cycles.use_denoising = denoise
+        bpy.data.node_groups.remove(ng)
+
+
 def _render_ids(scene):
     """One quick render of which material each pixel shows: every material is swapped for a flat emission of its own number (so a pane of
     glass counts as a solid, and no edge is blended with its neighbour), rendered raw. Returns ``(ids, names)``: ``ids`` an H×W int16 array,
@@ -5468,9 +5574,10 @@ def _render_ids(scene):
             scene.cycles.use_denoising = denoise
 
 
-def save_depth(scene, png, distances=True, materials=True):
+def save_depth(scene, png, distances=True, materials=True, light=False):
     """After the final picture, in :func:`depth_file`: with ``distances`` its depth, and the depth with every see-through material made
-    opaque (which stops at a pane of glass where the render's own looks through it); with ``materials`` which material each pixel shows.
+    opaque (which stops at a pane of glass where the render's own looks through it); with ``materials`` which material each pixel shows; with
+    ``light`` the shares of direct, bounced and reflected light (:func:`_render_light`).
     Never stops a render: without it the picture has no such retouches. The scene is left as it was found."""
     import numpy as np
     r = scene.render
@@ -5505,6 +5612,11 @@ def save_depth(scene, png, distances=True, materials=True):
             got = None
         if got is not None:
             arrays["ids"], arrays["names"] = got[0], np.array(got[1])
+        if light:
+            try:
+                arrays["light"] = (_render_light(scene) * 255.0 + 0.5).astype(np.uint8)
+            except Exception as exc:  # noqa: BLE001 - the rest is kept without the light
+                say("light failed", exc)
         if not arrays:
             return
         np.savez_compressed(depth_file(png), **arrays)
@@ -5562,8 +5674,8 @@ def main():
               or bool(flat_of(scene)) or bool(shadows_of(scene))
               or (made["surface"] != "lux" and (textured(fine_of(scene)) or outline_of(scene) is not None)))
     render_styled(scene, st_main.get("style"), job["output"], lines)
-    if st_main.get("depth") or st_main.get("keep_materials"):
-        save_depth(scene, job["output"], bool(st_main.get("depth")), bool(st_main.get("keep_materials")))
+    if st_main.get("depth") or st_main.get("keep_materials") or st_main.get("keep_light"):
+        save_depth(scene, job["output"], bool(st_main.get("depth")), bool(st_main.get("keep_materials")), bool(st_main.get("keep_light")))
     if out.get("path") and (flat_of(scene) or {}).get("transparent") and \
             (out.get("image_settings") or {}).get("file_format") != "JPEG":
         out = dict(out, image_settings=dict(out.get("image_settings") or {}, color_mode="RGBA"))

@@ -181,6 +181,13 @@ class OutputTab(QWidget):
                                   "picture's window (hue, saturation, exposure, warmth) without rendering again. It adds a quick extra render.")
         self.materials.toggled.connect(self._emit)
         form_l.addRow("", self.materials)
+        self.light = QCheckBox("Light")
+        self.light.setIcon(icons.icon("grp_light"))
+        self.light.setToolTip("Keeps how much of each part's light is direct (the sun and the lamps), bounced and reflected, to retouch it "
+                              "afterwards in the picture's window (the shadows, the bounced light, the reflections) without rendering "
+                              "again. It adds a quick extra render at half size.")
+        self.light.toggled.connect(self._emit)
+        form_l.addRow("", self.light)
 
         what_box = widgets.Card("What to render", "output_what", icon="grp_presets", kind="column")
         lay.addWidget(what_box)
@@ -263,7 +270,7 @@ class OutputTab(QWidget):
         h = self._kept_height if self.size.currentData() == "view" else self.height.value()
         return O.clean({"size": self.size.currentData(), "height": h, "dpi": self.dpi.value(),
                         "format": self.format.currentData(), "jpeg_quality": self.jpeg_quality.value(),
-                        "transparent": self.transparent.isChecked(), "distances": self.distances.isChecked(), "materials": self.materials.isChecked(),
+                        "transparent": self.transparent.isChecked(), "distances": self.distances.isChecked(), "materials": self.materials.isChecked(), "light": self.light.isChecked(),
                         "projection": self.projection.currentData(), "angle": self.angle.value()})
 
     def apply(self, out: dict, width: int | None = None) -> None:
@@ -271,7 +278,7 @@ class OutputTab(QWidget):
         out = O.clean(out)
         self._filling = True
         widgets = (self.size, self.width, self.height, self.dpi, self.format, self.jpeg_quality, self.transparent,
-                   self.projection, self.angle, self.distances, self.materials)
+                   self.projection, self.angle, self.distances, self.materials, self.light)
         for w in widgets:
             w.blockSignals(True)
         try:
@@ -286,6 +293,7 @@ class OutputTab(QWidget):
             self.transparent.setChecked(out["transparent"])
             self.distances.setChecked(out["distances"])
             self.materials.setChecked(out["materials"])
+            self.light.setChecked(out["light"])
             self.projection.setCurrentIndex(max(0, self.projection.findData(out["projection"])))
             self.angle.setValue(out["angle"])
             self._fill_preset()
@@ -452,6 +460,7 @@ class OutputTab(QWidget):
         can = O.retouchable(fmt) and self.projection.currentData() == "normal"
         self.distances.setEnabled(can)
         self.materials.setEnabled(can)
+        self.light.setEnabled(can)
         if not alpha:
             self.transparent.setChecked(False)
         self.file_note.setText(

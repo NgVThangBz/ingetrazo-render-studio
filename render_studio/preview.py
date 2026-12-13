@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QFormLayout
                                QWidget)
 
 from . import labels_above, icons, wheel_guard
-from . import depth_fx, material_fx, post
+from . import depth_fx, light_fx, material_fx, post
 from .output import save_name
 from .preview_nav import Navigator, PreviewView
 from .widgets import Card, ChoiceButtons, SliderRow, flat_style, slider, split_button, value, set_value
@@ -90,6 +90,7 @@ class ImageWindow(QWidget):
         self.sky_arr = None             # a new sky, as a picture of the same size
         self.focus = None               # the distance in focus (metres); None = the middle of the picture
         self._distance_pending = False  # what is shown is the quick version: the full one is made when saved or copied
+        self.light = None                       # the shares of direct, bounced and reflected light (H/2×W/2×3, uint8)
         self.ids, self.mat_names = None, []     # which material each pixel shows (numbers), and the names of the numbers
         self.mat_adj, self.mat_sel = {}, None   # the retouch of each material that has one, and the one the sliders show
         self.rendered_file = None       # a 16-bit or EXR file Blender wrote, saved as it is
@@ -236,6 +237,7 @@ class ImageWindow(QWidget):
             line.addWidget(row, 1)
             form.addLayout(line)
         self.side_lay.addWidget(box)
+        self._build_light_box(self.side_lay)
         self._build_material_box(self.side_lay)
         self._build_distance_box(self.side_lay)
         self._build_lines_box(self.side_lay)
@@ -411,6 +413,34 @@ class ImageWindow(QWidget):
                     other.setChecked(False)
         self.view.set_pick_mode(self.focus_btn.isChecked() or self.mat_pick.isChecked())
 
+    def _build_light_box(self, parent_layout) -> None:
+        """More or less of the picture's direct light (its shadows), bounced light and reflections. Only there when the render kept the
+        light (Output ▸ Layers ▸ Light)."""
+        self.light_box = Card(tr("Light"), "window_light", icon="grp_light", kind="column")
+        form = self.light_box.body_layout
+        self.light_sl, self.light_rows, self.light_labels = {}, {}, {}
+        for key, label, lo, hi, fmt, hint in light_fx.CONTROLS:
+            s_ = slider(lo, hi, light_fx.NEUTRAL[key])
+            s_.valueChanged.connect(self._refresh)
+            r_ = SliderRow(s_, fmt, hint)
+            self.light_sl[key], self.light_rows[key] = s_, r_
+            line = QHBoxLayout()
+            name = QLabel(tr(label))
+            name.setMinimumWidth(96)
+            name.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+            self.light_labels[key] = name
+            line.addWidget(name)
+            line.addWidget(r_, 1)
+            form.addLayout(line)
+        self.light_box.setVisible(False)
+        parent_layout.addWidget(self.light_box)
+
+    def _light_values(self) -> dict:
+        return {k: value(s_) for k, s_ in self.light_sl.items()}
+
+    def _light_active(self) -> bool:
+        return self.light is not None and not light_fx.is_neutral(self._light_values())
+
     def _build_material_box(self, parent_layout) -> None:
         """Retouch of one material of the picture (hue, saturation, exposure, warmth), chosen by clicking it. Only there when the render
         kept which material each pixel shows (Output ▸ Keep for retouching)."""
@@ -487,6 +517,8 @@ class ImageWindow(QWidget):
     def _composed(self, quick: bool):
         """The picture with the retouch of its materials, then of its distances (``quick``: see :meth:`_with_distance`)."""
         base = self.original
+        if self._light_active():
+            base = light_fx.apply(base, self.light, self._light_values())
         if self._material_active():
             base = material_fx.apply(base, self.ids, self.mat_adj)
         if self._distance_active():
@@ -1060,6 +1092,7 @@ class ImageWindow(QWidget):
         self.ids = got["ids"] if got and got["names"] else None
         self.mat_names = got["names"] if self.ids is not None else []
         self.mat_adj = {}
+        self.light = got["light"] if got else None
         self.focus = None
         self.sky_arr = None
         self._distance_pending = False
@@ -1078,6 +1111,14 @@ class ImageWindow(QWidget):
             self.mat_pick.setChecked(False)
             self._select_material(None)
             self.mat_box.setVisible(self.ids is not None)
+            for key, s_ in self.light_sl.items():
+                s_.blockSignals(True)
+                set_value(s_, light_fx.NEUTRAL[key])
+                s_.blockSignals(False)
+                show = self.light is not None and (key != "bounced" or light_fx.has(self.light, key))
+                self.light_rows[key].setVisible(show)
+                self.light_labels[key].setVisible(show)
+            self.light_box.setVisible(self.light is not None)
 
     def _load_qimage(self, src) -> None:
         """``original`` (and ``alpha``, when the sky is clear) from a picture."""
@@ -1107,6 +1148,8 @@ class ImageWindow(QWidget):
             set_value(s, post.NEUTRAL[key])
         for key, s in getattr(self, "dist", {}).items():
             set_value(s, depth_fx.NEUTRAL[key])
+        for key, s_ in getattr(self, "light_sl", {}).items():
+            set_value(s_, light_fx.NEUTRAL[key])
         had = bool(self.mat_adj)
         self.mat_adj = {}
         if hasattr(self, "mat_box"):

@@ -1215,5 +1215,12 @@
 "Layers": "Capas",
 "Distances": "Distancias",
 "Keeps how far each part of the picture is, to retouch it afterwards in the picture's window without rendering again: fog, depth of field and a new sky. It adds a quick extra render.": "Guarda la distancia de cada parte de la imagen para retocarla después en la ventana de la imagen sin volver a renderizar: niebla, profundidad de campo y cielo nuevo. Añade un render adicional rápido.",
-"Keeps which material each part of the picture shows, to retouch one of them afterwards in the picture's window (hue, saturation, exposure, warmth) without rendering again. It adds a quick extra render.": "Guarda qué material muestra cada parte de la imagen para retocar uno después en la ventana de la imagen (tono, saturación, exposición, calidez) sin volver a renderizar. Añade un render adicional rápido."
+"Keeps which material each part of the picture shows, to retouch one of them afterwards in the picture's window (hue, saturation, exposure, warmth) without rendering again. It adds a quick extra render.": "Guarda qué material muestra cada parte de la imagen para retocar uno después en la ventana de la imagen (tono, saturación, exposición, calidez) sin volver a renderizar. Añade un render adicional rápido.",
+"Direct light": "Luz directa",
+"Bounced light": "Luz de rebote",
+"Reflections": "Reflejos",
+"The light that comes straight from the sun and the lamps: less of it softens the shadows, more deepens them": "La luz que viene directa del sol y de las lámparas: menos suaviza las sombras, más las profundiza",
+"The light that comes off other surfaces (only in renders made with Cycles)": "La luz que rebota en otras superficies (solo en renders hechos con Cycles)",
+"How strong the reflections are: 0 takes them away": "Qué fuertes son los reflejos: 0 los quita",
+"Keeps how much of each part's light is direct (the sun and the lamps), bounced and reflected, to retouch it afterwards in the picture's window (the shadows, the bounced light, the reflections) without rendering again. It adds a quick extra render at half size.": "Guarda qué parte de la luz de cada zona es directa (el sol y las lámparas), de rebote y reflejada, para retocarla después en la ventana de la imagen (las sombras, la luz de rebote, los reflejos) sin volver a renderizar. Añade un render adicional rápido a medio tamaño."
 }
