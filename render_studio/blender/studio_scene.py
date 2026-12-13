@@ -6152,8 +6152,8 @@ def save_depth(scene, png, distances=True, materials=True, light=False, held=Non
         if depth is not None:
             arrays["depth"] = depth.astype(np.float32)
         if clear:
-            held = [(a, a.default_value) for a, _t in clear if a is not None] + \
-                   [(t, t.default_value) for _a, t in clear if t is not None]
+            saved = [(a, a.default_value) for a, _t in clear if a is not None] + \
+                    [(t, t.default_value) for _a, t in clear if t is not None]
             try:
                 for a, _t in clear:
                     if a is not None:
@@ -6171,7 +6171,7 @@ def save_depth(scene, png, distances=True, materials=True, light=False, held=Non
                     say("one render for depth and materials failed", exc)
                     solid = _render_depth(scene)
             finally:
-                for sock, value in held:
+                for sock, value in saved:
                     sock.default_value = value
             if np.any(solid < depth * 0.98 - 1e-3):
                 arrays["solid"] = solid.astype(np.float32)
@@ -6190,7 +6190,11 @@ def save_depth(scene, png, distances=True, materials=True, light=False, held=Non
                     arrays[key] = _enlarged(arrays[key], full)
         if light:
             try:
-                mine = _light_from_render(held)
+                try:
+                    mine = _light_from_render(held)
+                except Exception as exc:  # noqa: BLE001 - its own render then
+                    say("light from the picture failed", exc)
+                    mine = None
                 if mine is not None:
                     say("light", "from the picture's own render")
                 arrays["light"] = mine if mine is not None else (_render_light(scene) * 255.0 + 0.5).astype(np.uint8)

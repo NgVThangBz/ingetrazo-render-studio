@@ -106,6 +106,12 @@ with np.load(depth_fx.depth_file(png)) as z:
     lt = z["light"]
 ok("light from the picture's own render" in log and lt.shape == (150, 200, 3) and lt.dtype == np.uint8, f"light for the window and a PSD: the window's shares come from the picture's own render, no render of their own ({lt.shape})")
 ok(float(lt[100:, :, 0].mean()) > 0.2 * 255 and Path(depth_fx.layers_file(png)).is_file(), "…and they are the light: the ground is lit by the sun; the PSD is there too")
+png, log = render("glass_light", True, keep_light=True, psd=True, parts=("light", "depth"))
+with np.load(depth_fx.depth_file(png)) as z:
+    ok("solid" in z.files and "light" in z.files, f"with glass, distances and a PSD the window still gets its light ({z.files}): {'light failed' in log}")
+w = ImageWindow(); w.show(); w.set_image(png); qa.processEvents()
+ok(w.light_box.isVisible(), "…and its Light card shows")
+w.close()
 png, log = render("kept", True)
 ok(png.is_file() and Path(depth_fx.depth_file(png)).is_file(), "a render that asks: the distances beside the picture")
 got = depth_fx.load(png, (300, 400))
