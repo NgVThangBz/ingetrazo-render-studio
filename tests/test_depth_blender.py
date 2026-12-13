@@ -73,4 +73,15 @@ ok(all(s.material is not None and not s.material.name.startswith("rs_id_") for o
 ok(sc.render.film_transparent is False and sc.render.filter_size > 0.5, "the render settings are as they were")
 pane = [m for m in bpy.data.materials if m.use_nodes and m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value < 0.5 or abs(m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value - 0.25) < 1e-6]
 ok(len(pane) == 1, "the glass is as clear as it was after the second depth")
+# each kept on its own
+d.close()
+for dist, mats in ((True, False), (False, True)):
+    os.remove(studio["depth_file"](png))
+    studio["save_depth"](sc, png, dist, mats)
+    with np.load(studio["depth_file"](png)) as z:
+        files = sorted(z.files)
+    ok(("depth" in files) == dist and ("ids" in files) == mats, f"distances={dist}, materials={mats}: only that is kept ({files})")
+os.remove(studio["depth_file"](png))
+studio["save_depth"](sc, png, False, False)
+ok(not os.path.exists(studio["depth_file"](png)), "neither: no file")
 sys.exit(1 if fails else 0)

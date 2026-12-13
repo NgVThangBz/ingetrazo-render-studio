@@ -155,19 +155,32 @@ class OutputTab(QWidget):
         self.jpeg_quality.valueChanged.connect(self._emit)
         form2.addRow("JPEG quality", self.jpeg_quality)
         self.transparent = QCheckBox("Transparent sky")
+        self.transparent.setIcon(icons.icon("sky_clear"))
         self.transparent.setToolTip("The sky is left transparent (the ground and the model stay): to put another "
                                     "sky behind it. The exposure is measured with the sky, as usual.")
         self.transparent.toggled.connect(self._emit)
         form2.addRow("", self.transparent)
-        self.distances = QCheckBox("Keep distances")
-        self.distances.setToolTip("Keeps how far each part of the picture is, to retouch it afterwards without rendering again: "
-                                  "fog, depth of field and a new sky. It adds a quick extra render.")
-        self.distances.toggled.connect(self._emit)
-        form2.addRow("", self.distances)
         self.file_note = QLabel("")
         self.file_note.setWordWrap(True)
         self.file_note.setStyleSheet("color: gray; font-size: 11px")
         form2.addRow(self.file_note)
+
+        layers_box = widgets.Card("Layers", "output_layers", icon="grp_layers")
+        lay.addWidget(layers_box)
+        form_l = layers_box.form
+        self._layers_form = form_l
+        self.distances = QCheckBox("Distances")
+        self.distances.setIcon(icons.icon("layer_distance"))
+        self.distances.setToolTip("Keeps how far each part of the picture is, to retouch it afterwards in the picture's window without "
+                                  "rendering again: fog, depth of field and a new sky. It adds a quick extra render.")
+        self.distances.toggled.connect(self._emit)
+        form_l.addRow("", self.distances)
+        self.materials = QCheckBox("Materials")
+        self.materials.setIcon(icons.icon("layer_material"))
+        self.materials.setToolTip("Keeps which material each part of the picture shows, to retouch one of them afterwards in the "
+                                  "picture's window (hue, saturation, exposure, warmth) without rendering again. It adds a quick extra render.")
+        self.materials.toggled.connect(self._emit)
+        form_l.addRow("", self.materials)
 
         what_box = widgets.Card("What to render", "output_what", icon="grp_presets", kind="column")
         lay.addWidget(what_box)
@@ -250,7 +263,7 @@ class OutputTab(QWidget):
         h = self._kept_height if self.size.currentData() == "view" else self.height.value()
         return O.clean({"size": self.size.currentData(), "height": h, "dpi": self.dpi.value(),
                         "format": self.format.currentData(), "jpeg_quality": self.jpeg_quality.value(),
-                        "transparent": self.transparent.isChecked(), "distances": self.distances.isChecked(),
+                        "transparent": self.transparent.isChecked(), "distances": self.distances.isChecked(), "materials": self.materials.isChecked(),
                         "projection": self.projection.currentData(), "angle": self.angle.value()})
 
     def apply(self, out: dict, width: int | None = None) -> None:
@@ -258,7 +271,7 @@ class OutputTab(QWidget):
         out = O.clean(out)
         self._filling = True
         widgets = (self.size, self.width, self.height, self.dpi, self.format, self.jpeg_quality, self.transparent,
-                   self.projection, self.angle, self.distances)
+                   self.projection, self.angle, self.distances, self.materials)
         for w in widgets:
             w.blockSignals(True)
         try:
@@ -272,6 +285,7 @@ class OutputTab(QWidget):
             self.jpeg_quality.setValue(out["jpeg_quality"])
             self.transparent.setChecked(out["transparent"])
             self.distances.setChecked(out["distances"])
+            self.materials.setChecked(out["materials"])
             self.projection.setCurrentIndex(max(0, self.projection.findData(out["projection"])))
             self.angle.setValue(out["angle"])
             self._fill_preset()
@@ -435,7 +449,9 @@ class OutputTab(QWidget):
             lab.setVisible(fmt == "jpeg")
         alpha = O.FORMATS[fmt][3]
         self.transparent.setEnabled(alpha)
-        self.distances.setEnabled(O.retouchable(fmt) and self.projection.currentData() == "normal")
+        can = O.retouchable(fmt) and self.projection.currentData() == "normal"
+        self.distances.setEnabled(can)
+        self.materials.setEnabled(can)
         if not alpha:
             self.transparent.setChecked(False)
         self.file_note.setText(

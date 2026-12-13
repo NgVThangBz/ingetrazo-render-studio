@@ -1211,5 +1211,9 @@
 "Brighter or darker material, in stops": "Material més clar o més fosc, en passos",
 "Cooler ← → warmer": "Més fred ← → més càlid",
 "Then click on the picture the material to retouch: only what shows that material changes": "Després clica a la imatge el material a retocar: només canvia el que mostra aquell material",
-"There is no material there (the sky). Click on something else.": "Aquí no hi ha cap material (el cel). Clica una altra cosa."
+"There is no material there (the sky). Click on something else.": "Aquí no hi ha cap material (el cel). Clica una altra cosa.",
+"Layers": "Capes",
+"Distances": "Distàncies",
+"Keeps how far each part of the picture is, to retouch it afterwards in the picture's window without rendering again: fog, depth of field and a new sky. It adds a quick extra render.": "Desa la distància de cada part de la imatge per retocar-la després a la finestra de la imatge sense tornar a renderitzar: boira, profunditat de camp i cel nou. Afegeix un render addicional ràpid.",
+"Keeps which material each part of the picture shows, to retouch one of them afterwards in the picture's window (hue, saturation, exposure, warmth) without rendering again. It adds a quick extra render.": "Desa quin material mostra cada part de la imatge per retocar-ne un després a la finestra de la imatge (to, saturació, exposició, calidesa) sense tornar a renderitzar. Afegeix un render addicional ràpid."
 }

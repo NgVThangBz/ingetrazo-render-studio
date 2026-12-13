@@ -440,6 +440,7 @@ def write_studio_job(scene, camera, work: Path, preset_key: str, sliders: dict, 
                 Path(data["output"]).stem + "-final" + o["extension"]))
         block["output"] = o
         block["depth"] = bool(o["depth"])
+        block["materials"] = bool(o["materials"])
     if model_token is not None:
         block["model_token"] = model_token
         if shared.delta_out is not None:
@@ -3082,7 +3083,7 @@ class StudioPanel(QWidget):
         self._final_lines = self.line_set(camera, width, height)
         lines = None
         sent = live.render_final(camera or self.app.viewport.camera, output_file, width, height,
-                                 rb.SAMPLES[engine][max(0, min(2, self.quality.currentIndex()))], engine, done, refused, lines=lines, depth=bool(out["distances"]))
+                                 rb.SAMPLES[engine][max(0, min(2, self.quality.currentIndex()))], engine, done, refused, lines=lines, depth=bool(out["distances"]), materials=bool(out["materials"]))
         if not sent:
             self._live_line_off()
             return False

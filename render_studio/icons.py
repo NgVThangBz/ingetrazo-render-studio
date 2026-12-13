@@ -483,6 +483,46 @@ def _grp_file(p, ink):
         _path(p, (18, y), (31, y))
 
 
+def _grp_layers(p, ink):
+    # Three sheets one over another.
+    p.setBrush(Qt.NoBrush)
+    for dy, a in ((0, 255), (9, 255), (18, 255)):
+        sheet = _poly((24, 9 + dy), (40, 16 + dy), (24, 23 + dy), (8, 16 + dy))
+        if dy == 18:
+            p.drawPolygon(sheet)
+        else:
+            _fill(p, sheet, 70 if dy == 0 else 120)
+            p.drawPolygon(sheet)
+
+
+def _layer_distance(p, ink):
+    # A near and a far square, and the line between them.
+    p.setBrush(Qt.NoBrush)
+    p.drawRect(QRectF(7, 17, 22, 22))
+    p.drawRect(QRectF(20, 8, 20, 20))
+    _path(p, (7, 17), (20, 8))
+    _path(p, (29, 17), (40, 8))
+
+
+def _layer_material(p, ink):
+    # A tile split in two materials.
+    p.setBrush(Qt.NoBrush)
+    p.drawRect(QRectF(9, 9, 30, 30))
+    _fill(p, _poly((9, 9), (24, 9), (9, 24)), 220)
+    _path(p, (24, 9), (9, 24))
+    _path(p, (39, 24), (24, 39))
+    _path(p, (39, 31), (31, 39))
+
+
+def _sky_clear(p, ink):
+    # A cloud on a chequerboard: the sky left transparent.
+    p.setBrush(Qt.NoBrush)
+    p.drawRect(QRectF(8, 8, 32, 32))
+    for r, c in ((0, 1), (1, 0), (1, 2), (2, 1)):
+        _fill(p, _poly((8 + c * 10.67, 8 + r * 10.67), (8 + (c + 1) * 10.67, 8 + r * 10.67),
+                       (8 + (c + 1) * 10.67, 8 + (r + 1) * 10.67), (8 + c * 10.67, 8 + (r + 1) * 10.67)), 110)
+
+
 def _pencil(p, ink):
     p.setBrush(Qt.NoBrush)
     p.drawPolygon(QPolygonF([QPointF(9, 39), QPointF(12, 30), QPointF(31, 11), QPointF(37, 17), QPointF(18, 36)]))
@@ -1051,6 +1091,7 @@ _DRAW = {
     "preview": _preview, "materials": _materials, "lights": _lights,
     "follow_camera": _follow_camera, "follow_changes": _follow_changes, "refresh": _refresh, "capture": _capture, "light_open": _light_open, "light_blocked": _light_blocked, "plus": _plus,
     "grp_section": _grp_section, "grp_cap": _grp_cap, "grp_size": _grp_size, "grp_file": _grp_file, "pencil": _pencil,
+    "grp_layers": _grp_layers, "layer_distance": _layer_distance, "layer_material": _layer_material, "sky_clear": _sky_clear,
     "trash": _trash, "folder": _folder, "swap": _swap, "check_all": _check_all, "check_none": _check_none, "tools": _tools,
     "grp_presets": _grp_presets, "grp_camera": _grp_camera, "grp_quality": _grp_quality, "grp_surface": _grp_surface,
     "grp_outline": _grp_outline, "grp_finish": _grp_finish, "grp_corrections": _grp_corrections, "grp_effects": _grp_effects,

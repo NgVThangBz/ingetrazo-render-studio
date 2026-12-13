@@ -58,7 +58,7 @@ FORMAT_ORDER = ("png", "jpeg", "png16", "tiff16", "exr")
 
 PROJECTIONS = ("normal", "flat", "360")
 DEFAULT = {"size": "view", "height": 1080, "dpi": 300, "format": "png", "jpeg_quality": 92, "transparent": False,
-           "projection": "normal", "angle": 180, "distances": False}
+           "projection": "normal", "angle": 180, "distances": False, "materials": False}
 
 
 def _int(v, lo, hi, default):
@@ -86,7 +86,10 @@ def clean(raw) -> dict:
     out["projection"] = raw.get("projection") if raw.get("projection") in PROJECTIONS else "normal"
     out["angle"] = _int(raw.get("angle"), 30, 360, DEFAULT["angle"])
     # The distances of the picture (to retouch fog, depth of field and the sky) are for the pictures the window retouches.
-    out["distances"] = bool(raw.get("distances", False)) and FORMATS[out["format"]][4] and out["projection"] == "normal"
+    # (the same for the materials of the picture, to retouch one at a time).
+    can = FORMATS[out["format"]][4] and out["projection"] == "normal"
+    out["distances"] = bool(raw.get("distances", False)) and can
+    out["materials"] = bool(raw.get("materials", False)) and can
     return out
 
 
@@ -150,7 +153,7 @@ def blender_settings(out: dict) -> dict:
     s["color_mode"] = "RGBA" if out["transparent"] and alpha else "RGB"
     return {"format": out["format"], "extension": ext, "image_settings": s,
             "transparent": out["transparent"] and alpha, "projection": out["projection"], "angle": out["angle"],
-            "depth": out["distances"]}
+            "depth": out["distances"], "materials": out["materials"]}
 
 
 def extension(fmt: str) -> str:

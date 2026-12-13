@@ -4308,8 +4308,8 @@ def serve(scene, figures):
         r.filepath = req["output"]
         say("rendering", w, "x", h)
         render_styled(scene, _STATE.get("style"), req["output"], req.get("lines"))
-        if req.get("final") and req.get("depth"):
-            save_depth(scene, req["output"])
+        if req.get("final") and (req.get("depth") or req.get("materials")):
+            save_depth(scene, req["output"], bool(req.get("depth")), bool(req.get("materials")))
         if req.get("final"):
             as_draft(scene)
         say("done", req["output"])
@@ -5458,18 +5458,20 @@ def _render_ids(scene):
             scene.cycles.samples = cycles_samples
 
 
-def save_depth(scene, png):
-    """After the final picture: its depth, and the depth with every see-through material made opaque (which stops at a pane of glass
-    where the render's own looks through it), in :func:`depth_file`. Never stops a render: without it the picture has no distance
-    retouches. The scene is left as it was found."""
+def save_depth(scene, png, distances=True, materials=True):
+    """After the final picture, in :func:`depth_file`: with ``distances`` its depth, and the depth with every see-through material made
+    opaque (which stops at a pane of glass where the render's own looks through it); with ``materials`` which material each pixel shows.
+    Never stops a render: without it the picture has no such retouches. The scene is left as it was found."""
     import numpy as np
     r = scene.render
     keep = r.resolution_percentage
     try:
         r.resolution_percentage = 100
-        depth = _render_depth(scene)
-        arrays = {"depth": depth.astype(np.float32)}
-        clear = _see_through_materials()
+        arrays = {}
+        depth = _render_depth(scene) if distances else None
+        if depth is not None:
+            arrays["depth"] = depth.astype(np.float32)
+        clear = _see_through_materials() if distances else None
         if clear:
             held = [(a, a.default_value) for a, _t in clear if a is not None] + \
                    [(t, t.default_value) for _a, t in clear if t is not None]
@@ -5487,12 +5489,14 @@ def save_depth(scene, png):
             if np.any(solid < depth * 0.98 - 1e-3):
                 arrays["solid"] = solid.astype(np.float32)
         try:
-            got = _render_ids(scene)
+            got = _render_ids(scene) if materials else None
         except Exception as exc:  # noqa: BLE001 - the distances are kept without the materials
             say("materials failed", exc)
             got = None
         if got is not None:
             arrays["ids"], arrays["names"] = got[0], np.array(got[1])
+        if not arrays:
+            return
         np.savez_compressed(depth_file(png), **arrays)
         say("depth", depth_file(png), "with glass" if "solid" in arrays else "", "materials %d" % len(arrays["names"]) if "names" in arrays else "")
     except Exception as exc:  # noqa: BLE001 - the picture is done; only its distance retouches are lost
@@ -5548,8 +5552,8 @@ def main():
               or bool(flat_of(scene)) or bool(shadows_of(scene))
               or (made["surface"] != "lux" and (textured(fine_of(scene)) or outline_of(scene) is not None)))
     render_styled(scene, st_main.get("style"), job["output"], lines)
-    if st_main.get("depth"):
-        save_depth(scene, job["output"])
+    if st_main.get("depth") or st_main.get("materials"):
+        save_depth(scene, job["output"], bool(st_main.get("depth")), bool(st_main.get("materials")))
     if out.get("path") and (flat_of(scene) or {}).get("transparent") and \
             (out.get("image_settings") or {}).get("file_format") != "JPEG":
         out = dict(out, image_settings=dict(out.get("image_settings") or {}, color_mode="RGBA"))

@@ -252,11 +252,14 @@ def load_all(png, shape):
             got = {k: z[k] for k in z.files}
     except (OSError, ValueError, KeyError):
         return None
+    shape = tuple(shape[:2])
     depth = got.get("depth")
-    if depth is None or depth.shape != tuple(shape[:2]):
+    depth = depth if depth is not None and depth.shape == shape else None
+    ids = got.get("ids")
+    ids = ids if ids is not None and ids.shape == shape else None
+    if depth is None and ids is None:
         return None
     solid = got.get("solid")
-    ids = got.get("ids")
-    return {"depth": depth, "solid": solid if solid is not None and solid.shape == depth.shape else None,
-            "ids": ids if ids is not None and ids.shape == depth.shape else None,
+    return {"depth": depth, "solid": solid if depth is not None and solid is not None and solid.shape == shape else None,
+            "ids": ids,
             "names": [str(n) for n in got["names"]] if "names" in got else []}

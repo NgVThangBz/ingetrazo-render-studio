@@ -40,6 +40,9 @@ ok(O.clean({"distances": True})["distances"] is True, "output: Keep distances is
 ok(O.clean({"distances": True, "format": "exr"})["distances"] is False, "…not for a file the window does not retouch")
 ok(O.clean({"distances": True, "projection": "360"})["distances"] is False, "…nor for a panorama")
 ok(O.blender_settings({"distances": True})["depth"] is True and O.blender_settings({})["depth"] is False, "…and the job says so to Blender")
+ok(O.clean({"materials": True})["materials"] is True and O.clean({})["materials"] is False, "output: Materials is its own choice, off by default")
+ok(O.clean({"materials": True, "format": "exr"})["materials"] is False and O.clean({"materials": True, "projection": "360"})["materials"] is False, "…not for a file the window does not retouch, nor a panorama")
+ok(O.blender_settings({"materials": True})["materials"] is True and O.blender_settings({"distances": True})["materials"] is False, "…and the job says so to Blender, apart from the distances")
 
 # --- a picture without distances: nothing new
 w = ImageWindow()
@@ -132,6 +135,14 @@ ok(np.array_equal(w.shown, base) and not w.mat_adj and w.mat_sel is None, "Reset
 np.savez_compressed(depth_fx.depth_file(mpng), depth=depth)
 w.set_image(mpng); qa.processEvents()
 ok(w.ids is None and not w.mat_box.isVisible(), "a render without the materials: no Material card")
+
+# --- only the materials kept (no distances): the Material card, not the Distance one
+np.savez_compressed(depth_fx.depth_file(mpng), ids=mids, names=np.array(["Grass", "Gravel"]))
+w.set_image(mpng); qa.processEvents()
+ok(w.ids is not None and w.mat_box.isVisible() and w.depth is None and not w.dist_box.isVisible(), "materials without distances: only the Material card")
+np.savez_compressed(depth_fx.depth_file(mpng), depth=depth)
+w.set_image(mpng); qa.processEvents()
+ok(w.ids is None and not w.mat_box.isVisible() and w.dist_box.isVisible(), "distances without materials: only the Distance card")
 
 # --- the quick version for a big picture
 Hb, Wb = 1200, 2000
