@@ -41,10 +41,10 @@ def night(coverage, name, pitch=35.0):
     return pixels(H.render(sc, os.path.join(OUT, name + ".png")))
 
 
-def bright_points(a, region):
+def bright_points(a, region, level=0.5):
     lum = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     part = lum[region]
-    return int((part > 0.5).sum())
+    return int((part > level).sum())
 
 
 top = (slice(0, 150), slice(None))
@@ -57,7 +57,9 @@ ok(n_closed < 0.35 * n_clear, f"a closed sky hides most of them ({n_closed} left
 low = night(0.0, "stars_sea", pitch=8.0)
 h = low.shape[0]
 sea = (slice(int(h * 0.62), h), slice(None))                # below the horizon (the camera looks 8° up)
-ok(bright_points(low, sea) > 5, f"the sea reflects the stars ({bright_points(low, sea)} bright pixels in it)")
+sea_lum = (low @ np.array([0.2126, 0.7152, 0.0722], np.float32))[sea]
+spots = int((sea_lum > np.median(sea_lum) + 0.12).sum())        # points standing out of the sea's own glow
+ok(spots > 5, f"the sea reflects the stars ({spots} points stand out in it)")
 
 
 def day(coverage, gloom=None):

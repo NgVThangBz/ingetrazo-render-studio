@@ -219,11 +219,11 @@ def night_sky(scene, stars=1.0, density=0.14, seed=0.0,
         dot = nodes.new("ShaderNodeMapRange")
         dot.inputs["From Min"].default_value = 0.0
         # Seen in a reflection (a wavy surface smears a one-pixel point into nothing) a star is a bigger, softer dot:
-        # the camera sees 0.14 of a cell, a reflected ray 0.28.
+        # the camera sees 0.14 of a cell, a reflected ray 0.20.
         path = nodes.new("ShaderNodeLightPath")
         wide = nodes.new("ShaderNodeMath"); wide.operation = "MULTIPLY_ADD"
-        wide.inputs[1].default_value = -0.14
-        wide.inputs[2].default_value = 0.28
+        wide.inputs[1].default_value = -0.06
+        wide.inputs[2].default_value = 0.20
         links.new(path.outputs["Is Camera Ray"], wide.inputs[0])
         links.new(wide.outputs[0], dot.inputs["From Max"])
         dot.inputs["To Min"].default_value = 1.0
