@@ -15,6 +15,40 @@ newer) and saved under IngeTrazo's own key (`render/blender_path`), so the Rende
 
 Render Studio speaks every language IngeTrazo does: English, Español, Català, Português (Brasil), 简体中文, 正體中文, Italiano, Bahasa Indonesia, Français, Deutsch, Polski, Русский, Tiếng Việt, ລາວ, ไทย, 日本語, 한국어, Українська, العربية, Български and Türkçe. It follows the language chosen in IngeTrazo; a text without a translation shows in English.
 
+## New in 0.31.0
+
+**Post-processing: retouch a finished picture without rendering again**
+
+- **Distance** card in the picture's window: fog, depth of field, a sharp zone and a new sky from the render's own
+  distances. A **Focus** button picks what stays sharp with one click on the picture.
+- **Material** card: click a material in the picture and change its hue, saturation, exposure and warmth, only where
+  it shows. Glass can be picked too.
+- **Light** card: the direct light (shadows), the bounced light (Cycles) and the reflections, each from 0 to ×2.
+- Everything is quick, even on big pictures: above 3000 px the extra renders and the masks are made at half size, and
+  the sliders skip values when a retouch is slow.
+
+**Export: the layers of the picture, to edit in GIMP, Krita or Photoshop**
+
+- Output tab, new group **Post-processing layers**: tick what to keep (Distances, Materials, Light, Ambient occlusion)
+  and **Save a PSD with these layers**. The PSD is 16 bits and comes from the same render as the picture, without a
+  second one.
+- Visible layers: sky, glass (Cycles), emission, direct light, bounced light and reflections, which stack back into the
+  picture exactly. Hidden layers: ambient occlusion (Multiply), depth and a folder of masks, one per material.
+- Tested with GIMP 3.2 and Blender 5.3; Krita and Photoshop have not been tried.
+- **Transparent sky** now has its icon, and the 16-bit formats can save the PSD layers too.
+
+**Camera, sky and background**
+
+- The Camera group has a **Focus** button and an **Auto** one (the focal point back to the middle of the view); the
+  focal point slider only shows once there is one. The depth of field means the same blur at any focus distance.
+- The stars are now behind the clouds and are reflected in the sea; on overcast days the clouds are greyer underneath.
+- **Same background as the style**: the 360° panorama of IngeTrazo's Styles (Background ▸ Panorama) and Render Studio's
+  are the same one, in both directions. The «use a photo of mine as background» link of Horizon is replaced by it.
+- **Get Blender with one click** (the «Blender is needed» box and a Blender group in Expert).
+- Highlights and the white balance in kelvin (0.30.5.1 of the copy that comes with IngeTrazo), and the live view sends
+  Blender only what changed.
+- All the new texts are translated into every language of IngeTrazo (machine translation, not reviewed by native speakers).
+
 ## New in 0.30.5
 
 - **Everything in the copy that comes with IngeTrazo 0.6.5**, so installing or updating from the extension manager takes
