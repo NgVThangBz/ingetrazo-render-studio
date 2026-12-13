@@ -35,7 +35,8 @@ def sky_mask(depth, alpha=None, soften=1):
 
 
 def _box(a, r):
-    """Box blur of radius ``r`` (2-D or H×W×C) by running sums: cost independent of ``r``."""
+    """Box blur of radius ``r`` (2-D or H×W×C) by running sums: cost independent of ``r``. Sums in float32 along a short axis (error far
+    under one grey level), in float64 along a long one."""
     r = int(r)
     if r <= 0:
         return a
@@ -43,11 +44,37 @@ def _box(a, r):
         n = a.shape[axis]
         pad = [(0, 0)] * a.ndim
         pad[axis] = (r + 1, r)
-        c = np.cumsum(np.pad(a, pad, mode="edge"), axis=axis, dtype=np.float64)
+        c = np.cumsum(np.pad(a, pad, mode="edge"), axis=axis, dtype=np.float32 if n <= 1200 else np.float64)
         hi = np.take(c, np.arange(2 * r + 1, 2 * r + 1 + n), axis=axis)
         lo = np.take(c, np.arange(0, n), axis=axis)
-        a = ((hi - lo) / (2 * r + 1)).astype(np.float32)
+        a = ((hi - lo) * np.float32(1.0 / (2 * r + 1))).astype(np.float32, copy=False)
     return a
+
+
+def _lerp_axis(a, n, axis):
+    """``a`` stretched to ``n`` samples along ``axis`` (linear)."""
+    m = a.shape[axis]
+    pos = (np.arange(n, dtype=np.float32) + 0.5) * (m / n) - 0.5
+    i0 = np.clip(np.floor(pos).astype(np.intp), 0, m - 1)
+    i1 = np.clip(i0 + 1, 0, m - 1)
+    shape = [1] * a.ndim
+    shape[axis] = n
+    f = np.clip(pos - i0, 0.0, 1.0).astype(np.float32).reshape(shape)
+    return np.take(a, i0, axis=axis) * (1.0 - f) + np.take(a, i1, axis=axis) * f
+
+
+def _blurred(x, q):
+    """``x`` (H×W×3 floats) blurred by two box passes of radius ``q``. A wide blur is done on a smaller copy (every ~``q / 2.5`` pixels) and
+    stretched back: it is as soft as it should be, and several times quicker on a big picture."""
+    k = int(q / 2.5)
+    h, w = x.shape[:2]
+    if k < 2 or h < 2 * k or w < 2 * k:
+        return _box(_box(x, q), q)
+    h2, w2 = (h // k) * k, (w // k) * k
+    s = x[:h2, :w2].reshape(h2 // k, k, w2 // k, k, -1).mean((1, 3), dtype=np.float32)
+    qq = max(1, int(round(q / k)))
+    s = _box(_box(s, qq), qq)
+    return _lerp_axis(_lerp_axis(s, h, 0), w, 1)
 
 
 def glass_mask(depth, solid, tol=0.02):
@@ -107,7 +134,7 @@ def depth_of_field(rgb, depth, focus, strength=1.0, levels=6, solid=None, glass_
         if not w.any():
             continue
         q = int(round(radii[i] / 2))
-        lvl = x if q < 1 else _box(_box(x, q), q)
+        lvl = x if q < 1 else _blurred(x, q)
         out += lvl * w[..., None]
     return _back(out, rgb)
 

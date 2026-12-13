@@ -5682,6 +5682,17 @@ def save_layers(scene, png, names=None):
         r.resolution_percentage = keep
 
 
+def _enlarged(a, shape):
+    """``a`` (H×W) doubled by repeating its pixels, then cut or edge-padded to ``shape`` (the size of the picture, which may be odd)."""
+    import numpy as np
+    a = np.repeat(np.repeat(a, 2, axis=0), 2, axis=1)
+    h, w = shape
+    a = a[:h, :w]
+    if a.shape != (h, w):
+        a = np.pad(a, ((0, h - a.shape[0]), (0, w - a.shape[1])), mode="edge")
+    return a
+
+
 def save_depth(scene, png, distances=True, materials=True, light=False):
     """After the final picture, in :func:`depth_file`: with ``distances`` its depth, and the depth with every see-through material made
     opaque (which stops at a pane of glass where the render's own looks through it); with ``materials`` which material each pixel shows; with
@@ -5692,11 +5703,17 @@ def save_depth(scene, png, distances=True, materials=True, light=False):
     keep = r.resolution_percentage
     try:
         r.resolution_percentage = 100
+        full = (r.resolution_y, r.resolution_x)
+        # A very big picture: its distances and materials are rendered at half size and enlarged (nearest: a distance or a material
+        # number averaged is one nobody sees), a quarter of the pixels for what the eye cannot tell.
+        half = bool(distances or materials) and max(full) > 3000
+        r.resolution_percentage = 50 if half else 100
         arrays = {}
+        got = None
+        clear = _see_through_materials() if distances else None
         depth = _render_depth(scene) if distances else None
         if depth is not None:
             arrays["depth"] = depth.astype(np.float32)
-        clear = _see_through_materials() if distances else None
         if clear:
             held = [(a, a.default_value) for a, _t in clear if a is not None] + \
                    [(t, t.default_value) for _a, t in clear if t is not None]
@@ -5713,13 +5730,19 @@ def save_depth(scene, png, distances=True, materials=True, light=False):
                     sock.default_value = value
             if np.any(solid < depth * 0.98 - 1e-3):
                 arrays["solid"] = solid.astype(np.float32)
-        try:
-            got = _render_ids(scene) if materials else None
-        except Exception as exc:  # noqa: BLE001 - the distances are kept without the materials
-            say("materials failed", exc)
-            got = None
+        if got is None and materials:
+            try:
+                got = _render_ids(scene)
+            except Exception as exc:  # noqa: BLE001 - the distances are kept without the materials
+                say("materials failed", exc)
+                got = None
         if got is not None:
             arrays["ids"], arrays["names"] = got[0], np.array(got[1])
+        r.resolution_percentage = 100
+        if half:
+            for key in ("depth", "solid", "ids"):
+                if key in arrays:
+                    arrays[key] = _enlarged(arrays[key], full)
         if light:
             try:
                 arrays["light"] = (_render_light(scene) * 255.0 + 0.5).astype(np.uint8)

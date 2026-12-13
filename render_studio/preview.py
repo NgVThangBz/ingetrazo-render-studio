@@ -227,7 +227,7 @@ class ImageWindow(QWidget):
         self.adj, self.adj_rows = {}, {}
         for key, label, lo, hi, fmt, hint in post.ADJUSTMENTS:
             s_ = slider(lo, hi, post.NEUTRAL[key])
-            s_.valueChanged.connect(self._refresh)
+            s_.valueChanged.connect(self._later)
             row = SliderRow(s_, fmt, hint)
             self.adj[key], self.adj_rows[key] = s_, row
             line = QHBoxLayout()
@@ -422,7 +422,7 @@ class ImageWindow(QWidget):
         self.light_sl, self.light_rows, self.light_labels = {}, {}, {}
         for key, label, lo, hi, fmt, hint in light_fx.CONTROLS:
             s_ = slider(lo, hi, light_fx.NEUTRAL[key])
-            s_.valueChanged.connect(self._refresh)
+            s_.valueChanged.connect(self._later)
             r_ = SliderRow(s_, fmt, hint)
             self.light_sl[key], self.light_rows[key] = s_, r_
             line = QHBoxLayout()
@@ -510,7 +510,7 @@ class ImageWindow(QWidget):
             self.mat_adj.pop(self.mat_sel, None)
         else:
             self.mat_adj[self.mat_sel] = vals
-        self._refresh()
+        self._later()
 
     def _material_active(self) -> bool:
         return self.ids is not None and any(not material_fx.is_neutral(v) for v in self.mat_adj.values())
@@ -555,7 +555,7 @@ class ImageWindow(QWidget):
         self.dist, self.dist_rows = {}, {}
         for key, label, lo, hi, fmt, hint in depth_fx.CONTROLS:
             s_ = slider(lo, hi, depth_fx.NEUTRAL[key])
-            s_.valueChanged.connect(self._refresh)
+            s_.valueChanged.connect(self._later)
             row = SliderRow(s_, fmt, hint)
             self.dist[key], self.dist_rows[key] = s_, row
             line = QHBoxLayout()
@@ -1189,8 +1189,37 @@ class ImageWindow(QWidget):
         self.focus = None
         if self.sky_arr is not None:
             self._original_sky()
+        timer = getattr(self, "_refresh_timer", None)
+        if timer is not None and timer.isActive():              # (the sliders went home: show it now)
+            self._refresh()
+
+    def _later(self, *_a) -> None:
+        """A slider moved: the picture is redone once the moves waiting in the queue have been read, so a drag that is faster than the
+        retouch skips the values in between instead of working through each one. A retouch that is quick (the last one took under 40 ms)
+        is done at once."""
+        if getattr(self, "_refresh_ms", 0.0) < 40.0:
+            return self._refresh()
+        timer = getattr(self, "_refresh_timer", None)
+        if timer is None:
+            timer = self._refresh_timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.setInterval(0)
+            timer.timeout.connect(self._refresh)
+        if not timer.isActive():
+            timer.start()
 
     def _refresh(self, *_a, refit: bool = False):
+        import time
+        t0 = time.perf_counter()
+        try:
+            self._refresh_now(refit)
+        finally:
+            self._refresh_ms = (time.perf_counter() - t0) * 1000.0
+
+    def _refresh_now(self, refit: bool) -> None:
+        timer = getattr(self, "_refresh_timer", None)
+        if timer is not None:
+            timer.stop()
         if self.original is None:
             return
         self._distance_pending = False
@@ -1210,6 +1239,9 @@ class ImageWindow(QWidget):
 
     def _ensure_full(self) -> None:
         """The sliders of Distance show a quick version on a smaller copy; what is saved or copied is made at the picture's own size."""
+        timer = getattr(self, "_refresh_timer", None)
+        if timer is not None and timer.isActive():              # a slider move still waiting: its picture first
+            self._refresh()
         if self._distance_pending and (self._distance_active() or self._material_active()) and self.original is not None:
             QApplication.setOverrideCursor(Qt.WaitCursor)
             try:

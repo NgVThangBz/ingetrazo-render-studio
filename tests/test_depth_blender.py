@@ -101,6 +101,19 @@ for flags, what in (((False, False, True), "light only"),):
     ok(lt is not None and float(lt[2, 40].sum()) < 0.05, f"…the sky is neither direct, bounced nor reflected ({lt[2, 40].round(2).tolist() if lt is not None else ''})")
     ok((sc.render.resolution_percentage, sc.render.use_compositing, sc.compositing_node_group, sc.eevee.taa_render_samples) == keep, "…and the scene is as it was")
     ok(not [n for n in bpy.data.node_groups if "light" in n.name.lower()], "…no node group left behind")
+# a very big picture: distances and materials are made at half size and enlarged
+sc = build(glass=False); png = sc.render.filepath
+sc.render.resolution_x, sc.render.resolution_y = 3201, 1801
+studio["save_depth"](sc, png, True, True)
+with np.load(studio["depth_file"](png)) as z:
+    big = {k: z[k] for k in z.files}
+ok(big["depth"].shape == (1801, 3201) and big["ids"].shape == (1801, 3201), f"big picture: the arrays are the picture's own size, odd as it is ({big['depth'].shape})")
+bn = list(big["names"])
+ok(bn[big["ids"][900, 1600] - 1] == "Wall" and bn[big["ids"][1750, 1600] - 1] == "Ground" and big["ids"][5, 5] == 0, "…the materials are where they should be")
+ok(abs(float(big["depth"][900, 1600]) - 19.0) < 0.2, f"…and the depth is right ({float(big['depth'][900, 1600]):.2f} m)")
+ok(sc.render.resolution_percentage == 100, "…and the scene is as it was")
+sc.render.resolution_x, sc.render.resolution_y = 160, 90
+
 # the layers of a PSD
 sys.path.insert(0, os.path.join(REPO, "tests"))
 import psd_reader
