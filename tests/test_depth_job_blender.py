@@ -35,7 +35,7 @@ quad([(-3, 0, 0), (3, 0, 0), (3, 0, 5), (-3, 0, 5)], {"mat": "Vidre", "color": (
 cam = OrbitCamera(); cam.target = QVector3D(0, 0, 2.5); cam.distance = 14
 cam.yaw = math.radians(-90); cam.pitch = math.radians(0)
 
-def render(name, depth, keep_materials=False, keep_light=False, engine="eevee", psd=False):
+def render(name, depth, keep_materials=False, keep_light=False, engine="eevee", psd=False, parts=("light", "depth", "materials", "occlusion")):
     d = out / name
     job, script = P.write_studio_job(scene, cam, d, "clear", {}, engine=engine, quality=0, width=400, height=300,
                                      materials=copy.deepcopy({}), live=False)
@@ -49,7 +49,8 @@ def render(name, depth, keep_materials=False, keep_light=False, engine="eevee", 
         data["studio"]["keep_light"] = True
     if psd:
         data["studio"]["psd_layers"] = True
-        data["studio"]["layer_names"] = ["Direct light", "Bounced light", "Reflections", "Emission and sky"]
+        data["studio"]["psd_parts"] = list(parts)
+        data["studio"]["layer_names"] = ["Direct light", "Bounced light", "Reflections", "Sky", "Glass", "Emission", "Ambient occlusion", "Depth", "Materials", "Emission and sky"]
     job.write_text(json.dumps(data, indent=2), encoding="utf-8")
     r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python", str(script), "--", str(job)],
                        capture_output=True, text=True, timeout=600)
@@ -79,14 +80,32 @@ for eng in ("eevee", "cycles"):
     png, log = render("psd_" + eng, False, psd=True, engine=eng)
     f = depth_fx.layers_file(png)
     ok(Path(f).is_file() and not Path(depth_fx.depth_file(png)).exists(), f"{eng}: a PSD beside the picture, and no other file asked for")
+    ok("from the picture's own render" in log, f"{eng}: the layers come from the picture's own render, not a second one")
+    ok(not list(Path(png).parent.glob("_light_*")), f"{eng}: no file of the shares is left")
     psd = psd_reader.read(f)
-    names = [l["name"] for l in psd["layers"]]
-    ok(psd["size"] == (300, 400) and names[0] == "Emission and sky" and "Direct light" in names, f"{eng}: layers at the picture's size ({names})")
-    total = sum(l["rgb"].astype(np.int64) for l in psd["layers"])
+    vis = [l for l in psd["layers"] if not l["flags"] & 2 and l["rgb"] is not None]
+    names = [l["name"] for l in vis]
+    allnames = [l["name"] for l in psd["layers"]]
+    ok(psd["size"] == (300, 400) and names[0] == "Sky" and "Direct light" in names, f"{eng}: layers at the picture's size ({names})")
+    ok("Emission" not in names and ("Glass" in names) == (eng == "cycles" and "Glass" in names), f"{eng}: no empty layer")
+    ok("Ambient occlusion" in allnames and "Depth" in allnames and "Materials" in allnames, f"{eng}: and, hidden, the occlusion, the depth and the materials ({allnames})")
+    ok([l["mode"] for l in psd["layers"] if l["name"] == "Ambient occlusion"] == ["mul "], f"{eng}: the occlusion multiplies")
+    total = sum(l["rgb"].astype(np.int64) for l in vis)
     ok(int(np.abs(total - psd["merged"].astype(np.int64)).max()) == 0, f"{eng}: they stack back into the merged picture exactly")
     ref = QImage(str(png)).convertToFormat(QImage.Format_RGB888)
     arr = np.frombuffer(ref.constBits(), np.uint8, ref.bytesPerLine() * 300).reshape(300, ref.bytesPerLine())[:, :1200].reshape(300, 400, 3)
     ok(int(np.abs((psd["merged"] >> 8).astype(int) - arr.astype(int)).max()) <= 1, f"{eng}: the merged picture is the one rendered")
+png, log = render("psd_mat", False, psd=True, parts=("materials",))
+psd = psd_reader.read(depth_fx.layers_file(png))
+allnames = [l["name"] for l in psd["layers"]]
+vis = [l for l in psd["layers"] if not l["flags"] & 2 and l["rgb"] is not None]
+ok([l["name"] for l in vis] == ["Picture"] and "Materials" in allnames and "Depth" not in allnames and "Ambient occlusion" not in allnames, f"only the materials ticked: the picture and its masks, nothing else ({allnames})")
+ok(int(np.abs(vis[0]["rgb"].astype(np.int64) - psd["merged"].astype(np.int64)).max()) == 0, "…and the picture is the merged one")
+png, log = render("light_psd", False, keep_light=True, psd=True, parts=("light",))
+with np.load(depth_fx.depth_file(png)) as z:
+    lt = z["light"]
+ok("light from the picture's own render" in log and lt.shape == (150, 200, 3) and lt.dtype == np.uint8, f"light for the window and a PSD: the window's shares come from the picture's own render, no render of their own ({lt.shape})")
+ok(float(lt[100:, :, 0].mean()) > 0.2 * 255 and Path(depth_fx.layers_file(png)).is_file(), "…and they are the light: the ground is lit by the sun; the PSD is there too")
 png, log = render("kept", True)
 ok(png.is_file() and Path(depth_fx.depth_file(png)).is_file(), "a render that asks: the distances beside the picture")
 got = depth_fx.load(png, (300, 400))

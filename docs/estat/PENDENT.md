@@ -47,8 +47,8 @@ Tot és a `main` però **no hi ha versió nova** (la publicada continua sent la 
 **Sense provar**: tot dins IngeTrazo amb un model real; la vista prèvia en viu amb aquestes opcions (només el camí del treball complet); models grans; imatges de 4000 px de punta a punta; Krita i Photoshop amb el PSD; Highlights combinats amb el retoc; el soroll del rebot amb qualitat esborrany (el control l'amplifica); les traduccions són només català i castellà (les altres 16 llengües, en anglès).
 
 **Idees pendents**
-- Fer el PSD amb el mateix render que el final, sense segon render (cal integrar-ho al compositor de `render_styled`).
-- Més capes al PSD: vidre, emissió i cel per separat, AO, profunditat i màscares per material.
+- (Fet, sense confirmar) El PSD ja surt del mateix render que el final: `capture_light` afegeix les quotes i un node File Output al compositor; si falla, torna al segon render.
+- (Fet, sense confirmar) Capes de Sortida i PSD lligats: el grup «Capes» té Distàncies, Materials, Llum i Oclusió ambiental (només PSD) més «Desa un PSD amb aquestes capes»; el PSD només té les marcades (sense res marcat, la llum) i les caselles serveixen també amb formats de 16 bits (sense retoc a la finestra). Llum → cel, emissió, vidre, directa, rebot i reflexos; Distàncies → profunditat amagada; Materials → carpeta de màscares amagades. Mateix render que el final. Provat amb GIMP 3.2 i Blender 5.3. Pendent: Krita/Photoshop, 4000 px, el vidre amb EEVEE. El retoc de llum de la finestra reaprofita les quotes del PSD (mitja mida, del mateix render) i no fa el render de llum a part quan hi ha PSD amb Llum.
 - Retoc de material amb versió ràpida també per al desenfocament a mida completa en desar (~8 s a 4000 px, 2 GB de memòria).
 - Fer el segon «solid» només si hi ha vidre visible; a Cycles el render dels ids pot anar a meitat de resolució.
 - Mirar `test_hidden_export_offline` i `test_expert_offline`: fallen també sense aquests canvis.

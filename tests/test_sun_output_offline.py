@@ -149,10 +149,21 @@ ok(not out.transparent.isEnabled() and not out.jpeg_quality.isHidden(), "JPEG: i
 out.format.setCurrentIndex(out.format.findData("png16")); out.transparent.setChecked(True)
 ok(out.transparent.isEnabled() and out.jpeg_quality.isHidden() and "as Blender wrote it" in out.file_note.text(),
    "16-bit PNG: transparency possible, saved as rendered")
+# the layers kept and the PSD go together
+out.format.setCurrentIndex(out.format.findData("png"))
+ok(not out.occlusion.isEnabled() and not out.layers_file.isChecked(), "layers: the occlusion is for the PSD only: off and disabled without one")
+out.layers_file.setChecked(True)
+ok(out.light.isChecked() and out.occlusion.isEnabled() and out.settings()["light"], "…ticking the PSD with nothing ticked ticks the light, the simplest")
+out.materials.setChecked(True); out.light.setChecked(False)
+ok(out.settings()["materials"] and not out.settings()["light"] and O.psd_parts(out.settings()) == ["materials"], "…then it is what is ticked")
+out.format.setCurrentIndex(out.format.findData("png16"))
+ok(out.materials.isEnabled() and out.settings()["materials"], "…a 16-bit picture has no window retouching, but its PSD has the layers")
+out.materials.setChecked(False); out.layers_file.setChecked(False)
+ok(not out.light.isEnabled() and not out.occlusion.isChecked(), "…without the PSD, the 16-bit picture keeps nothing")
 panel._save_timer.stop(); panel._save_document_settings()
 st = scene.plugin_data["render_studio"]["settings"]
 ok(st["output"] == {"size": "a4", "height": 1240, "dpi": 150, "format": "png16", "jpeg_quality": 92,
-                    "transparent": True, "projection": "normal", "angle": 180, "distances": False, "materials": False, "light": False, "layers_file": False}, f"saved in the document ({st['output']})")
+                    "transparent": True, "projection": "normal", "angle": 180, "distances": False, "materials": False, "light": False, "occlusion": False, "layers_file": False}, f"saved in the document ({st['output']})")
 p2 = P.StudioPanel(app)
 ok(p2.output_tab.settings() == out.settings() and p2.output_tab.frame() == (1754, 1240), "a new panel shows it again")
 

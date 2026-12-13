@@ -202,8 +202,9 @@ class LiveSession(QObject):
             req["keep_light"] = True
         if layers:
             req["psd_layers"] = True
+            req["psd_parts"] = list(layers) if isinstance(layers, (list, tuple)) else ["light"]
             from .i18n import tr
-            req["layer_names"] = [tr("Direct light"), tr("Bounced light"), tr("Reflections"), tr("Emission and sky")]
+            req["layer_names"] = [tr(n) for n in ("Direct light", "Bounced light", "Reflections", "Sky", "Glass", "Emission", "Ambient occlusion", "Depth", "Materials", "Emission and sky", "Picture")]
         if lines:
             req["lines"] = str(lines)
         self._final = (on_done, on_refused)

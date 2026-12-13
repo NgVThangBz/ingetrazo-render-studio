@@ -45,6 +45,10 @@ ok(O.clean({"materials": True, "format": "exr"})["materials"] is False and O.cle
 ok(O.clean({"light": True})["light"] is True and O.clean({"light": True, "format": "exr"})["light"] is False and O.blender_settings({"light": True})["keep_light"] is True and O.blender_settings({})["keep_light"] is False, "output: Light is its own choice too, off by default")
 ok(O.clean({"layers_file": True, "format": "jpeg"})["layers_file"] is True and O.clean({"layers_file": True, "projection": "360"})["layers_file"] is False and O.blender_settings({"layers_file": True})["psd_layers"] is True and O.blender_settings({})["psd_layers"] is False, "output: Layers (PSD) is for any format with a normal view, off by default")
 ok(O.blender_settings({"materials": True})["keep_materials"] is True and O.blender_settings({"distances": True})["keep_materials"] is False, "…and the job says so to Blender, apart from the distances")
+ok(O.clean({"layers_file": True})["light"] is True and O.psd_parts({"layers_file": True}) == ["light"] and O.psd_parts({"light": True}) == [], "output: a PSD with nothing ticked keeps the light, the simplest; without a PSD there are no parts")
+ok(O.psd_parts({"layers_file": True, "distances": True, "materials": True, "occlusion": True}) == ["depth", "materials", "occlusion"] and O.clean({"occlusion": True})["occlusion"] is False, "…the PSD has what is ticked, and the occlusion is only for it")
+bs = O.blender_settings({"layers_file": True, "format": "exr", "distances": True, "light": True})
+ok(bs["depth"] is False and bs["keep_light"] is False and bs["psd_parts"] == ["light", "depth"], "…a 16-bit or EXR picture has no window retouching, but its PSD has the layers")
 
 # --- a picture without distances: nothing new
 w = ImageWindow()

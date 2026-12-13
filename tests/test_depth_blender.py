@@ -121,19 +121,23 @@ sc = build(glass=False); png = sc.render.filepath
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "16"
 sc.render.filepath = png; bpy.ops.render.render(write_still=True)
 keep = (sc.render.resolution_percentage, sc.render.use_compositing, sc.compositing_node_group, sc.eevee.taa_render_samples)
-studio["save_layers"](sc, png, ["Direct", "Bounced", "Reflect", "Rest"])
+studio["save_layers"](sc, png, ["Direct", "Bounced", "Reflect", "Rest"], None, ("light", "materials"))
 f = os.path.splitext(png)[0] + ".psd"
 ok(os.path.isfile(f), "layers: a PSD is saved beside the picture")
 psd = psd_reader.read(f)
-names = [l["name"] for l in psd["layers"]]
+vis = [l for l in psd["layers"] if not l["flags"] & 2 and l["rgb"] is not None]          # (the hidden ones are for retouching by hand)
+names = [l["name"] for l in vis]
 ok(psd["size"] == (90, 160), f"…at the picture's size ({psd['size']})")
-ok(names[0] == "Rest" and "Direct" in names and "Reflect" in names and "Bounced" not in names, f"…with its names, bottom to top, and no empty layer ({names})")
-ok(psd["layers"][0]["mode"] == "norm" and all(l["mode"] == "lddg" for l in psd["layers"][1:]), "…the first Normal, the others Linear Dodge")
-total = sum(l["rgb"].astype(np.int64) for l in psd["layers"])
+ok(names[0] == "Emission and sky" and "Direct" in names and "Reflect" in names and "Bounced" not in names, f"…with its names, bottom to top, and no empty layer ({names})")
+ok(vis[0]["mode"] == "norm" and all(l["mode"] == "lddg" for l in vis[1:]), "…the first Normal, the others Linear Dodge")
+total = sum(l["rgb"].astype(np.int64) for l in vis)
 ok(int(np.abs(total - psd["merged"].astype(np.int64)).max()) == 0, "…stacked they add up to the merged picture exactly")
 pngpix = studio["_read_pixels"](png)[..., :3]
 ok(float(np.abs(psd["merged"].astype(np.float32) / 65535.0 - pngpix).max()) < 1.5 / 65535.0, "…which is the picture")
-dl = [l for l in psd["layers"] if l["name"] == "Direct"][0]["rgb"].astype(np.float32).mean()
+dl = [l for l in vis if l["name"] == "Direct"][0]["rgb"].astype(np.float32).mean()
 ok(dl > 0.3 * psd["merged"].astype(np.float32).mean(), "…the direct light is most of a sunlit picture")
+hidden = {l["name"]: l for l in psd["layers"] if l["flags"] & 2}
+ok("Wall" in hidden and "Ground" in hidden and hidden["Wall"]["alpha"] is not None and hidden["Wall"]["alpha"].max() == 65535 and hidden["Wall"]["alpha"].min() == 0, f"…and, hidden, a mask for each material ({sorted(hidden)})")
+ok(psd["layers"][-1]["name"] == "Materials" and "</Layer group>" in [l["name"] for l in psd["layers"]], "…in a folder")
 ok((sc.render.resolution_percentage, sc.render.use_compositing, sc.compositing_node_group, sc.eevee.taa_render_samples) == keep, "…and the scene is as it was")
 sys.exit(1 if fails else 0)

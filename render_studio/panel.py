@@ -443,8 +443,9 @@ def write_studio_job(scene, camera, work: Path, preset_key: str, sliders: dict, 
         block["keep_materials"] = bool(o["keep_materials"])
         block["keep_light"] = bool(o["keep_light"])
         block["psd_layers"] = bool(o["psd_layers"])
+        block["psd_parts"] = list(o["psd_parts"])
         if block["psd_layers"]:
-            block["layer_names"] = [tr(n) for n in ("Direct light", "Bounced light", "Reflections", "Sky", "Glass", "Emission", "Ambient occlusion", "Depth", "Materials", "Emission and sky")]
+            block["layer_names"] = [tr(n) for n in ("Direct light", "Bounced light", "Reflections", "Sky", "Glass", "Emission", "Ambient occlusion", "Depth", "Materials", "Emission and sky", "Picture")]
     if model_token is not None:
         block["model_token"] = model_token
         if shared.delta_out is not None:
@@ -3098,6 +3099,8 @@ class StudioPanel(QWidget):
             finally:
                 self._preparing = False
 
+        from . import output as out_mod
+        bs = out_mod.blender_settings(out)
         self._log_lines = []
         self._save_to, self._cancelled = save_to, False
         self.output = output_file
@@ -3106,7 +3109,7 @@ class StudioPanel(QWidget):
         self._final_lines = self.line_set(camera, width, height)
         lines = None
         sent = live.render_final(camera or self.app.viewport.camera, output_file, width, height,
-                                 rb.SAMPLES[engine][max(0, min(2, self.quality.currentIndex()))], engine, done, refused, lines=lines, depth=bool(out["distances"]), materials=bool(out["materials"]), light=bool(out["light"]), layers=bool(out["layers_file"]))
+                                 rb.SAMPLES[engine][max(0, min(2, self.quality.currentIndex()))], engine, done, refused, lines=lines, depth=bool(bs["depth"]), materials=bool(bs["keep_materials"]), light=bool(bs["keep_light"]), layers=bs["psd_parts"])
         if not sent:
             self._live_line_off()
             return False

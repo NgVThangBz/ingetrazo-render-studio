@@ -44,10 +44,12 @@ def read(path):
         planes = {}
         for cid, ln in r["chans"]:
             blob = b[pos:pos + ln]; pos += ln
+            if ln == 2:                                    # a folder's marker: no pixels
+                continue
             assert struct.unpack(">H", blob[:2])[0] == 3
             d = np.frombuffer(zlib.decompress(blob[2:]), ">u2").reshape(H, W).astype(np.int64)
             planes[cid] = (np.cumsum(d, axis=1) & 0xFFFF).astype(np.uint16)
-        r["rgb"] = np.dstack([planes[0], planes[1], planes[2]])
+        r["rgb"] = np.dstack([planes[0], planes[1], planes[2]]) if 0 in planes else None
         r["alpha"] = planes.get(-1)
     pos = section_end
     assert struct.unpack(">H", b[pos:pos + 2])[0] == 0
