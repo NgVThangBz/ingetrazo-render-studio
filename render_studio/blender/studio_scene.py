@@ -4308,8 +4308,8 @@ def serve(scene, figures):
         r.filepath = req["output"]
         say("rendering", w, "x", h)
         render_styled(scene, _STATE.get("style"), req["output"], req.get("lines"))
-        if req.get("final") and (req.get("depth") or req.get("materials")):
-            save_depth(scene, req["output"], bool(req.get("depth")), bool(req.get("materials")))
+        if req.get("final") and (req.get("depth") or req.get("keep_materials")):
+            save_depth(scene, req["output"], bool(req.get("depth")), bool(req.get("keep_materials")))
         if req.get("final"):
             as_draft(scene)
         say("done", req["output"])
@@ -5562,8 +5562,8 @@ def main():
               or bool(flat_of(scene)) or bool(shadows_of(scene))
               or (made["surface"] != "lux" and (textured(fine_of(scene)) or outline_of(scene) is not None)))
     render_styled(scene, st_main.get("style"), job["output"], lines)
-    if st_main.get("depth") or st_main.get("materials"):
-        save_depth(scene, job["output"], bool(st_main.get("depth")), bool(st_main.get("materials")))
+    if st_main.get("depth") or st_main.get("keep_materials"):
+        save_depth(scene, job["output"], bool(st_main.get("depth")), bool(st_main.get("keep_materials")))
     if out.get("path") and (flat_of(scene) or {}).get("transparent") and \
             (out.get("image_settings") or {}).get("file_format") != "JPEG":
         out = dict(out, image_settings=dict(out.get("image_settings") or {}, color_mode="RGBA"))

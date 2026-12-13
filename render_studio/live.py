@@ -197,7 +197,7 @@ class LiveSession(QObject):
         if depth:
             req["depth"] = True
         if materials:
-            req["materials"] = True
+            req["keep_materials"] = True
         if lines:
             req["lines"] = str(lines)
         self._final = (on_done, on_refused)

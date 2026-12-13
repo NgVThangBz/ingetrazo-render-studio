@@ -35,7 +35,7 @@ quad([(-3, 0, 0), (3, 0, 0), (3, 0, 5), (-3, 0, 5)], {"mat": "Vidre", "color": (
 cam = OrbitCamera(); cam.target = QVector3D(0, 0, 2.5); cam.distance = 14
 cam.yaw = math.radians(-90); cam.pitch = math.radians(0)
 
-def render(name, depth):
+def render(name, depth, keep_materials=False):
     d = out / name
     job, script = P.write_studio_job(scene, cam, d, "clear", {}, engine="eevee", quality=0, width=400, height=300,
                                      materials=copy.deepcopy({}), live=False)
@@ -43,6 +43,8 @@ def render(name, depth):
     data["studio"]["auto_exposure"] = False; data["exposure"] = -0.4
     if depth:
         data["studio"]["depth"] = True
+    if keep_materials:
+        data["studio"]["keep_materials"] = True
     job.write_text(json.dumps(data, indent=2), encoding="utf-8")
     r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python", str(script), "--", str(job)],
                        capture_output=True, text=True, timeout=600)
@@ -50,6 +52,9 @@ def render(name, depth):
 
 png, log = render("plain", False)
 ok(png.is_file() and not Path(depth_fx.depth_file(png)).exists(), "a render that does not ask: the picture and no distances file")
+png, log = render("mats", False, True)
+with np.load(depth_fx.depth_file(png)) as z:
+    ok(z.files == ["ids", "names"], f"only the materials asked for: only they are kept ({z.files})")
 png, log = render("kept", True)
 ok(png.is_file() and Path(depth_fx.depth_file(png)).is_file(), "a render that asks: the distances beside the picture")
 got = depth_fx.load(png, (300, 400))

@@ -42,7 +42,7 @@ ok(O.clean({"distances": True, "projection": "360"})["distances"] is False, "…
 ok(O.blender_settings({"distances": True})["depth"] is True and O.blender_settings({})["depth"] is False, "…and the job says so to Blender")
 ok(O.clean({"materials": True})["materials"] is True and O.clean({})["materials"] is False, "output: Materials is its own choice, off by default")
 ok(O.clean({"materials": True, "format": "exr"})["materials"] is False and O.clean({"materials": True, "projection": "360"})["materials"] is False, "…not for a file the window does not retouch, nor a panorama")
-ok(O.blender_settings({"materials": True})["materials"] is True and O.blender_settings({"distances": True})["materials"] is False, "…and the job says so to Blender, apart from the distances")
+ok(O.blender_settings({"materials": True})["keep_materials"] is True and O.blender_settings({"distances": True})["keep_materials"] is False, "…and the job says so to Blender, apart from the distances")
 
 # --- a picture without distances: nothing new
 w = ImageWindow()

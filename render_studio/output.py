@@ -153,7 +153,7 @@ def blender_settings(out: dict) -> dict:
     s["color_mode"] = "RGBA" if out["transparent"] and alpha else "RGB"
     return {"format": out["format"], "extension": ext, "image_settings": s,
             "transparent": out["transparent"] and alpha, "projection": out["projection"], "angle": out["angle"],
-            "depth": out["distances"], "materials": out["materials"]}
+            "depth": out["distances"], "keep_materials": out["materials"]}
 
 
 def extension(fmt: str) -> str:

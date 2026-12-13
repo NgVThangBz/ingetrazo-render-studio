@@ -440,7 +440,7 @@ def write_studio_job(scene, camera, work: Path, preset_key: str, sliders: dict, 
                 Path(data["output"]).stem + "-final" + o["extension"]))
         block["output"] = o
         block["depth"] = bool(o["depth"])
-        block["materials"] = bool(o["materials"])
+        block["keep_materials"] = bool(o["keep_materials"])
     if model_token is not None:
         block["model_token"] = model_token
         if shared.delta_out is not None:
