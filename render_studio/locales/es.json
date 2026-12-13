@@ -1225,5 +1225,8 @@
 "Keeps how much of each part's light is direct (the sun and the lamps), bounced and reflected, to retouch it afterwards in the picture's window (the shadows, the bounced light, the reflections) without rendering again. It adds a quick extra render at half size.": "Guarda qué parte de la luz de cada zona es directa (el sol y las lámparas), de rebote y reflejada, para retocarla después en la ventana de la imagen (las sombras, la luz de rebote, los reflejos) sin volver a renderizar. Añade un render adicional rápido a medio tamaño.",
 "Layers (PSD)": "Capas (PSD)",
 "Emission and sky": "Emisión y cielo",
-"Also saves a PSD with the picture's light in layers (direct light, bounced light, reflections and the rest) that stack back into the picture, to edit them in GIMP, Krita or Photoshop. It renders the picture a second time, for the light.": "Guarda también un PSD con la luz de la imagen en capas (luz directa, de rebote, reflejos y el resto) que apiladas vuelven a dar la imagen, para editarlas en GIMP, Krita o Photoshop. Renderiza la imagen una segunda vez, para la luz."
+"Also saves a PSD with the picture's light in layers (sky, emission, direct light, bounced light, reflections and glass) that stack back into the picture, to edit them in GIMP, Krita or Photoshop; and, hidden, its ambient occlusion, its depth and a mask for each material. The same render makes them.": "Guarda también un PSD con la luz de la imagen en capas (cielo, emisión, luz directa, luz de rebote, reflejos y vidrio) que apiladas devuelven la imagen, para editarlas en GIMP, Krita o Photoshop; y, ocultas, su oclusión ambiental, su profundidad y una máscara para cada material. Las hace el mismo render.",
+"Emission": "Emisión",
+"Depth": "Profundidad",
+"Focus on the middle of the view again (the focal point follows the camera)": "Vuelve a enfocar el centro de la vista (el punto focal sigue la cámara)"
 }

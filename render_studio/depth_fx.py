@@ -196,8 +196,8 @@ def shrink(rgb, depth, max_width=1200):
 #: The sliders of the window: key, label, minimum, maximum, how the value reads, what it does.
 CONTROLS = (
     ("fog", "Fog", 0.0, 1.0, "{:.2f}", "Veils what is far with the colour of the sky's light: the farther, the more"),
-    ("dof", "Blur", 0.0, 2.0, "{:.2f}", "How blurred what is out of focus gets: 0 is none (click “Focus” and then the picture to "
-                                        "choose what stays sharp)"),
+    ("dof", "Depth of field", 0.0, 2.0, "{:.2f}", "How blurred what is out of focus gets: 0 is none (click “Focus” and then the "
+                                                  "picture to choose what stays sharp)"),
     ("zone", "Sharp zone", 0.0, 1.0, "{:.2f}", "How far in front of and behind the focus it stays sharp, as a share of its distance"),
 )
 NEUTRAL = {"fog": 0.0, "dof": 0.0, "zone": 0.0}

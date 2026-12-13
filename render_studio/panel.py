@@ -444,7 +444,7 @@ def write_studio_job(scene, camera, work: Path, preset_key: str, sliders: dict, 
         block["keep_light"] = bool(o["keep_light"])
         block["psd_layers"] = bool(o["psd_layers"])
         if block["psd_layers"]:
-            block["layer_names"] = [tr("Direct light"), tr("Bounced light"), tr("Reflections"), tr("Emission and sky")]
+            block["layer_names"] = [tr(n) for n in ("Direct light", "Bounced light", "Reflections", "Sky", "Glass", "Emission", "Ambient occlusion", "Depth", "Materials", "Emission and sky")]
     if model_token is not None:
         block["model_token"] = model_token
         if shared.delta_out is not None:
@@ -1751,7 +1751,17 @@ class StudioPanel(QWidget):
         self.focus_pick.setMinimumHeight(28)
         self.focus_pick.setToolTip("Then click the preview where it should be sharp: the focal point becomes the distance of what you click")
         self.focus_pick.toggled.connect(self._focus_pick_toggled)
-        form.addRow(self.focus_pick)
+        self.focus_auto = QPushButton("Auto")
+        self.focus_auto.setMinimumHeight(28)
+        self.focus_auto.setToolTip("Focus on the middle of the view again (the focal point follows the camera)")
+        self.focus_auto.clicked.connect(self._focus_auto)
+        focus_line = QHBoxLayout()
+        focus_line.addWidget(self.focus_pick)
+        focus_line.addWidget(self.focus_auto)
+        form.addRow(focus_line)
+        self._cam_form = form
+        self.sliders["focus"].valueChanged.connect(self._sync_focus_row)
+        self._sync_focus_row()
         lay.addLayout(form)
         self._cam_timer = QTimer(self)                   # the camera moves by many hands: follow it while the panel is shown
         self._cam_timer.setInterval(500)
@@ -1759,6 +1769,15 @@ class StudioPanel(QWidget):
         self._cam_timer.start()
         self.refresh_camera()
         return box
+
+    def _sync_focus_row(self, *_a) -> None:
+        """The focal point's slider only shows once there is one (0 = Auto: the middle of the view)."""
+        manual = widgets.value(self.sliders["focus"]) > 0.0
+        self._cam_form.setRowVisible(self.slider_rows["focus"], manual)
+        self.focus_auto.setEnabled(manual)
+
+    def _focus_auto(self) -> None:
+        widgets.set_value(self.sliders["focus"], 0.0)
 
     def _focus_pick_toggled(self, on: bool) -> None:
         """Focus: the next click on the preview sets the focal point to the distance of the model under it."""

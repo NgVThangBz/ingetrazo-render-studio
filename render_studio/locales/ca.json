@@ -1225,5 +1225,8 @@
 "Keeps how much of each part's light is direct (the sun and the lamps), bounced and reflected, to retouch it afterwards in the picture's window (the shadows, the bounced light, the reflections) without rendering again. It adds a quick extra render at half size.": "Desa quina part de la llum de cada zona és directa (el sol i els llums), de rebot i reflectida, per retocar-la després a la finestra de la imatge (les ombres, la llum de rebot, els reflexos) sense tornar a renderitzar. Afegeix un render addicional ràpid a mitja mida.",
 "Layers (PSD)": "Capes (PSD)",
 "Emission and sky": "Emissió i cel",
-"Also saves a PSD with the picture's light in layers (direct light, bounced light, reflections and the rest) that stack back into the picture, to edit them in GIMP, Krita or Photoshop. It renders the picture a second time, for the light.": "Desa també un PSD amb la llum de la imatge en capes (llum directa, de rebot, reflexos i la resta) que apilades tornen a donar la imatge, per editar-les a GIMP, Krita o Photoshop. Renderitza la imatge una segona vegada, per a la llum."
+"Also saves a PSD with the picture's light in layers (sky, emission, direct light, bounced light, reflections and glass) that stack back into the picture, to edit them in GIMP, Krita or Photoshop; and, hidden, its ambient occlusion, its depth and a mask for each material. The same render makes them.": "Desa també un PSD amb la llum de la imatge en capes (cel, emissió, llum directa, llum de rebot, reflexos i vidre) que apilades tornen a donar la imatge, per editar-les a GIMP, Krita o Photoshop; i, amagades, l'oclusió ambiental, la profunditat i una màscara per a cada material. Les fa el mateix render.",
+"Emission": "Emissió",
+"Depth": "Profunditat",
+"Focus on the middle of the view again (the focal point follows the camera)": "Torna a enfocar el centre de la vista (el punt focal segueix la càmera)"
 }
