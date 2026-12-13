@@ -39,6 +39,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -65,6 +66,7 @@
    "ground_offset": -0.1,
    "ground_roughness": 0.95,
    "haze_scale": 2.0,
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -79,7 +81,7 @@
     "seed": 3,
     "type": "hills"
    },
-   "stars": 0.49,
+   "stars": 1.0,
    "sun_angle": 1.0,
    "sun_elevation": 7.0,
    "sun_scale": 5.2,
@@ -91,7 +93,8 @@
    0.2896290961810153,
    0.9566820872170171
   ],
-  "sun_strength": 3.0,
+  "sun_angle": 0.53,
+  "sun_strength": 4.0,
   "width": 480
  },
  "lux": {
@@ -134,6 +137,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -157,6 +161,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -165,7 +170,7 @@
    ],
    "moon_scale": 1.0,
    "saturation": 1.056,
-   "stars": 0.7875,
+   "stars": 1.0,
    "style": {
     "color": [
      0.05,
@@ -185,7 +190,8 @@
    0.2896290961810153,
    0.9566820872170171
   ],
-  "sun_strength": 3.0,
+  "sun_angle": 0.53,
+  "sun_strength": 4.0,
   "width": 480
  },
  "model_colour": {
@@ -228,6 +234,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -251,6 +258,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -259,7 +267,7 @@
    ],
    "moon_scale": 1.0,
    "saturation": 1.056,
-   "stars": 0.7875,
+   "stars": 1.0,
    "style": {
     "color": [
      0.05,
@@ -283,7 +291,8 @@
    0.2896290961810153,
    0.9566820872170171
   ],
-  "sun_strength": 3.0,
+  "sun_angle": 0.53,
+  "sun_strength": 4.0,
   "width": 480
  },
  "model_material": {
@@ -326,6 +335,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -349,6 +359,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -357,7 +368,7 @@
    ],
    "moon_scale": 1.0,
    "saturation": 1.056,
-   "stars": 0.7875,
+   "stars": 1.0,
    "style": {
     "color": [
      0.05,
@@ -383,7 +394,8 @@
    0.2896290961810153,
    0.9566820872170171
   ],
-  "sun_strength": 3.0,
+  "sun_angle": 0.53,
+  "sun_strength": 4.0,
   "width": 480
  },
  "night": {
@@ -426,6 +438,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -450,6 +463,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -458,12 +472,13 @@
    ],
    "moon_scale": 0.8,
    "saturation": 0.9520000000000001,
-   "stars": 1.05375,
+   "stars": 1.5,
    "sun_scale": 4.0,
    "vignette": 0.249,
    "white_balance": 8500.0
   },
   "sun": null,
+  "sun_angle": 0.53,
   "sun_strength": 3.0,
   "width": 480
  },
@@ -507,6 +522,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -530,6 +546,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -538,7 +555,7 @@
    ],
    "moon_scale": 1.0,
    "saturation": 1.056,
-   "stars": 0.7875,
+   "stars": 1.0,
    "sun_scale": 4.0,
    "vignette": 0.15899999999999997,
    "white_balance": 7000.0
@@ -548,7 +565,8 @@
    0.2896290961810153,
    0.9566820872170171
   ],
-  "sun_strength": 3.0,
+  "sun_angle": 0.53,
+  "sun_strength": 4.0,
   "width": 480
  },
  "realistic_outlines": {
@@ -591,6 +609,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -614,6 +633,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -622,7 +642,7 @@
    ],
    "moon_scale": 1.0,
    "saturation": 1.056,
-   "stars": 0.7875,
+   "stars": 1.0,
    "style": {
     "color": [
      0.2,
@@ -641,7 +661,8 @@
    0.2896290961810153,
    0.9566820872170171
   ],
-  "sun_strength": 3.0,
+  "sun_angle": 0.53,
+  "sun_strength": 4.0,
   "width": 480
  },
  "sketch": {
@@ -684,6 +705,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -707,6 +729,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -715,7 +738,7 @@
    ],
    "moon_scale": 1.0,
    "saturation": 1.056,
-   "stars": 0.7875,
+   "stars": 1.0,
    "style": {
     "base": true,
     "color": [
@@ -737,7 +760,8 @@
    0.2896290961810153,
    0.9566820872170171
   ],
-  "sun_strength": 3.0,
+  "sun_angle": 0.53,
+  "sun_strength": 4.0,
   "width": 480
  },
  "sketch_lines_only": {
@@ -780,6 +804,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -803,6 +828,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -823,7 +849,7 @@
     "spacing": 7.0,
     "width": 1.0
    },
-   "stars": 0.7875,
+   "stars": 1.0,
    "style": {
     "base": false,
     "color": [
@@ -845,7 +871,8 @@
    0.2896290961810153,
    0.9566820872170171
   ],
-  "sun_strength": 3.0,
+  "sun_angle": 0.53,
+  "sun_strength": 4.0,
   "width": 480
  },
  "watercolour": {
@@ -888,6 +915,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -911,6 +939,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -919,7 +948,7 @@
    ],
    "moon_scale": 1.0,
    "saturation": 1.056,
-   "stars": 0.7875,
+   "stars": 1.0,
    "style": {
     "color": [
      0.05,
@@ -941,7 +970,8 @@
    0.2896290961810153,
    0.9566820872170171
   ],
-  "sun_strength": 3.0,
+  "sun_angle": 0.53,
+  "sun_strength": 4.0,
   "width": 480
  },
  "white": {
@@ -984,6 +1014,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -1007,6 +1038,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -1015,7 +1047,7 @@
    ],
    "moon_scale": 1.0,
    "saturation": 1.056,
-   "stars": 0.7875,
+   "stars": 1.0,
    "style": {
     "color": [
      0.05,
@@ -1034,7 +1066,8 @@
    0.2896290961810153,
    0.9566820872170171
   ],
-  "sun_strength": 3.0,
+  "sun_angle": 0.53,
+  "sun_strength": 4.0,
   "width": 480
  },
  "white_plan": {
@@ -1069,6 +1102,7 @@
   "height": 270,
   "lights": [],
   "output": "<WORK>\\render.png",
+  "panorama": null,
   "samples": 16,
   "serve": true,
   "studio": {
@@ -1100,6 +1134,7 @@
     0.29,
     0.27
    ],
+   "highlights": 0.0,
    "lights": [],
    "live": true,
    "looks": [
@@ -1139,6 +1174,7 @@
    "white_balance": 6800.0
   },
   "sun": null,
+  "sun_angle": 0.53,
   "sun_strength": 3.0,
   "width": 480
  }

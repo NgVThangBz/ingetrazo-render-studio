@@ -289,7 +289,7 @@ ok(order == ["sun_scale", "moon", "clouds", "stars"], f"the sky's rows: sun, moo
 ok(rows.index(panel.slider_rows["sun_scale"]) > rows.index(q.date_box), "…under the date and hour")
 panel.sun_tab.set_minutes(23 * 60); panel.sun_tab.flush(); panel.sun_tab._show_sun(); qa.processEvents()
 ok(not panel.slider_rows["sun_scale"].isVisibleTo(panel.tabs.widget(2).widget()) and panel.slider_rows["moon"].isVisibleTo(panel.tabs.widget(2).widget()), "at night the moonlight takes the sun's place")
-ok(PR.apply_sliders({"stars": 1.0}, {"stars": 1.0, "clouds": 1.0})["stars"] < 0.2 and PR.apply_sliders({"stars": 1.0}, {"stars": 1.0, "clouds": 0.0})["stars"] == 1.0, "clouds dim the stars")
+ok(PR.apply_sliders({"stars": 1.0}, {"stars": 1.0, "clouds": 1.0})["stars"] == 1.0, "the stars slider no longer dims them with the clouds (the sky does: they are behind them)")
 # the ambients: five buttons that change the look
 panel.ambient.buttons["interior"].click(); ok(panel.preset.currentData() == "interior", "«Interior»: the interior look")
 panel.ambient.buttons["overcast"].click(); ok(panel.preset.currentData() == "overcast" and not panel.ambient.buttons["interior"].isChecked(), "…«Cloudy»: the overcast one")

@@ -198,8 +198,8 @@ def apply_sliders(block: dict, sliders: dict) -> dict:
     if sliders.get("focus") is not None:
         out["focus"] = max(0.0, float(sliders["focus"]))
     if sliders.get("stars") is not None:
-        # clouds hide the stars: fewer and dimmer as the sky closes
-        out["stars"] = out.get("stars", 1.0) * max(0.0, float(sliders["stars"])) * (1.0 - 0.85 * out.get("clouds", 0.0))
+        # (the clouds hide the stars themselves, in the sky: see add_clouds)
+        out["stars"] = out.get("stars", 1.0) * max(0.0, float(sliders["stars"]))
     if sliders.get("moon") is not None:
         out["moon_scale"] = max(0.0, float(sliders["moon"]))
     return out

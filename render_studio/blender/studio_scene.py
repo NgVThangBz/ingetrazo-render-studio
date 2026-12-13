@@ -65,12 +65,23 @@ def _seen_strength(bg):
     return core.get("SKY_SEEN", 0.12) if socket.is_linked else socket.default_value
 
 
-def add_clouds(scene, coverage, scale=1.0, brightness=1.0, seed=0.0, tint=(1.0, 1.0, 1.03)):
+def cloud_gloom(coverage):
+    """How grey the clouds are underneath, 0..1, from the cover: clear to scattered clouds stay white, a closed sky is a grey
+    ceiling (the base of rain clouds is dark)."""
+    return max(0.0, min(1.0, (float(coverage) - 0.45) / 0.45))
+
+
+def add_clouds(scene, coverage, scale=1.0, brightness=1.0, seed=0.0, tint=(1.0, 1.0, 1.03), gloom=None):
     """A cloud layer over whatever the world's Background shows: noise on a
     flat ceiling seen from below, thresholded by ``coverage`` (0 clear … 1
     overcast), faded at the horizon. Bright white-grey, a little darker
     underneath where they are thick. Seen in the sky and in reflections; the
-    light it gives is the sky's."""
+    light it gives is the sky's. ``gloom`` (0..1, by default from ``coverage``, see :func:`cloud_gloom`): the more, the greyer
+    and darker the clouds, most of all where they are thick (their base). Stars (see :func:`night_sky`) are put back after
+    the clouds, dimmed by them: a cloud hides the stars behind it."""
+    if gloom is None:
+        gloom = cloud_gloom(coverage)
+    gloom = max(0.0, min(1.0, float(gloom)))
     if coverage <= 0.0 or scene.world is None:
         return
     nodes, links = _world_nodes(scene)
@@ -79,6 +90,12 @@ def add_clouds(scene, coverage, scale=1.0, brightness=1.0, seed=0.0, tint=(1.0, 
         return
     sky_link = next(iter(bg.inputs["Color"].links), None)
     sky_out = sky_link.from_socket if sky_link else None
+    star_add = nodes.get("rs_stars_add")
+    star_sky = nodes.get("rs_sky_base")
+    stars_out = None
+    if star_add is not None and star_sky is not None and sky_out == star_add.outputs["Result"]:
+        sky_out = star_sky.outputs["Result"]              # the sky without its stars: they go on top of the clouds below
+        stars_out = nodes["rs_stars"].outputs["Result"]
     sky_strength = _seen_strength(bg)
 
     coord = nodes.new("ShaderNodeTexCoord")
@@ -116,16 +133,18 @@ def add_clouds(scene, coverage, scale=1.0, brightness=1.0, seed=0.0, tint=(1.0, 
     links.new(fade.outputs["Result"], mask.inputs[1])
     # Cloud colour: white, greyer where denser (the noise's high values).
     shade = nodes.new("ShaderNodeMapRange")
-    shade.inputs["From Min"].default_value = 0.5
     shade.inputs["From Max"].default_value = 0.9
     shade.inputs["To Min"].default_value = 1.0
-    shade.inputs["To Max"].default_value = 0.55
+    shade.inputs["From Min"].default_value = 0.5 - 0.40 * gloom      # a grey base reaches further out of the thick middle
+    shade.inputs["To Max"].default_value = 0.55 - 0.42 * gloom
     links.new(noise.outputs["Fac"], shade.inputs["Value"])
     # In the sky's units: the physical sky is bright with a small Strength.
     level = nodes.new("ShaderNodeMath"); level.operation = "MULTIPLY"
-    level.inputs[1].default_value = brightness * (40.0 if sky_strength < 0.5 else 1.1)
+    level.inputs[1].default_value = brightness * (40.0 if sky_strength < 0.5 else 1.1) * (1.0 - 0.62 * gloom)
     links.new(shade.outputs["Result"], level.inputs[0])
     cloud_col = nodes.new("ShaderNodeCombineColor")
+    grey = sum(tint) / 3.0
+    tint = tuple(c + (grey - c) * gloom for c in tint)                # grey clouds are not warm or blue
     for ch, k in zip(("Red", "Green", "Blue"), tint):
         m = nodes.new("ShaderNodeMath"); m.operation = "MULTIPLY"; m.inputs[1].default_value = k
         links.new(level.outputs[0], m.inputs[0]); links.new(m.outputs[0], cloud_col.inputs[ch])
@@ -136,8 +155,27 @@ def add_clouds(scene, coverage, scale=1.0, brightness=1.0, seed=0.0, tint=(1.0, 
     else:
         mix.inputs["A"].default_value = bg.inputs["Color"].default_value
     links.new(cloud_col.outputs["Color"], mix.inputs["B"])
-    links.new(mix.outputs["Result"], bg.inputs["Color"])
-    say("clouds", round(coverage, 2))
+    final = mix.outputs["Result"]
+    if stars_out is not None:
+        # Extinction: the stars through the clouds' own opacity (the same mask), steeply, so even a thin veil dims them.
+        clear = nodes.new("ShaderNodeMath"); clear.operation = "MULTIPLY_ADD"
+        clear.inputs[1].default_value = -2.5                 # a point is gone behind a cloud that is only 40 % opaque
+        clear.inputs[2].default_value = 1.0
+        links.new(mask.outputs[0], clear.inputs[0])
+        clear.use_clamp = True
+        thru = nodes.new("ShaderNodeMath"); thru.operation = "POWER"
+        thru.inputs[1].default_value = 2.0
+        links.new(clear.outputs[0], thru.inputs[0])
+        dim = nodes.new("ShaderNodeMix"); dim.data_type = "RGBA"; dim.blend_type = "MULTIPLY"
+        dim.inputs["Factor"].default_value = 1.0
+        links.new(stars_out, dim.inputs["A"])
+        links.new(thru.outputs[0], dim.inputs["B"])
+        add = nodes.new("ShaderNodeMix"); add.data_type = "RGBA"; add.blend_type = "ADD"
+        add.inputs["Factor"].default_value = 1.0
+        links.new(final, add.inputs["A"]); links.new(dim.outputs["Result"], add.inputs["B"])
+        final = add.outputs["Result"]
+    links.new(final, bg.inputs["Color"])
+    say("clouds", round(coverage, 2), f"gloom {gloom:.2f}")
 
 
 def night_sky(scene, stars=1.0, density=0.14, seed=0.0,
@@ -166,6 +204,7 @@ def night_sky(scene, stars=1.0, density=0.14, seed=0.0,
     links.new(grad.outputs["Result"], sky.inputs["Factor"])
     sky.inputs["A"].default_value = (*horizon, 1.0)
     sky.inputs["B"].default_value = (*zenith, 1.0)
+    sky.name = "rs_sky_base"
     out = sky.outputs["Result"]
     if stars > 0.0:
         # Stars: the distance to the nearest Voronoi point, a sharp falloff
@@ -179,7 +218,14 @@ def night_sky(scene, stars=1.0, density=0.14, seed=0.0,
             vor.inputs["W"].default_value = seed
         dot = nodes.new("ShaderNodeMapRange")
         dot.inputs["From Min"].default_value = 0.0
-        dot.inputs["From Max"].default_value = 0.14
+        # Seen in a reflection (a wavy surface smears a one-pixel point into nothing) a star is a bigger, softer dot:
+        # the camera sees 0.14 of a cell, a reflected ray 0.28.
+        path = nodes.new("ShaderNodeLightPath")
+        wide = nodes.new("ShaderNodeMath"); wide.operation = "MULTIPLY_ADD"
+        wide.inputs[1].default_value = -0.14
+        wide.inputs[2].default_value = 0.28
+        links.new(path.outputs["Is Camera Ray"], wide.inputs[0])
+        links.new(wide.outputs[0], dot.inputs["From Max"])
         dot.inputs["To Min"].default_value = 1.0
         dot.inputs["To Max"].default_value = 0.0
         links.new(vor.outputs["Distance"], dot.inputs["Value"])
@@ -219,7 +265,9 @@ def night_sky(scene, stars=1.0, density=0.14, seed=0.0,
         tinted.inputs["Factor"].default_value = 1.0
         links.new(hue.outputs["Color"], tinted.inputs["A"])
         links.new(level.outputs[0], tinted.inputs["B"])
+        tinted.name = "rs_stars"
         add = nodes.new("ShaderNodeMix"); add.data_type = "RGBA"
+        add.name = "rs_stars_add"
         add.blend_type = "ADD"
         add.inputs["Factor"].default_value = 1.0
         links.new(out, add.inputs["A"])
