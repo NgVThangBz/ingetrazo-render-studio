@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "Đường viền xuyên kính",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "Đường viền của những gì nằm sau tấm kính cũng được vẽ, nhạt hơn khi kính càng đục. Tắt: kính che các đường phía sau.",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "Đường viền của những gì nằm sau tấm kính cũng được vẽ, nhạt hơn khi kính càng đục",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "Đường viền cũng được xuất ra SVG cạnh ảnh (vector, cho phần mềm vẽ) và, cùng PSD, thành lớp trên cùng có độ trong suốt riêng. Chỉ khi kiểu hiển thị vẽ đường viền (Kiểu hiển thị ▸ Đường viền); các điều khiển đường viền của cửa sổ quyết định hình dạng khi lưu.",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "Làm mờ phần trước và sau khoảng cách lấy nét (bấm “Lấy nét” rồi bấm vào ảnh để chọn)",
+"Blur": "Làm mờ",
+"Layers": "Lớp",
+"Same background as the style": "Cùng phông nền với kiểu hiển thị",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "Bật: toàn cảnh 360° (ảnh, góc xoay và độ sáng) giống nhau ở đây và trong kiểu của bản vẽ (Kiểu hiển thị ▸ Phông nền ▸ Toàn cảnh): đổi ở bên này sẽ thấy ở bên kia.",
 "Light enters": "Ánh sáng lọt vào",
 "Light blocked": "Ánh sáng bị chặn",
 "Hatching thickness": "Độ dày nét gạch",

@@ -1,12 +1,12 @@
 # Estat i feina pendent (totes les extensions)
 
-Actualitzat el 13-12-2026 (Render Studio 0.31.0 publicada). Aquest és el document **mestre**; si tanqueu o obriu alguna cosa, poseu-ho aquí al dia.
+Actualitzat el 14-12-2026 (Render Studio 0.31.1 publicada). Aquest és el document **mestre**; si tanqueu o obriu alguna cosa, poseu-ho aquí al dia.
 
 ## Les extensions
 
 | Extensió | Carpeta | Repositori | Versió publicada |
 |---|---|---|---|
-| Render Studio | `render_studio/` | `moominot/ingetrazo-render-studio` | 0.31.0 (13-12-2026) |
+| Render Studio | `render_studio/` | `moominot/ingetrazo-render-studio` | 0.31.1 (14-12-2026) |
 | Render Studio Library | `asset_manager/` | `moominot/ingetrazo-skp-dc-import` | 0.8.0 |
 | Components dinàmics | `dc_tools/` | el mateix | 0.3.9 |
 | Fitxers .skp | `skp_dc_import/` | el mateix | 0.8.1 |
@@ -21,6 +21,10 @@ Als dos repositoris, `main` és la branca bona.
 - Pendent a l'issue #9: respondre si la Render Studio Library entra en els plans d'integració.
 - Tancats: #8 (Match Photo, arreglat a la 0.30.1) i #11 (panell construït quan cal, a la 0.30.5).
 - Branques: el 12-12-2026 s'han esborrat a GitHub totes les fusionades i les superades de Render Studio, de la Library/dc_tools i del catàleg (49 remotes) i les locals que en depenien. També la descartada `wip/bento-panel-2026-11-25`. Al repositori només queda `main`. Als clons locals, `preview-improvement-plan` encara és a la carpeta `rs-preview-plan` (només local).
+
+## Render Studio 0.31.1 (publicada el 14-12-2026)
+
+Etiqueta `v0.31.1`, release, catàleg propi al dia i petició al catàleg oficial (`ingelibre/ingetrazo-extensions`). Contorns a través dels vidres (Estil ▸ Contorn, també a Expert), capa «Contorns» al PSD i SVG (Sortida ▸ Capes ▸ Contorns), PSD des del mateix render, llum de la finestra reaprofitada (i arreglada amb vidre), extensió de línies mesurada on hi ha les línies, «Traç irregular» a tot arreu, textos nous als 20 idiomes. Pendent: la capa de contorns no hi és als formats profunds (16 bits, EXR), on Blender ja els enganxa a la imatge; `test_expert_offline` (finestra de prova sense `tray_is_temporary`) i `test_hidden_export_offline` (el nucli ja deixa fora l'amagat) fallen des d'abans.
 
 ## Render Studio 0.31.0 (publicada el 13-12-2026)
 

@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "الخطوط الخارجية عبر الزجاج",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "تُرسم أيضًا الخطوط الخارجية لما يقع خلف لوح الزجاج، وتكون أخفت كلما كان الزجاج أكثر عتامة. عند الإيقاف: يخفي الزجاج الخطوط التي خلفه.",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "تُرسم أيضًا الخطوط الخارجية لما يقع خلف لوح الزجاج، وتكون أخفت كلما كان الزجاج أكثر عتامة",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "تُحفظ الخطوط الخارجية أيضًا بصيغة SVG بجانب الصورة (متجهات لبرنامج رسم)، ومع ملف PSD كطبقة علوية بشفافيتها الخاصة. فقط عندما يرسم النمط خطوطًا خارجية (النمط ▸ الحد)؛ وتحدد عناصر التحكم في الخطوط الخارجية بالنافذة مظهرها عند الحفظ.",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "يطمس ما هو أمام المسافة المضبوطة وخلفها (انقر «التركيز» ثم الصورة لاختيارها)",
+"Blur": "طمس",
+"Layers": "الطبقات",
+"Same background as the style": "نفس خلفية النمط",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "مفعّل: بانوراما 360° (الصورة والدوران والسطوع) هي نفسها هنا وفي نمط الرسم (الأنماط ▸ الخلفية ▸ بانوراما): أي تغيير في أحدهما يظهر في الآخر.",
 "Light enters": "الضوء يدخل",
 "Light blocked": "الضوء محجوب",
 "Hatching thickness": "سُمك التهشير",

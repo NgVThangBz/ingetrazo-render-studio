@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "ເສັ້ນຂອບຜ່ານແກ້ວ",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "ເສັ້ນຂອບຂອງສິ່ງທີ່ຢູ່ຫຼັງແກ້ວກໍຖືກແຕ້ມເຊັ່ນກັນ, ຈາງລົງເມື່ອແກ້ວທຶບຫຼາຍຂຶ້ນ. ປິດ: ແກ້ວຈະບັງເສັ້ນທີ່ຢູ່ຫຼັງ.",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "ເສັ້ນຂອບຂອງສິ່ງທີ່ຢູ່ຫຼັງແກ້ວກໍຖືກແຕ້ມເຊັ່ນກັນ, ຈາງລົງເມື່ອແກ້ວທຶບຫຼາຍຂຶ້ນ",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "ເສັ້ນຂອບຍັງອອກເປັນ SVG ຂ້າງຮູບ (ເວັກເຕີ ສຳລັບໂປຣແກຣມແຕ້ມ) ແລະ ກັບ PSD ເປັນຊັ້ນເທິງສຸດທີ່ມີຄວາມໂປ່ງໃສຂອງຕົນເອງ. ສະເພາະເມື່ອຮູບແບບແຕ້ມເສັ້ນຂອບ (ຮູບແບບ ▸ ເສັ້ນຂອບ); ຕົວຄວບຄຸມເສັ້ນຂອບຂອງໜ້າຕ່າງກຳນົດລັກສະນະເມື່ອບັນທຶກ.",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "ເຮັດໃຫ້ສິ່ງທີ່ຢູ່ໜ້າ ແລະ ຫຼັງໄລຍະທີ່ໂຟກັສມົວ (ກົດ “ໂຟກັສ” ແລ້ວກົດຮູບເພື່ອເລືອກ)",
+"Blur": "ມົວ",
+"Layers": "ຊັ້ນ",
+"Same background as the style": "ພື້ນຫຼັງດຽວກັບຮູບແບບ",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "ເປີດ: ພາໂນຣາມາ 360° (ຮູບ, ການໝຸນ ແລະ ຄວາມສະຫວ່າງ) ແມ່ນອັນດຽວກັນທີ່ນີ້ ແລະ ໃນຮູບແບບຂອງແບບແຕ້ມ (ຮູບແບບ ▸ ພື້ນຫຼັງ ▸ ພາໂນຣາມາ): ປ່ຽນຢູ່ບ່ອນໜຶ່ງ ຈະເຫັນໃນອີກບ່ອນ.",
 "Light enters": "ແສງເຂົ້າໄດ້",
 "Light blocked": "ກັ້ນແສງ",
 "Hatching thickness": "ຄວາມໜາເສັ້ນແຮເງົາ",

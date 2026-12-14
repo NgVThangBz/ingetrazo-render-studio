@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "Umrisse durch Glas",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "Die Umrisse dessen, was hinter einer Glasscheibe liegt, werden ebenfalls gezeichnet, umso blasser, je undurchsichtiger das Glas ist. Aus: Glas verdeckt die Linien dahinter.",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "Die Umrisse dessen, was hinter einer Glasscheibe liegt, werden ebenfalls gezeichnet, umso blasser, je undurchsichtiger das Glas ist",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "Die Umrisse werden auch als SVG neben dem Bild gespeichert (Vektoren, für ein Zeichenprogramm) und, mit der PSD, als oberste Ebene mit eigener Transparenz. Nur wenn der Stil Umrisse zeichnet (Stil ▸ Umriss); die Umriss-Regler des Fensters bestimmen beim Speichern ihr Aussehen.",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "Verwischt, was vor und hinter der scharfgestellten Entfernung liegt („Fokus“ anklicken, dann das Bild, um sie zu wählen)",
+"Blur": "Unschärfe",
+"Layers": "Ebenen",
+"Same background as the style": "Derselbe Hintergrund wie der Stil",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "An: Das 360°-Panorama (Bild, Drehung und Helligkeit) ist hier und im Stil der Zeichnung (Stile ▸ Hintergrund ▸ Panorama) dasselbe: Eine Änderung an einer Stelle zeigt sich an der anderen.",
 "Light enters": "Licht fällt ein",
 "Light blocked": "Licht blockiert",
 "Hatching thickness": "Stärke der Schraffur",

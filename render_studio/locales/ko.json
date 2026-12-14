@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "유리 너머의 윤곽선",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "유리 뒤에 있는 것의 윤곽선도 그려지며, 유리가 불투명할수록 더 흐려집니다. 끔: 유리가 뒤의 선을 가립니다.",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "유리 뒤에 있는 것의 윤곽선도 그려지며, 유리가 불투명할수록 더 흐려집니다",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "윤곽선은 이미지 옆에 SVG(그리기 프로그램용 벡터)로도 저장되며, PSD에서는 고유한 투명도를 가진 최상위 레이어가 됩니다. 스타일이 윤곽선을 그릴 때만 해당됩니다(스타일 ▸ 외곽선). 저장 시 모양은 창의 윤곽선 컨트롤이 결정합니다.",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "초점이 맞는 거리의 앞뒤를 흐리게 합니다(“초점”을 클릭한 다음 이미지를 클릭해 선택)",
+"Blur": "흐림",
+"Layers": "레이어",
+"Same background as the style": "스타일과 같은 배경",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "켜짐: 360° 파노라마(이미지, 회전, 밝기)가 여기와 그림의 스타일(스타일 ▸ 배경 ▸ 파노라마)에서 동일합니다. 한쪽을 바꾸면 다른 쪽에도 반영됩니다.",
 "Light enters": "빛이 들어옴",
 "Light blocked": "빛 차단",
 "Hatching thickness": "해칭 두께",

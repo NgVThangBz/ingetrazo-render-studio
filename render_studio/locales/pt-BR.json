@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "Contornos através do vidro",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "Os contornos do que está atrás de um vidro também são desenhados, mais fracos quanto mais opaco o vidro. Desligado: o vidro esconde as linhas que ficam atrás.",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "Os contornos do que está atrás de um vidro também são desenhados, mais fracos quanto mais opaco o vidro",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "Os contornos também saem em SVG ao lado da imagem (vetores, para um programa de desenho) e, com o PSD, como camada superior com transparência própria. Só quando o estilo desenha contornos (Estilo ▸ Contorno); os controles de contorno da janela decidem como ficam ao salvar.",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "Desfoca o que está na frente e atrás da distância em foco (clique em “Foco” e depois na imagem para escolhê-la)",
+"Blur": "Desfoque",
+"Layers": "Camadas",
+"Same background as the style": "Mesmo fundo do estilo",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "Ativado: o panorama 360° (imagem, giro e brilho) é o mesmo aqui e no estilo do desenho (Estilos ▸ Fundo ▸ Panorama): uma mudança em um aparece no outro.",
 "Light enters": "A luz entra",
 "Light blocked": "Luz bloqueada",
 "Hatching thickness": "Espessura da hachura",

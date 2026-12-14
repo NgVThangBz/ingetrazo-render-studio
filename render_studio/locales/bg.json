@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "Контури през стъкло",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "Рисуват се и контурите на това, което е зад стъклото, по-бледи, колкото по-непрозрачно е стъклото. Изключено: стъклото скрива линиите зад него.",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "Рисуват се и контурите на това, което е зад стъклото, по-бледи, колкото по-непрозрачно е стъклото",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "Контурите излизат и като SVG до картината (вектори, за програма за рисуване) и, с PSD, като горен слой със собствена прозрачност. Само когато стилът рисува контури (Стил ▸ Контур); контролите за контури в прозореца решават как изглеждат при запис.",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "Размазва това, което е пред и зад фокусираното разстояние (щракнете „Фокус“ и после върху картината, за да го изберете)",
+"Blur": "Размазване",
+"Layers": "Слоеве",
+"Same background as the style": "Същият фон като стила",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "Включено: панорамата 360° (картина, завъртане и яркост) е една и съща тук и в стила на чертежа (Стилове ▸ Фон ▸ Панорама): промяна на едното се вижда в другото.",
 "Light enters": "Светлината влиза",
 "Light blocked": "Спряна светлина",
 "Hatching thickness": "Дебелина на щриховката",

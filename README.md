@@ -15,6 +15,23 @@ newer) and saved under IngeTrazo's own key (`render/blender_path`), so the Rende
 
 Render Studio speaks every language IngeTrazo does: English, Español, Català, Português (Brasil), 简体中文, 正體中文, Italiano, Bahasa Indonesia, Français, Deutsch, Polski, Русский, Tiếng Việt, ລາວ, ไทย, 日本語, 한국어, Українська, العربية, Български and Türkçe. It follows the language chosen in IngeTrazo; a text without a translation shows in English.
 
+## New in 0.31.1
+
+- **Outlines through glass.** The lines of what is behind a pane of glass are drawn too, fainter the more opaque the glass
+  (**Style ▸ Outline ▸ Outlines through glass**, on by default; it is also in the Expert page).
+- **Outlines in the PSD and as an SVG.** With **Output ▸ Layers ▸ Outlines** ticked, Save image… also writes an SVG of the
+  outlines (vectors) beside the picture and, with the PSD, adds them as its top layer, with its own transparency, in the
+  style the window's controls say. The box is off when the style draws no outlines.
+- **PSD layers from the final render itself** (no second render): sky, emission, glass, direct light, bounced light and
+  reflections that stack back into the picture exactly, plus, hidden, the ambient occlusion, the depth and a folder of
+  masks, one per material. The layers ticked in **Output ▸ Layers** are the ones the window retouches and the PSD keeps.
+- The **Light** retouch in the window reuses the PSD's own render (no render of its own) and keeps working when the
+  picture has glass.
+- **Line extension** is measured where the lines are, not at the middle of the model's box: a model with a long arm (a row
+  of pillars to the horizon) no longer shrinks it to a few pixels.
+- **Irregular stroke** is the name of that control everywhere (it said *Hand* in the picture's window and in Section).
+- New texts translated into the 20 languages.
+
 ## New in 0.31.0
 
 **Post-processing: retouch a finished picture without rendering again**

@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "Garis luar tembus kaca",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "Garis luar objek di balik kaca juga digambar, makin pudar makin buram kacanya. Mati: kaca menyembunyikan garis di belakangnya.",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "Garis luar objek di balik kaca juga digambar, makin pudar makin buram kacanya",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "Garis luar juga disimpan sebagai SVG di samping gambar (vektor, untuk program gambar) dan, bersama PSD, sebagai layer teratas dengan transparansinya sendiri. Hanya jika gaya menggambar garis luar (Gaya gambar ▸ Garis luar); kontrol garis luar di jendela menentukan tampilannya saat disimpan.",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "Mengaburkan yang ada di depan dan di belakang jarak fokus (klik “Fokus”, lalu klik gambar untuk memilihnya)",
+"Blur": "Blur",
+"Layers": "Layer",
+"Same background as the style": "Latar yang sama dengan gaya",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "Aktif: panorama 360° (gambar, putaran, dan kecerahan) sama di sini dan di gaya gambar (Gaya gambar ▸ Latar ▸ Panorama): perubahan di satu sisi terlihat di sisi lain.",
 "Light enters": "Cahaya masuk",
 "Light blocked": "Cahaya dihalangi",
 "Hatching thickness": "Ketebalan arsiran",

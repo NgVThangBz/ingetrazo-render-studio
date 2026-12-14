@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "Kontury przez szkło",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "Rysowane są także kontury tego, co jest za szybą, tym słabsze, im bardziej szkło jest nieprzezroczyste. Wyłączone: szyba zasłania linie za nią.",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "Rysowane są także kontury tego, co jest za szybą, tym słabsze, im bardziej szkło jest nieprzezroczyste",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "Kontury trafiają też do pliku SVG obok obrazu (wektory, dla programu graficznego) oraz, z PSD, jako górna warstwa z własną przezroczystością. Tylko gdy styl rysuje kontury (Styl ▸ Obrys); o ich wyglądzie przy zapisie decydują elementy sterujące konturów w oknie.",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "Rozmywa to, co jest przed i za ostrą odległością (kliknij „Ostrość”, a potem obraz, aby ją wybrać)",
+"Blur": "Rozmycie",
+"Layers": "Warstwy",
+"Same background as the style": "To samo tło co styl",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "Włączone: panorama 360° (obraz, obrót i jasność) jest taka sama tutaj i w stylu rysunku (Style ▸ Tło ▸ Panorama): zmiana w jednym miejscu widoczna jest w drugim.",
 "Light enters": "Światło wpada",
 "Light blocked": "Światło zablokowane",
 "Hatching thickness": "Grubość kreskowania",

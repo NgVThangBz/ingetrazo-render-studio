@@ -82,6 +82,11 @@ class StyleGroups(QObject):
         self.extend.setToolTip("How far the lines run past their corners, as a draughtsman's do: in centimetres of the model "
                                "(estimated at the model's own distance from the camera).")
         form.addRow("Line extension", self.extend)
+        self.through_glass = QCheckBox("Outlines through glass")
+        self.through_glass.setChecked(True)
+        self.through_glass.setToolTip("The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. "
+                                      "Off: a pane of glass hides the lines behind it.")
+        form.addRow(self.through_glass)
         self.boxes.append(box)
 
         # -- finish
@@ -110,7 +115,7 @@ class StyleGroups(QObject):
         self.outline.toggled.connect(self._outline_toggled)
         for signal in (self.surface.currentIndexChanged, self.material.currentIndexChanged, self.colour.changed,
                        self.keep_glass.toggled, self.lux.valueChanged, self.outline.toggled, self.width.valueChanged,
-                       self.line_colour.changed, self.hand.valueChanged, self.extend.valueChanged,
+                       self.line_colour.changed, self.hand.valueChanged, self.extend.valueChanged, self.through_glass.toggled,
                        self.finish.currentIndexChanged, self.wetness.valueChanged, self.edges.valueChanged, self.paper.valueChanged):
             signal.connect(self._changed)
 
@@ -124,7 +129,7 @@ class StyleGroups(QObject):
 
     def widgets_(self):
         return (self.surface, self.material, self.colour, self.keep_glass, self.lux, self.outline, self.width, self.line_colour,
-                self.hand, self.extend, self.finish, self.wetness, self.edges, self.paper)
+                self.hand, self.extend, self.through_glass, self.finish, self.wetness, self.edges, self.paper)
 
     def fill_materials(self):
         """«A colour» and the drawing's materials (the one chosen stays)."""
@@ -151,7 +156,7 @@ class StyleGroups(QObject):
                 "surface.colour": self.colour.rgb(), "surface.keep_glass": self.keep_glass.isChecked(),
                 "surface.lux_max": round(self.lux.value(), 0), "outline.on": self.outline.isChecked(),
                 "outline.width": round(self.width.value(), 2), "outline.colour": self.line_colour.rgb(),
-                "outline.hand": round(self.hand.value(), 3),
+                "outline.hand": round(self.hand.value(), 3), "outline.through_glass": self.through_glass.isChecked(),
                 "outline.extend": round(self.extend.value() / outlines.EXTEND_MAX_CM, 3),
                 "finish.kind": self.finish.currentData() or "none", "finish.wetness": round(self.wetness.value(), 3),
                 "finish.edges": round(self.edges.value(), 3), "finish.paper": round(self.paper.value(), 3)}
@@ -172,6 +177,7 @@ class StyleGroups(QObject):
             self.width.setValue(model["outline.width"])
             self.line_colour.set_rgb(list(model["outline.colour"]))
             self.hand.setValue(model["outline.hand"])
+            self.through_glass.setChecked(bool(model["outline.through_glass"]))
             self.extend.setValue(model["outline.extend"] * outlines.EXTEND_MAX_CM)
             self.finish.setCurrentIndex(max(0, self.finish.findData(model["finish.kind"])))
             self.wetness.setValue(model["finish.wetness"])
@@ -188,7 +194,8 @@ class StyleGroups(QObject):
         for form, rows in ((self.surface_form, ((self.material, "surface.material"), (self.colour, "surface.colour"),
                                                 (self.keep_glass, "surface.keep_glass"), (self.lux, "surface.lux_max"))),
                            (self.outline_form, ((self.width, "outline.width"), (self.line_colour, "outline.colour"),
-                                                (self.hand, "outline.hand"), (self.extend, "outline.extend"))),
+                                                (self.hand, "outline.hand"), (self.extend, "outline.extend"),
+                                                (self.through_glass, "outline.through_glass"))),
                            (self.finish_form, ((self.wetness, "finish.wetness"), (self.edges, "finish.edges"),
                                                (self.paper, "finish.paper")))):
             for widget, key in rows:

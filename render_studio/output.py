@@ -10,6 +10,7 @@ Kept in the document with the other settings (``settings["output"]``)::
       "format": "png",             # png png16 jpeg tiff16 exr
       "jpeg_quality": 92,
       "transparent": false,        # the sky left transparent (png, png16, tiff16, exr)
+      "outlines": true,            # the outlines also go out as an SVG, and as a layer of the PSD (when the style draws them)
       "projection": "normal",      # "normal", "flat" (a cylindrical panorama: verticals stay straight) or
                                    # "360" (equirectangular, 2:1, all round); panoramas render with Cycles
       "angle": 180                 # "flat": the horizontal angle covered, degrees
@@ -58,7 +59,8 @@ FORMAT_ORDER = ("png", "jpeg", "png16", "tiff16", "exr")
 
 PROJECTIONS = ("normal", "flat", "360")
 DEFAULT = {"size": "view", "height": 1080, "dpi": 300, "format": "png", "jpeg_quality": 92, "transparent": False,
-           "projection": "normal", "angle": 180, "distances": False, "materials": False, "light": False, "occlusion": False, "layers_file": False}
+           "projection": "normal", "angle": 180, "distances": False, "materials": False, "light": False, "occlusion": False, "layers_file": False,
+           "outlines": True}
 
 
 def _int(v, lo, hi, default):
@@ -91,6 +93,7 @@ def clean(raw) -> dict:
     # picture (any format): a PSD only has what is ticked, and the simplest (the picture's light) when nothing is.
     normal = out["projection"] == "normal"
     out["layers_file"] = bool(raw.get("layers_file", False)) and normal
+    out["outlines"] = bool(raw.get("outlines", True)) and normal
     use = (FORMATS[out["format"]][4] or out["layers_file"]) and normal
     for key in LAYER_KEYS:
         out[key] = bool(raw.get(key, False)) and use

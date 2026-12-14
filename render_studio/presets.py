@@ -121,7 +121,9 @@ STYLES = {"none": "None", "white": "White", "model": "Model", "light": "Light", 
 STYLE_DEFAULT = {"mode": "none", "width": 0.0, "color": [0.05, 0.05, 0.05], "material": "", "model_color": [0.85, 0.80, 0.70],
                  "lux_max": 0.0, "noise": 0.5, "extend": 0.4, "wetness": 0.5, "paper": 0.5, "edges": 0.4,
                  # the sketch: whether the render shows under its lines
-                 "base": True}
+                 "base": True,
+                 # the outlines also show what is behind a pane of glass (fainter)
+                 "through_glass": True}
 #: How the sun's shadows are drawn, for every style: key → label. "render": as Blender makes them, nothing drawn over them.
 SHADOW_DRAWS = {"render": "From the render", "colour": "Colour", "lines": "Lines", "cross": "Cross-hatch", "dots": "Dots"}
 #: ``color`` as the screen shows it; ``spacing`` in pixels and ``angle`` in degrees (the hatchings).

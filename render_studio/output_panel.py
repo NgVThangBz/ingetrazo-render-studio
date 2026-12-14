@@ -191,12 +191,18 @@ class OutputTab(QWidget):
         self.occlusion.setIcon(icons.icon("layer_distance"))
         self.occlusion.setToolTip("Only for the PSD (the window does not use it): a hidden layer to multiply, to darken the corners and "
                                   "the creases by hand.")
+        self.outlines = QCheckBox("Outlines")
+        self.outlines.setChecked(O.DEFAULT["outlines"])
+        self.outlines.setIcon(icons.icon("grp_outline"))
+        self.outlines.setToolTip("The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as "
+                                 "its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the "
+                                 "window's own outline controls decide how they look when you save.")
         self.layers_file = QCheckBox("Save a PSD with these layers")
         self.layers_file.setIcon(icons.icon("grp_layers"))
         self.layers_file.setToolTip("Also saves a PSD beside the picture (16 bits, for GIMP, Krita or Photoshop) with the ticked layers over "
                                     "the picture. The light layers stack back into it exactly. The same render makes them. Ticking it with "
                                     "nothing ticked above keeps the light, the simplest.")
-        for box in (self.distances, self.materials, self.light, self.occlusion, self.layers_file):
+        for box in (self.distances, self.materials, self.light, self.occlusion, self.outlines, self.layers_file):
             box.toggled.connect(self._layers_changed)
             form_l.addRow("", box)
 
@@ -275,6 +281,11 @@ class OutputTab(QWidget):
         lay.addStretch(1)
         self._layout()
 
+    def can_save_outlines(self) -> bool:
+        """The Outlines box is for renders whose style draws outlines (and not for a panorama)."""
+        drawn = getattr(self.panel, "outlines_drawn", None)
+        return self.projection.currentData() == "normal" and (drawn() if callable(drawn) else True)
+
     def _layers_changed(self, *_a) -> None:
         """A PSD with nothing ticked would be empty: the light, the simplest layers, is ticked. Without a PSD the occlusion has no use."""
         if self.layers_file.isChecked() and not (self.distances.isChecked() or self.materials.isChecked() or self.light.isChecked()
@@ -294,14 +305,14 @@ class OutputTab(QWidget):
         h = self._kept_height if self.size.currentData() == "view" else self.height.value()
         return O.clean({"size": self.size.currentData(), "height": h, "dpi": self.dpi.value(),
                         "format": self.format.currentData(), "jpeg_quality": self.jpeg_quality.value(),
-                        "transparent": self.transparent.isChecked(), "distances": self.distances.isChecked(), "materials": self.materials.isChecked(), "light": self.light.isChecked(), "occlusion": self.occlusion.isChecked(), "layers_file": self.layers_file.isChecked(),
+                        "transparent": self.transparent.isChecked(), "outlines": self.outlines.isChecked(), "distances": self.distances.isChecked(), "materials": self.materials.isChecked(), "light": self.light.isChecked(), "occlusion": self.occlusion.isChecked(), "layers_file": self.layers_file.isChecked(),
                         "projection": self.projection.currentData(), "angle": self.angle.value()})
 
     def apply(self, out: dict, width: int | None = None) -> None:
         """Put ``out`` (and the width) in the controls without saving them again."""
         out = O.clean(out)
         self._filling = True
-        widgets = (self.size, self.width, self.height, self.dpi, self.format, self.jpeg_quality, self.transparent,
+        widgets = (self.size, self.width, self.height, self.dpi, self.format, self.jpeg_quality, self.transparent, self.outlines,
                    self.projection, self.angle, self.distances, self.materials, self.light, self.occlusion, self.layers_file)
         for w in widgets:
             w.blockSignals(True)
@@ -315,6 +326,7 @@ class OutputTab(QWidget):
             self.format.setCurrentIndex(max(0, self.format.findData(out["format"])))
             self.jpeg_quality.setValue(out["jpeg_quality"])
             self.transparent.setChecked(out["transparent"])
+            self.outlines.setChecked(out["outlines"])
             self.distances.setChecked(out["distances"])
             self.materials.setChecked(out["materials"])
             self.light.setChecked(out["light"])
@@ -489,6 +501,7 @@ class OutputTab(QWidget):
         for box in (self.distances, self.materials, self.light):
             box.setEnabled(use)
         self.occlusion.setEnabled(self.layers_file.isChecked() and normal)
+        self.outlines.setEnabled(self.can_save_outlines())
         self.layers_file.setEnabled(normal)
         if not alpha:
             self.transparent.setChecked(False)

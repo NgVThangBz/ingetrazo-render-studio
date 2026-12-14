@@ -163,7 +163,7 @@ ok(not out.light.isEnabled() and not out.occlusion.isChecked(), "…without the 
 panel._save_timer.stop(); panel._save_document_settings()
 st = scene.plugin_data["render_studio"]["settings"]
 ok(st["output"] == {"size": "a4", "height": 1240, "dpi": 150, "format": "png16", "jpeg_quality": 92,
-                    "transparent": True, "projection": "normal", "angle": 180, "distances": False, "materials": False, "light": False, "occlusion": False, "layers_file": False}, f"saved in the document ({st['output']})")
+                    "transparent": True, "projection": "normal", "angle": 180, "distances": False, "materials": False, "light": False, "occlusion": False, "layers_file": False, "outlines": True}, f"saved in the document ({st['output']})")
 p2 = P.StudioPanel(app)
 ok(p2.output_tab.settings() == out.settings() and p2.output_tab.frame() == (1754, 1240), "a new panel shows it again")
 

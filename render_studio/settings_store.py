@@ -143,6 +143,7 @@ def style(raw) -> dict:
     for key in ("noise", "extend", "wetness", "paper", "edges"):
         d[key] = _num(raw.get(key), 0.0, 1.0, presets.STYLE_DEFAULT[key])
     d["base"] = bool(raw.get("base", True))
+    d["through_glass"] = bool(raw.get("through_glass", True))
     parts = style_parts(raw.get("parts"))
     if parts:
         d["parts"] = parts

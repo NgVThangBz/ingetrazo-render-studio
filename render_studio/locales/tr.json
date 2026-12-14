@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "Camın arkasındaki dış çizgiler",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "Camın arkasındaki şeylerin dış çizgileri de çizilir; cam ne kadar opaksa o kadar soluk olur. Kapalı: cam, arkasındaki çizgileri gizler.",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "Camın arkasındaki şeylerin dış çizgileri de çizilir; cam ne kadar opaksa o kadar soluk olur",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "Dış çizgiler ayrıca görüntünün yanına SVG olarak (bir çizim programı için vektörler) ve PSD ile birlikte kendi saydamlığı olan en üst katman olarak kaydedilir. Yalnızca stil dış çizgi çiziyorsa geçerlidir (Stil ▸ Dış çizgi); kaydederken görünümlerine penceredeki dış çizgi denetimleri karar verir.",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "Odaktaki mesafenin önündekini ve arkasındakini bulanıklaştırır (“Odak”a, sonra seçmek için görüntüye tıklayın)",
+"Blur": "Bulanıklık",
+"Layers": "Katmanlar",
+"Same background as the style": "Stille aynı arka plan",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "Açık: 360° panorama (görüntü, dönüş ve parlaklık) burada ve çizimin stilinde (Stiller ▸ Arka plan ▸ Panorama) aynıdır: birindeki değişiklik diğerinde görülür.",
 "Light enters": "Işık giriyor",
 "Light blocked": "Işık engelli",
 "Hatching thickness": "Tarama kalınlığı",

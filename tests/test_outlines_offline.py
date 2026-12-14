@@ -268,7 +268,7 @@ ok(max(ys) - min(ys) <= 1, f"a vertical rim of 5 px is 5 px wide all along it ({
 ppm = outlines._px_per_m(tr_big, cam3, 640, 360)
 ok(ppm is not None and 25 < ppm < 60, f"a metre of the model at its own distance is some {ppm:.0f} px in the picture (perspective, 11 m away)")
 lsx2 = outlines.lineset(SV(), cam3, 640, 360, planes=[], cut_outline=False)
-ok(lsx2.px_per_m is not None and abs(lsx2.px_per_m - ppm) / ppm < 0.2, "the line set remembers it, to turn centimetres into pixels")
+ok(lsx2.px_per_m is not None and abs(lsx2.px_per_m - ppm) / ppm < 0.4, f"the line set remembers it (measured where the lines are: near the box middle's, a little nearer), to turn centimetres into pixels ({lsx2.px_per_m:.1f} vs {ppm:.1f})")
 corner_segs = np.array([[100.0, 200.0, 300.0, 200.0], [300.0, 200.0, 300.0, 80.0]])           # two lines meeting at a right angle
 def reach_past_corner(extend_cm, hand=0.0, px_per_m=40.0, height=360):
     stl = outlines.line_style({"mode": "none", "width": 2.0, "hand": hand, "extend_cm": extend_cm}, height, px_per_m)
@@ -306,5 +306,24 @@ empty = Scene()
 ok(outlines.write_layer(type("E", (), {"scene": empty})(), cam, 640, 360, st(), tmp / "g.png") is None, "an empty view gives no layer (and no error)")
 blk = P.apply_style_block({}, scene, {"mode": "none", "width": 3}, lines=str(tmp / "a.png"))
 ok(blk["style"]["lines"] == str(tmp / "a.png") and P.apply_style_block({}, scene, {"mode": "none", "width": 3})["style"].get("lines") is None, "the job carries the layer's path")
+# the extension in centimetres is measured where the lines are, not at the middle of the model's box: a long row of pillars to the horizon
+# (its box's middle far off) must not shrink it
+def _cube(x0, y0, z0, x1, y1, z1):
+    m = Mesh()
+    for q in ([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)],
+              [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], [(x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1)],
+              [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)]):
+        m.add_face([QVector3D(*p) for p in q])
+    return m
+def _scene_with_row(row):
+    s_ = Scene(); s_.groups.append(Group(_cube(0, 0, 0, 2, 2, 1.5), name="near"))
+    for i in range(1, 40 if row else 1):
+        s_.groups.append(Group(_cube(0.5, -3 * i, 0, 1.5, -3 * i + 1, 2), name=f"p{i}"))
+    return s_
+cam_r = OrbitCamera(); cam_r.target = QVector3D(1, 0, 1); cam_r.distance = 7; cam_r.yaw = math.radians(-20); cam_r.pitch = math.radians(15)
+ls_a = outlines.lineset(type("V", (), {"scene": _scene_with_row(False)})(), cam_r, 960, 531)
+ls_b = outlines.lineset(type("V", (), {"scene": _scene_with_row(True)})(), cam_r, 960, 531)
+ok(ls_a.px_per_m and ls_b.px_per_m and 0.7 < ls_b.px_per_m / ls_a.px_per_m < 1.4 and ls_a.px_per_m > 60,
+   f"the length of an extension is the same with or without a long row behind ({ls_a.px_per_m:.0f} / {ls_b.px_per_m:.0f} px per metre)")
 print("FAILED: %s" % fails if fails else "ALL PASS")
 sys.exit(1 if fails else 0)

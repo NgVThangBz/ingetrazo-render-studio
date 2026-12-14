@@ -97,6 +97,7 @@ class ImageWindow(QWidget):
         self.rendered_file = None       # a 16-bit or EXR file Blender wrote, saved as it is
         self.rendered_label = ""
         self.lines = None               # (LineSet, style): the outlines, still vectors, over the picture without them
+        self.outline_files = True       # Output ▸ Layers ▸ Outlines: they are also saved as an SVG and as a layer of the PSD
         self._lines_base = None
         self._lines_timer = None
         self.mode = "final"
@@ -715,7 +716,7 @@ class ImageWindow(QWidget):
         self.lines_opacity = NumberSlider(0.2, 1.0, 0.05, "{:.0%}")
         self.lines_opacity.setToolTip(tr("How dark the ink is (the model's lines and the cut's)"))
         form.addRow(tr("Line thickness"), self.lines_width)
-        form.addRow(tr("Hand"), self.lines_hand)
+        form.addRow(tr("Irregular stroke"), self.lines_hand)
         form.addRow(tr("Line extension"), self.lines_extend)
         form.addRow(tr("Ink"), self.lines_opacity)
         # the rim of the cap, when a section cuts the model: apart from the model's lines, with its own colour and thickness (always a ruled line)
@@ -1252,9 +1253,31 @@ class ImageWindow(QWidget):
 
     def save_to(self, path: str) -> bool:
         ok = self._save_picture(path)
-        if ok and self.path:
-            depth_fx.copy_layers(self.path, path)
+        if ok:
+            copied = bool(self.path) and depth_fx.copy_layers(self.path, path)
+            self._save_outline_files(path, copied)
         return ok
+
+    def _save_outline_files(self, path: str, psd: bool) -> None:
+        """With the outlines still vectors and ``outline_files`` ticked (Output ▸ Layers ▸ Outlines): ``<name>.svg`` beside ``path`` and,
+        when its PSD was saved too (``psd``), the top layer «Outlines» of it (a picture with its own transparency). Both in the style the
+        controls say now. Never stops a save."""
+        if not self.lines or not self.lines_on.isChecked() or not self.outline_files:
+            return
+        try:
+            import numpy as np
+            from . import outlines, psd_append
+            lines, style = self.lines[0], self.lines_style()
+            img = outlines.strokes_image(lines, style).convertToFormat(QImage.Format_RGBA8888)
+            w, h = img.width(), img.height()
+            ptr = img.constBits()
+            rgba = np.frombuffer(ptr, dtype=np.uint8, count=img.bytesPerLine() * h).reshape(h, img.bytesPerLine())[:, :4 * w].reshape(h, w, 4).copy()
+            Path(path).with_suffix(".svg").write_text(outlines.strokes_svg(lines, style), encoding="utf-8")
+            if psd:
+                psd_append.add_layer(depth_fx.layers_file(path), tr("Outlines"), rgba)
+        except Exception:  # noqa: BLE001 - the picture and its layers are saved
+            import logging
+            logging.getLogger(__name__).exception("outlines not put in the PSD")
 
     def _save_picture(self, path: str) -> bool:
         if self.shown is None:

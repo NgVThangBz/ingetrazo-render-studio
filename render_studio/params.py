@@ -138,6 +138,8 @@ def _build() -> tuple:
               simple=True, colour_space="linear"),
         Param("outline.hand", "style", "outline", "Irregular stroke", "number", 0.0, 0.0, 1.0, when=lines, simple=True),
         Param("outline.extend", "style", "outline", "Line extension", "number", 0.0, 0.0, 1.0, when=lines, simple=True),
+        Param("outline.through_glass", "style", "outline", "Outlines through glass", "bool", True, when=lines,
+              hint="The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass"),
         # -- Style: the finish
         Param("finish.kind", "style", "finish", "Finish", "choice", "none", choices=("none", "watercolour"), simple=True),
         Param("finish.wetness", "style", "finish", "Wetness", "number", 0.5, 0.0, 1.0, when=water, simple=True),
@@ -252,7 +254,7 @@ def _build() -> tuple:
         _cut("rim", "rim.on", "Outline of the cap"),
         _cut("rim", "rim.width", "Thickness"),
         _cut("rim", "rim.colour", "Colour"),
-        _cut("rim", "rim.hand", "Hand"),
+        _cut("rim", "rim.hand", "Irregular stroke"),
         _cut("rim", "rim.ink", "Ink"),
         _cut("cutlight", "cutlight.mode", "Light"),
     )

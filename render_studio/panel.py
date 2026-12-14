@@ -2351,6 +2351,17 @@ class StudioPanel(QWidget):
     def _schedule_save(self, *_a):
         if not self._applying:
             self._save_timer.start()
+        tab = getattr(self, "output_tab", None)
+        if tab is not None and hasattr(tab, "outlines"):
+            tab.outlines.setEnabled(tab.can_save_outlines())          # (the style may have started or stopped drawing outlines)
+
+    def outlines_drawn(self) -> bool:
+        """Whether the style draws outlines (the model's, or the rim of a cut) in a render."""
+        from . import outlines
+        try:
+            return bool(outlines.wanted(self.style_with_cut(settings_store.style(self.style_settings()))))
+        except Exception:  # noqa: BLE001 - while the panel is being built
+            return True
 
     def _save_document_settings(self):
         """One undo step per pause, and nothing when nothing changed."""
@@ -3065,7 +3076,8 @@ class StudioPanel(QWidget):
             _log.exception("outlines' geometry not worked out")
             notes.append(f"geometry NOT worked out: {type(exc).__name__}: {exc}")
             geom = None
-        return outlines.write_layer(self.app.viewport, camera or self.app.viewport.camera, width, height, style, path, geom, notes)
+        return outlines.write_layer(self.app.viewport, camera or self.app.viewport.camera, width, height, style, path, geom, notes,
+                                    through_glass=bool(style.get("through_glass", True)))
 
     def style_with_cut(self, style: dict) -> dict:
         """The outline style with the cut's: while a section cuts the model (a plane, or IngeTrazo's section box), ``style["cut"]`` says how
@@ -3099,7 +3111,8 @@ class StudioPanel(QWidget):
             geom = None
         try:
             lines = outlines.lineset(self.app.viewport, camera or self.app.viewport.camera, int(width), int(height), geom, notes,
-                                     cut_outline=bool(cut and cut.get("on")), cap=bool(cut.get("cap", True)) if cut else True)
+                                     cut_outline=bool(cut and cut.get("on")), cap=bool(cut.get("cap", True)) if cut else True,
+                                     through_glass=bool(style.get("through_glass", True)))
         except Exception:  # noqa: BLE001 - a render is never lost over its lines
             _log.exception("outlines not drawn")
             return None
@@ -3444,6 +3457,7 @@ class StudioPanel(QWidget):
         win.set_image(self.output)                        # the retouch tools and Save image…
         if getattr(self, "_baked", None):
             win.set_outlines(*self._baked)                # the outlines, still vectors
+            win.outline_files = bool(self.output_tab.settings().get("outlines", True))
         r = getattr(self, "rendered", None)
         win.set_rendered_file(r["file"] if r and not output.retouchable(r["format"]) else None,
                               output.FORMATS[r["format"]][0] if r else "")

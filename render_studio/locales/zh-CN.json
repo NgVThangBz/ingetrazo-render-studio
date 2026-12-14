@@ -1,4 +1,13 @@
 {
+"Outlines through glass": "透过玻璃的轮廓线",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass. Off: a pane of glass hides the lines behind it.": "也会绘制玻璃后方物体的轮廓线，玻璃越不透明，线条越淡。关闭：玻璃会遮住其后的线条。",
+"The outlines of what is behind a pane of glass are drawn too, fainter the more opaque the glass": "也会绘制玻璃后方物体的轮廓线，玻璃越不透明，线条越淡",
+"The outlines also go out as an SVG beside the picture (vectors, for a drawing program) and, with the PSD, as its top layer with its own transparency. Only when the style draws outlines (Style ▸ Outline); the window's own outline controls decide how they look when you save.": "轮廓线还会在图片旁输出为 SVG（矢量，供绘图软件使用），并与 PSD 一起作为带有自身透明度的顶层图层。仅在样式绘制轮廓线时有效（样式 ▸ 轮廓）；保存时的外观由窗口中的轮廓线控件决定。",
+"Blurs what is in front of and behind the distance in focus (click “Focus” and then the picture to choose it)": "模糊对焦距离之前和之后的内容（点击“对焦”，再点击图片来选择）",
+"Blur": "模糊",
+"Layers": "图层",
+"Same background as the style": "与样式相同的背景",
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "开启：360° 全景（图片、旋转和亮度）在此处与图纸样式（样式 ▸ 背景 ▸ 全景）中相同：一处的更改会在另一处体现。",
 "Light enters": "光线射入",
 "Light blocked": "光线被挡",
 "Hatching thickness": "填充线粗细",

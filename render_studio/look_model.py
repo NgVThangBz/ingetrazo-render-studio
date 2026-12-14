@@ -74,6 +74,7 @@ def _style_from_v1(style: dict, out: dict) -> None:
     out["outline.on"] = sketch or style["width"] > 0.0          # a sketch is lines, whatever its width says
     out["outline.width"] = style["width"]
     out["outline.colour"] = list(style["color"])
+    out["outline.through_glass"] = bool(style.get("through_glass", True))
     if sketch:                                                  # (the other styles drew their lines with a ruler)
         out["outline.hand"], out["outline.extend"] = style["noise"], style["extend"]
     if mode == "watercolour":
@@ -156,7 +157,7 @@ def to_v1(values: dict, pass_through: dict | None = None) -> dict:
     v = params.clean(values)
     mode = _mode(v)
     style = dict(presets.STYLE_DEFAULT, mode=mode, color=list(v["outline.colour"]),
-                 width=v["outline.width"] if v["outline.on"] else 0.0)
+                 width=v["outline.width"] if v["outline.on"] else 0.0, through_glass=bool(v["outline.through_glass"]))
     if mode == "model":
         style["material"], style["model_color"] = v["surface.material"], list(v["surface.colour"])
     elif mode == "light":
