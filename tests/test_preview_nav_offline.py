@@ -182,9 +182,9 @@ ok(changes_b.isChecked(), "…the toolbar's switch moves the window's too")
 # narrow: the words that can go, go
 win.resize(1400, 760); qa.processEvents()
 ok(all(b.toolButtonStyle() == Qt.ToolButtonTextBesideIcon for b in quality) and win.scene_btn.text(), "wide: the quality and New scene say their words")
-win.resize(760, 600); qa.processEvents(); qa.processEvents()
+win.resize(800, 600); qa.processEvents(); qa.processEvents()   # (the navigation switch is in the bar now: 40 px more than it needed)
 right = max(w.mapTo(win, QPoint(w.width(), 0)).x() for w in bar)
-ok(win.width() == 760 and all(b.toolButtonStyle() == Qt.ToolButtonIconOnly for b in quality) and not win.scene_btn.text() and right <= 760,
+ok(win.width() == 800 and all(b.toolButtonStyle() == Qt.ToolButtonIconOnly for b in quality) and not win.scene_btn.text() and right <= 800,
    f"narrow: icons alone, and everything inside the window (right edge {right})")
 win.resize(1400, 760); qa.processEvents(); qa.processEvents()
 ok(win.scene_btn.text() and quality[0].toolButtonStyle() == Qt.ToolButtonTextBesideIcon, "wide again: the words are back")

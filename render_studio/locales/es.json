@@ -1255,5 +1255,7 @@
 "Save the changes made in the preview?": "¿Guardar los cambios hechos en la vista previa?",
 "Save the changes of «{name}»?": "¿Guardar los cambios de «{name}»?",
 "Save and close": "Guardar y cerrar",
-"Discard": "Descartar"
+"Discard": "Descartar",
+"Navigation on: dragging, the wheel and the keys move the view. Click to lock it.": "Navegación activada: arrastrar, la rueda y el teclado mueven la vista. Haga clic para bloquearla.",
+"Navigation locked: the view stays where it is. Click to move the view.": "Navegación bloqueada: la vista se queda donde está. Haga clic para moverla."
 }

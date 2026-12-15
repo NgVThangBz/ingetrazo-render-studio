@@ -142,7 +142,7 @@ class ImageWindow(QWidget):
         controls = QHBoxLayout(self.tool_bar)
         controls.setContentsMargins(4, 4, 4, 4)
         controls.setSpacing(4)
-        self.panel_btn = QPushButton("Panel")
+        self.panel_btn = QPushButton("Settings")
         self.panel_btn.setIcon(icons.icon("side_panel"))
         self.panel_btn.setToolTip("Brings Render Studio's panel into view (this window moves aside if it covers it)")
         self.panel_btn.clicked.connect(lambda: self.show_panel())
@@ -196,9 +196,12 @@ class ImageWindow(QWidget):
         hn.setSpacing(4)
         self.nav_btn = QToolButton()
         self.nav_btn.setCheckable(True)
-        self.nav_btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.nav_btn.setToolButtonStyle(Qt.ToolButtonIconOnly)       # an icon (the padlock): it always fits, at any width
+        self.nav_btn.setProperty("square", True)
+        self.nav_btn.setFixedWidth(BAR_HEIGHT + 4)
         self.nav_btn.setText("Navigation")
         self.nav_btn.toggled.connect(self._nav_toggled)
+        self.nav_btn.setChecked(True)
         hn.addWidget(self.nav_btn)
         self.reset_view_btn = QToolButton()
         self.reset_view_btn.setIcon(icons.icon("undo"))
@@ -208,9 +211,11 @@ class ImageWindow(QWidget):
         self.reset_view_btn.setToolTip("Puts the view back as it was when this window opened")
         self.reset_view_btn.clicked.connect(lambda: self.host is not None and self.host.reset_view())
         hn.addWidget(self.reset_view_btn)
-        hn.addWidget(self._separator())
-        self.host_nav.setVisible(False)
-        main.addWidget(self.host_nav)
+        self.host_sep = self._separator()
+        hn.addWidget(self.host_sep)
+        self.reset_view_btn.setVisible(False)            # the way back to the point's view is the host's only
+        self.host_sep.setVisible(False)
+        main.addWidget(self.host_nav)                    # the navigation switch is always in the bar (on, unless a host locks it)
         main.addStretch(1)
         self._link_quality()
         if self.quality_buttons is not None:
@@ -1403,7 +1408,8 @@ class ImageWindow(QWidget):
             button.clicked.connect(lambda _c=False, a=action: self.host is not None and self.host.run(a))
             self.host_lay.addWidget(button)
         self.host_bar.setVisible(bool(spec.actions))
-        self.host_nav.setVisible(True)
+        self.reset_view_btn.setVisible(True)
+        self.host_sep.setVisible(True)
         if not was_host:
             self.nav_btn.blockSignals(True)
             self.nav_btn.setChecked(False)               # the navigation is off when a host opens the window
@@ -1427,8 +1433,9 @@ class ImageWindow(QWidget):
                 item.widget().hide()
                 item.widget().deleteLater()
         self.host_bar.setVisible(False)
-        self.host_nav.setVisible(False)
-        self.view.set_nav_locked(False)
+        self.reset_view_btn.setVisible(False)
+        self.host_sep.setVisible(False)
+        self.nav_btn.setChecked(True)                    # Render Studio's own window: the view moves as ever
         self.setWindowTitle(tr("Render Studio"))
         QTimer.singleShot(0, self._fit_bar)
 
@@ -1445,10 +1452,14 @@ class ImageWindow(QWidget):
     def _nav_toggled(self, on: bool) -> None:
         """The navigation switch: off (the padlock shut) the mouse and the keys leave the view where it is; the style, light and
         material controls are not affected."""
-        self.view.set_nav_locked(self.host is not None and not on)
+        self.view.set_nav_locked(not on)
         if self.host is not None:
             self.host.navigation = bool(on)
         self.nav_btn.setIcon(icons.icon("mat_unlock" if on else "nav_locked"))
+        if self.host is None:
+            self.nav_btn.setToolTip(tr("Navigation on: dragging, the wheel and the keys move the view. Click to lock it.") if on else
+                                    tr("Navigation locked: the view stays where it is. Click to move the view."))
+            return
         self.nav_btn.setToolTip(tr("Navigation on: dragging, the wheel and the keys move the view; the point is saved from the view "
                                    "you leave. Click to lock it.") if on else
                                 tr("Navigation locked: the view stays where the point looks. Click to move the view "

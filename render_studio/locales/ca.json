@@ -1255,5 +1255,7 @@
 "Save the changes made in the preview?": "Voleu desar els canvis fets a la vista prèvia?",
 "Save the changes of «{name}»?": "Voleu desar els canvis de «{name}»?",
 "Save and close": "Desa i tanca",
-"Discard": "Descarta"
+"Discard": "Descarta",
+"Navigation on: dragging, the wheel and the keys move the view. Click to lock it.": "Navegació activada: arrossegar, la roda i el teclat mouen la vista. Cliqueu per bloquejar-la.",
+"Navigation locked: the view stays where it is. Click to move the view.": "Navegació bloquejada: la vista es queda on és. Cliqueu per moure-la."
 }
