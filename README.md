@@ -15,6 +15,11 @@ newer) and saved under IngeTrazo's own key (`render/blender_path`), so the Rende
 
 Render Studio speaks every language IngeTrazo does: English, Español, Català, Português (Brasil), 简体中文, 正體中文, Italiano, Bahasa Indonesia, Français, Deutsch, Polski, Русский, Tiếng Việt, ລາວ, ไทย, 日本語, 한국어, Українська, العربية, Български and Türkçe. It follows the language chosen in IngeTrazo; a text without a translation shows in English.
 
+## New in 0.34.0
+
+- **Public API for other extensions** (`render_studio.api`, see `docs/API.md`): a versioned, documented entry point (`API_VERSION`, `capabilities()`,
+  `find()`) so other extensions no longer depend on Render Studio's internals. Nothing changes for the user.
+
 ## New in 0.33.0
 
 - **X-ray surface** (*Style ▸ Surface ▸ X-ray*) and a factory **X-ray** preset: every material turns see-through by viewing angle, so faces seen head-on
