@@ -15,6 +15,14 @@ newer) and saved under IngeTrazo's own key (`render/blender_path`), so the Rende
 
 Render Studio speaks every language IngeTrazo does: English, Español, Català, Português (Brasil), 简体中文, 正體中文, Italiano, Bahasa Indonesia, Français, Deutsch, Polski, Русский, Tiếng Việt, ລາວ, ไทย, 日本語, 한국어, Українська, العربية, Български and Türkçe. It follows the language chosen in IngeTrazo; a text without a translation shows in English.
 
+## New in 0.33.0
+
+- **X-ray surface** (*Style ▸ Surface ▸ X-ray*) and a factory **X-ray** preset: every material turns see-through by viewing angle, so faces seen head-on
+  nearly vanish while profiles and wall thickness stay visible (**Profile opacity**), with outlines on. It only changes the temporary Blender
+  scene: the document's saved materials are never touched, and switching the preset off leaves everything as it was.
+- **Host mode for the preview window** (API v1, see `docs/host-api.md`): another extension can open the same window with its own button instead of
+  *New scene…*, *Save image…* and *Capture*, navigation locked (a padlock unlocks it) and changes undone when the window closes unsaved.
+
 ## New in 0.31.1
 
 - **Outlines through glass.** The lines of what is behind a pane of glass are drawn too, fainter the more opaque the glass
