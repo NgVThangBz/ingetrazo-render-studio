@@ -171,3 +171,12 @@ Proves (sense GPU, amb `bash tools/run_offline_tests.sh ../ingetrazo-src`): `api
 
 ## No comprovat
 Tot és lectura del codi. No he provat que `api/` es pugui importar sense PySide (`settings_store` ho diu: «Pure Python: no Qt»; `output`, `params`, `presets`, `section` que importa, no els he verificat un a un). No he llegit `host_api.py` sencer ni `preview.py` (en edició). No he revisat Plant Studio/LivePath/CTE més enllà d'un `grep` (cap referència a Render Studio). Els esforços són estimacions.
+
+---
+
+## 7. Estat d'implementació (15-12-2026, sobre 75e89a4; sense commit, versió no tocada)
+**Fet (fase A + C):** `render_studio/api/` (`__init__.py`: `API_VERSION=(1,0)`, `capabilities()`, `find()`, `load()`; `settings.py`: `clean/document/scene_own/of_scene/digest/digest_of_scene/put_scene/put_document`; `host.py`: re-exportació de `host_api` + `panel_of/host_api_version/open_preview`), `docs/API.md`, `tests/test_api_offline.py` (superfície == documentat; import sense Qt ni `core` en un procés que els bloqueja; ajustos; descoberta; degradació del mode d'amfitrió). No s'ha tocat `__init__.py` del paquet ni cap fitxer existent.
+**Decisions adoptades:** paquet `api/`, nom públic «Render Studio», àlies `panel.write_studio_job` i `settings_store.clean` es mantenen fins a la 2.0.
+**No fet (fase D, `write_studio_job` fora de `panel.py`):** deixat. Obstacle concret: `write_studio_job` depèn de `_shared_copies`, `_model_kept`, `expanded_faces`, `document_lights` i `INSTANCED_FROM_FACES` (que són a `panel.py`), i quatre proves (`test_fast_export`, `test_hidden_export`, `test_instanced_export`, `test_doc_settings`) assignen `P.INSTANCED_FROM_FACES`/`P.write_studio_job` esperant efecte: si el codi viu a un altre mòdul, la constant canviada no s'aplica sense tocar les proves. Camí net: moure-ho tot junt a `jobs.py` (Qt-free), deixar a `panel.py` àlies i fer que les proves assignin a `jobs`. Esforç M; es fa millor amb la 1.1 de l'API (`api.jobs`).
+**Esborrany PR al nucli:** [esborrany-pr-nucli-standin-i-extensions.md](esborrany-pr-nucli-standin-i-extensions.md) (no enviat).
+**Pendent a Visita:** passar `jobs._document_settings/_raw_settings/studio_settings/settings_digest` a `api.settings` amb fallback (fase B, altre repo, no fet).
