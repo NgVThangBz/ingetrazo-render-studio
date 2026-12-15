@@ -1034,6 +1034,22 @@ def _mat_unlock(p, ink):
     p.drawLine(QPointF(22, 29), QPointF(22, 35))
 
 
+def _nav_locked(p, ink):
+    # The navigation is locked: a closed padlock.
+    body = QPainterPath()
+    body.addRoundedRect(QRectF(9, 22, 30, 20), 3, 3)
+    _fill(p, body, 150)
+    p.setBrush(Qt.NoBrush)
+    p.drawPath(body)
+    shackle = QPainterPath()
+    shackle.moveTo(16, 22)
+    shackle.lineTo(16, 15)
+    shackle.cubicTo(16, 3, 32, 3, 32, 15)
+    shackle.lineTo(32, 22)
+    p.drawPath(shackle)
+    p.drawLine(QPointF(24, 29), QPointF(24, 35))
+
+
 def _blender(p, ink):
     # Blender's logo, traced from the official one (960 × 790 there, scaled into the box of 48): an orange body with its two
     # bars, the white ring open to the page, and the blue lens. The colours are the logo's own, not the theme's.
@@ -1125,7 +1141,7 @@ _DRAW = {
     "mat_selection": _mat_selection,
     "mat_duplicate": _mat_duplicate,
     "mat_blender": _mat_blender, "blender": _blender,
-    "mat_unlock": _mat_unlock,
+    "mat_unlock": _mat_unlock, "nav_locked": _nav_locked,
     "light_point": _light_point,
     "light_spot": _light_spot,
     "light_area": _light_area,

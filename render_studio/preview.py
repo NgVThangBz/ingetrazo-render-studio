@@ -102,6 +102,9 @@ class ImageWindow(QWidget):
         self._lines_timer = None
         self.mode = "final"
         self._saved_to = None
+        self.host = None                # the HostSession that opened this window as its own tool (host_api.py), or None
+        self._host_hidden = []          # what the host hid: widgets and actions, to show again
+        self._in_close = False
         lay = QVBoxLayout(self)
 
         # -- the picture: the whole top of the window
@@ -186,11 +189,34 @@ class ImageWindow(QWidget):
             button.setFixedWidth(BAR_HEIGHT + 4)
             self.sync_buttons.append(button)
             main.addWidget(button)
+        # -- what a host adds (host_api.py): the navigation switch and the way back to the point's view; shown only then
+        self.host_nav = QWidget()
+        hn = QHBoxLayout(self.host_nav)
+        hn.setContentsMargins(0, 0, 0, 0)
+        hn.setSpacing(4)
+        self.nav_btn = QToolButton()
+        self.nav_btn.setCheckable(True)
+        self.nav_btn.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.nav_btn.setText("Navigation")
+        self.nav_btn.toggled.connect(self._nav_toggled)
+        hn.addWidget(self.nav_btn)
+        self.reset_view_btn = QToolButton()
+        self.reset_view_btn.setIcon(icons.icon("undo"))
+        self.reset_view_btn.setToolButtonStyle(Qt.ToolButtonIconOnly)
+        self.reset_view_btn.setProperty("square", True)
+        self.reset_view_btn.setFixedWidth(BAR_HEIGHT + 4)
+        self.reset_view_btn.setToolTip("Puts the view back as it was when this window opened")
+        self.reset_view_btn.clicked.connect(lambda: self.host is not None and self.host.reset_view())
+        hn.addWidget(self.reset_view_btn)
+        hn.addWidget(self._separator())
+        self.host_nav.setVisible(False)
+        main.addWidget(self.host_nav)
         main.addStretch(1)
         self._link_quality()
         if self.quality_buttons is not None:
             main.addWidget(self.quality_buttons)
-        main.addWidget(self._separator())
+        self._sep_scene = self._separator()
+        main.addWidget(self._sep_scene)
         self.scene_btn = QPushButton("New scene…")
         self.scene_btn.setIcon(icons.icon("grp_camera"))
         self.scene_btn.setToolTip("Saves the view this preview shows (the camera it keeps while Follow the camera is off, "
@@ -205,6 +231,12 @@ class ImageWindow(QWidget):
             "Also with a right click on the picture.", [self.copy_action])
         self._in_bar(self.snapshot_btn, "save")
         main.addWidget(self.snapshot_btn)
+        self.host_bar = QWidget()                    # the host's own buttons (host_api.HostAction), made when it asks
+        self.host_lay = QHBoxLayout(self.host_bar)
+        self.host_lay.setContentsMargins(0, 0, 0, 0)
+        self.host_lay.setSpacing(4)
+        self.host_bar.setVisible(False)
+        main.addWidget(self.host_bar)
         self.expert_btn = QAction("Open in Blender…", self)
         self.expert_btn.setToolTip("Expert mode: opens this scene, as Render would make it, in a Blender with its own "
                                    "window to work in it. Nothing is rendered; the file is saved first.")
@@ -218,7 +250,8 @@ class ImageWindow(QWidget):
             "Makes the final picture with the panel's engine, quality and width, then shows the retouch tools and "
             "Save image…. The arrow: Render and save…, Open in Blender….", [self.render_save_btn, self.expert_btn])
         self._in_bar(self.render_btn, "capture", primary=True)
-        main.addWidget(self._separator())
+        self._sep_render = self._separator()
+        main.addWidget(self._sep_render)
         main.addWidget(self.render_btn)
         controls.addWidget(self.bar_preview, 1)
 
@@ -311,7 +344,8 @@ class ImageWindow(QWidget):
         self.tool_bar.setStyleSheet(BAR_STYLE.format(r=accent.red(), g=accent.green(), b=accent.blue()))
         quality = self.quality_buttons._buttons if self.quality_buttons is not None else []
         for w in (self.panel_btn, self.help_btn, *self.sync_buttons, *quality, self.scene_btn, self.snapshot_btn,
-                  self.render_btn, self.fit_btn, self.actual_btn, self.back_btn, self.save_btn):      # one height for all
+                  self.render_btn, self.fit_btn, self.actual_btn, self.back_btn, self.save_btn, self.nav_btn,
+                  self.reset_view_btn):      # one height for all
             w.setFixedHeight(BAR_HEIGHT)
             if hasattr(w, "setIconSize"):
                 w.setIconSize(QSize(BAR_ICON, BAR_ICON))
@@ -319,6 +353,9 @@ class ImageWindow(QWidget):
         self._resharpen.setSingleShot(True)
         self._resharpen.setInterval(600)
         self._resharpen.timeout.connect(self._sharpen)
+        self._host_timer = QTimer(self)               # while a host has the window: «reset the view» is on only when the view moved
+        self._host_timer.setInterval(400)
+        self._host_timer.timeout.connect(self._host_tick)
         self._side_open = str(QSettings().value(_SETTINGS + "side_open", "true")).lower() != "false"
         self._build_side_handle()
         self.set_mode("final" if panel is None else "preview")
@@ -840,6 +877,8 @@ class ImageWindow(QWidget):
     # -- the three states ------------------------------------------------------------------
     def set_mode(self, mode: str) -> None:
         """«preview», «rendering» or «final»: which controls show."""
+        if self.host is not None and mode == "final":
+            mode = "preview"                          # a host has no buttons for a final picture
         self.mode = mode
         has_panel = self.panel is not None
         self.view.set_live_state(mode == "preview" and has_panel)
@@ -1324,7 +1363,116 @@ class ImageWindow(QWidget):
             QSettings().setValue(_SETTINGS + "save_dir", str(Path(path).parent))
             self.status.setText(tr("Saved: {path}", path=path))
 
+    # -- a host's window (host_api.py) ---------------------------------------------------------
+    def set_host(self, session) -> None:
+        """Make this window the host's tool: its title, its buttons, the standard ones it hid gone, the navigation locked (always
+        on opening: it is not remembered). Called again to change the host's buttons; the widgets are made once and only shown or
+        hidden (nothing is ever given another parent)."""
+        was_host = self.host is not None
+        self.host = session
+        spec = session.spec
+        if not was_host:
+            self._host_hidden = []
+        for w in self._host_hidden:
+            self._host_show(w, True)
+        self._host_hidden = []
+        hidden = spec.hidden()
+        targets = {"new_scene": (self.scene_btn, self._sep_scene), "save_picture": (self.snapshot_btn,),
+                   "render": (self.render_btn, self._sep_render), "render_menu": (), "expert": (self.expert_btn,),
+                   "copy": (self.copy_action,), "final": ()}
+        for key in hidden:
+            for w in targets.get(key, ()):
+                self._host_show(w, False)
+                self._host_hidden.append(w)
+        # the buttons the host brings (rebuilt each time, owned by the bar)
+        while self.host_lay.count():
+            item = self.host_lay.takeAt(0)
+            if item.widget() is not None:
+                item.widget().hide()
+                item.widget().deleteLater()
+        for action in spec.actions:
+            button = QPushButton(action.label)
+            icon = action.icon
+            button.setIcon(icon if not isinstance(icon, str) else icons.icon(icon))
+            button.setToolTip(action.tooltip)
+            button.setProperty("primary", bool(action.primary))
+            button.setProperty("host_action", action.id)
+            button.setFixedHeight(BAR_HEIGHT)
+            button.setIconSize(QSize(BAR_ICON, BAR_ICON))
+            button.setSizePolicy(QSizePolicy.Ignored if len(action.label) > 28 else QSizePolicy.Fixed, QSizePolicy.Fixed)
+            button.clicked.connect(lambda _c=False, a=action: self.host is not None and self.host.run(a))
+            self.host_lay.addWidget(button)
+        self.host_bar.setVisible(bool(spec.actions))
+        self.host_nav.setVisible(True)
+        if not was_host:
+            self.nav_btn.blockSignals(True)
+            self.nav_btn.setChecked(False)               # the navigation is off when a host opens the window
+            self.nav_btn.blockSignals(False)
+            self._nav_toggled(False)
+            self._host_timer.start()
+        self.set_host_title(spec.title)
+        self.reset_view_btn.setEnabled(False)
+        QTimer.singleShot(0, self._fit_bar)
+
+    def clear_host(self) -> None:
+        """Back to Render Studio's own window: every button, the title and the navigation as they were."""
+        self._host_timer.stop()
+        self.host = None
+        for w in self._host_hidden:
+            self._host_show(w, True)
+        self._host_hidden = []
+        while self.host_lay.count():
+            item = self.host_lay.takeAt(0)
+            if item.widget() is not None:
+                item.widget().hide()
+                item.widget().deleteLater()
+        self.host_bar.setVisible(False)
+        self.host_nav.setVisible(False)
+        self.view.set_nav_locked(False)
+        self.setWindowTitle(tr("Render Studio"))
+        QTimer.singleShot(0, self._fit_bar)
+
+    @staticmethod
+    def _host_show(w, on: bool) -> None:
+        if isinstance(w, QAction):
+            w.setVisible(on)
+        else:
+            w.setVisible(on)
+
+    def set_host_title(self, text: str) -> None:
+        self.setWindowTitle(text or tr("Render Studio"))
+
+    def _nav_toggled(self, on: bool) -> None:
+        """The navigation switch: off (the padlock shut) the mouse and the keys leave the view where it is; the style, light and
+        material controls are not affected."""
+        self.view.set_nav_locked(self.host is not None and not on)
+        if self.host is not None:
+            self.host.navigation = bool(on)
+        self.nav_btn.setIcon(icons.icon("mat_unlock" if on else "nav_locked"))
+        self.nav_btn.setToolTip(tr("Navigation on: dragging, the wheel and the keys move the view; the point is saved from the view "
+                                   "you leave. Click to lock it.") if on else
+                                tr("Navigation locked: the view stays where the point looks. Click to move the view "
+                                   "(it is not remembered: it is locked each time this window opens)."))
+
+    def _host_tick(self) -> None:
+        if self.host is not None:
+            self.reset_view_btn.setEnabled(self.host.camera_changed())
+
+    def keyPressEvent(self, ev):       # noqa: N802
+        if self.host is not None and ev.key() == Qt.Key_Escape:
+            self.close()
+            ev.accept()
+            return
+        super().keyPressEvent(ev)
+
     def closeEvent(self, ev):          # noqa: N802
-        if self.panel is not None:
-            self.panel.preview_closed()
-        super().closeEvent(ev)
+        self._in_close = True
+        try:
+            if self.host is not None and not self.host.ask_close():
+                ev.ignore()
+                return
+            if self.panel is not None:
+                self.panel.preview_closed()
+            super().closeEvent(ev)
+        finally:
+            self._in_close = False

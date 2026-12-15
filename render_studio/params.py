@@ -133,7 +133,7 @@ def _build() -> tuple:
         Param("surface.lux_max", "style", "surface", "Scale up to", "number", 0.0, 0.0, 1e6, when=lux, simple=True),
         Param("surface.xray_opacity", "style", "surface", "Opacity", "number", 0.08, 0.02, 0.5, when=xray, simple=True,
               hint="How much of every material is left face-on: low is see-through."),
-        Param("surface.xray_edge", "style", "surface", "Edges", "number", 0.6, 0.0, 1.0, when=xray, simple=True,
+        Param("surface.xray_edge", "style", "surface", "Profile opacity", "number", 0.6, 0.0, 1.0, when=xray, simple=True,
               hint="How much the surfaces seen at a slant, the edges and the thickness, come back."),
         # -- Style: the outline
         Param("outline.on", "style", "outline", "Outlines", "bool", False, simple=True),

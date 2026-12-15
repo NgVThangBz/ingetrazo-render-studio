@@ -141,9 +141,22 @@ class PreviewView(ZoomView):
         self.live_state = False             # the window shows the live view
         self._drag = None                   # (button, last position, pivot, depth)
         self.pick_mode = False              # the next left click chooses a point of the picture (the focus), and nothing moves
+        self.nav_locked = False             # a host locked the navigation: the mouse and the keys do nothing to the view
+
+    def set_nav_locked(self, on: bool) -> None:
+        self.nav_locked = bool(on)
+        self._end()
+        if self.live_state and self.navigator is not None:
+            self.viewport().setCursor(Qt.ArrowCursor if self.nav_locked else Qt.OpenHandCursor)
+
+    def keyPressEvent(self, ev) -> None:        # noqa: N802
+        if self.nav_locked:
+            ev.accept()
+            return
+        super().keyPressEvent(ev)
 
     def navigating(self) -> bool:
-        return bool(self.live_state and self.navigator is not None and self.navigator.available() and self.has_picture())
+        return bool(not self.nav_locked and self.live_state and self.navigator is not None and self.navigator.available() and self.has_picture())
 
     def set_live_state(self, on: bool) -> None:
         self.live_state = bool(on)
@@ -153,7 +166,7 @@ class PreviewView(ZoomView):
         self.setToolTip("" if live else "Wheel: zoom · drag: move · double click: fit / 100 %")
         self.setDragMode(ZoomView.NoDrag if live else ZoomView.ScrollHandDrag)
         if live:
-            self.viewport().setCursor(Qt.OpenHandCursor)
+            self.viewport().setCursor(Qt.ArrowCursor if self.nav_locked else Qt.OpenHandCursor)
 
     def _picture_rect(self):
         return self.mapFromScene(self.sceneRect()).boundingRect()
@@ -167,7 +180,7 @@ class PreviewView(ZoomView):
     def _end(self) -> None:
         if self._drag is not None:
             self._drag = None
-            self.viewport().setCursor(Qt.OpenHandCursor)
+            self.viewport().setCursor(Qt.ArrowCursor if self.nav_locked else Qt.OpenHandCursor)
 
     # -- the mouse ------------------------------------------------------------------------
     def set_pick_mode(self, on: bool) -> None:
@@ -175,6 +188,9 @@ class PreviewView(ZoomView):
         self.viewport().setCursor(Qt.CrossCursor if on else Qt.ArrowCursor)
 
     def mousePressEvent(self, ev) -> None:       # noqa: N802 (Qt)
+        if self.nav_locked and not self.pick_mode:
+            ev.accept()
+            return
         if self.pick_mode and ev.button() == Qt.LeftButton and self.has_picture():
             self.picked.emit(*self._fraction(ev.position()))
             ev.accept()
@@ -225,6 +241,9 @@ class PreviewView(ZoomView):
         super().mouseReleaseEvent(ev)
 
     def wheelEvent(self, ev) -> None:            # noqa: N802
+        if self.nav_locked:
+            ev.accept()
+            return
         if self.navigating() and not (ev.modifiers() & Qt.ControlModifier):
             dy = ev.angleDelta().y()
             if dy:

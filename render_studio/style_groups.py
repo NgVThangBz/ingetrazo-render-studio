@@ -68,7 +68,7 @@ class StyleGroups(QObject):
         self.xray_edge = widgets.NumberSlider(0.0, 1.0, 0.05, "{:.0%}")
         self.xray_edge.setToolTip("How much the surfaces seen at a slant come back: the edges and the thickness of walls and "
                                   "objects. 0 is a uniform ghost; high is a solid outline.")
-        form.addRow("Edges", self.xray_edge)
+        form.addRow("Profile opacity", self.xray_edge)
         self.surface_note = self._note(form)
         self.boxes.append(box)
 

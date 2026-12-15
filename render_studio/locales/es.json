@@ -931,6 +931,7 @@
 "Irregular stroke": "Trazo irregular",
 "Line extension": "Extensión de las líneas",
 "Wetness": "Humedad",
+"Profile opacity": "Opacidad de perfil",
 "Edges": "Bordes",
 "Paper": "Papel",
 "How the picture is drawn. None: as it is. White: every material white. Model: one material for everything. Light: the lux each surface receives, in false colour. Sketch: pencil lines on paper. Watercolour: washes of colour. All can have outlines.": "Cómo se dibuja la imagen. Ninguno: tal como es. Blanco: todos los materiales blancos. Maqueta: un solo material para todo. Luz: los lux que recibe cada superficie, en falso color. Boceto: líneas de lápiz sobre papel. Acuarela: lavados de color. Todos pueden tener contornos.",
@@ -1243,5 +1244,16 @@
 "How much the surfaces seen at a slant come back: the edges and the thickness of walls and objects. 0 is a uniform ghost; high is a solid outline.": "Cuánto vuelven las superficies vistas de lado: los bordes y el grosor de paredes y objetos. 0 es un fantasma uniforme; alto, un contorno sólido.",
 "Outlines make it read better. Cycles is slower than usual.": "Con contornos se lee mejor. Cycles va más lento de lo normal.",
 "How much of every material is left face-on: low is see-through.": "Cuánto queda de cada material de frente: bajo es transparente.",
-"How much the surfaces seen at a slant, the edges and the thickness, come back.": "Cuánto vuelven las superficies vistas de lado, los bordes y el grosor."
+"How much the surfaces seen at a slant, the edges and the thickness, come back.": "Cuánto vuelven las superficies vistas de lado, los bordes y el grosor.",
+"A render is under way: wait for it, then open the preview.": "Hay un render en marcha: espere a que acabe y abra la vista previa.",
+"This preview belongs to another extension: close it to render.": "Esta vista previa es de otra extensión: ciérrela para hacer la captura.",
+"Navigation": "Navegación",
+"Navigation on: dragging, the wheel and the keys move the view; the point is saved from the view you leave. Click to lock it.": "Navegación activada: arrastrar, la rueda y el teclado mueven la vista; el punto se guarda desde la vista en que lo deje. Haga clic para bloquearla.",
+"Navigation locked: the view stays where the point looks. Click to move the view (it is not remembered: it is locked each time this window opens).": "Navegación bloqueada: la vista se queda donde mira el punto. Haga clic para mover la vista (no se recuerda: se bloquea cada vez que se abre esta ventana).",
+"Puts the view back as it was when this window opened": "Devuelve la vista a como era al abrir esta ventana",
+"Save the changes?": "¿Guardar los cambios?",
+"Save the changes made in the preview?": "¿Guardar los cambios hechos en la vista previa?",
+"Save the changes of «{name}»?": "¿Guardar los cambios de «{name}»?",
+"Save and close": "Guardar y cerrar",
+"Discard": "Descartar"
 }

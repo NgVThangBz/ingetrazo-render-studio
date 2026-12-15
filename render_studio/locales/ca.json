@@ -931,6 +931,7 @@
 "Irregular stroke": "Traç irregular",
 "Line extension": "Extensió de les línies",
 "Wetness": "Humitat",
+"Profile opacity": "Opacitat de perfil",
 "Edges": "Vores",
 "Paper": "Paper",
 "How the picture is drawn. None: as it is. White: every material white. Model: one material for everything. Light: the lux each surface receives, in false colour. Sketch: pencil lines on paper. Watercolour: washes of colour. All can have outlines.": "Com es dibuixa la imatge. Cap: tal com és. Blanc: tots els materials blancs. Maqueta: un sol material per a tot. Llum: els lux que rep cada superfície, en fals color. Esbós: línies de llapis sobre paper. Aquarel·la: rentats de color. Tots poden tenir contorns.",
@@ -1243,5 +1244,16 @@
 "How much the surfaces seen at a slant come back: the edges and the thickness of walls and objects. 0 is a uniform ghost; high is a solid outline.": "Quant tornen les superfícies vistes de biaix: les vores i el gruix de parets i objectes. 0 és un fantasma uniforme; alt, un contorn sòlid.",
 "Outlines make it read better. Cycles is slower than usual.": "Amb contorns es llegeix millor. Cycles va més lent del normal.",
 "How much of every material is left face-on: low is see-through.": "Quant queda de cada material de cara: baix és transparent.",
-"How much the surfaces seen at a slant, the edges and the thickness, come back.": "Quant tornen les superfícies vistes de biaix, les vores i el gruix."
+"How much the surfaces seen at a slant, the edges and the thickness, come back.": "Quant tornen les superfícies vistes de biaix, les vores i el gruix.",
+"A render is under way: wait for it, then open the preview.": "Hi ha un render en marxa: espereu que acabi i obriu la vista prèvia.",
+"This preview belongs to another extension: close it to render.": "Aquesta vista prèvia és d'una altra extensió: tanqueu-la per fer la captura.",
+"Navigation": "Navegació",
+"Navigation on: dragging, the wheel and the keys move the view; the point is saved from the view you leave. Click to lock it.": "Navegació activada: arrossegar, la roda i el teclat mouen la vista; el punt es desa des de la vista on el deixeu. Cliqueu per bloquejar-la.",
+"Navigation locked: the view stays where the point looks. Click to move the view (it is not remembered: it is locked each time this window opens).": "Navegació bloquejada: la vista es queda on mira el punt. Cliqueu per moure la vista (no es recorda: es bloqueja cada cop que s'obre aquesta finestra).",
+"Puts the view back as it was when this window opened": "Torna la vista a com era en obrir aquesta finestra",
+"Save the changes?": "Voleu desar els canvis?",
+"Save the changes made in the preview?": "Voleu desar els canvis fets a la vista prèvia?",
+"Save the changes of «{name}»?": "Voleu desar els canvis de «{name}»?",
+"Save and close": "Desa i tanca",
+"Discard": "Descarta"
 }

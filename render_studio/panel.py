@@ -36,7 +36,7 @@ from . import preset_files
 from .ambient import AmbientBox
 from .preset_gallery import PresetGallery, presets_folder
 from . import bindings, engine_probe, icons, layouts
-from . import blender_download, depth_fx
+from . import blender_download, depth_fx, host_api
 from .blender_download_box import BlenderDownloadBox
 from .expert import ExpertTab
 from .fine_controls import FineControls
@@ -625,9 +625,14 @@ class _LinkLabel(QLabel):
 class StudioPanel(QWidget):
     finished = Signal(object)            # Path of the image, or None
 
+    #: The version of the host API this Render Studio offers (host_api.py, docs/host-api.md): 0 or missing = none. A host asks
+    #: ``getattr(panel, "host_api_version", 0) >= 1`` before passing ``host=`` to :meth:`open_preview`.
+    host_api_version = host_api.HOST_API_VERSION
+
     def __init__(self, app, commands=None):
         super().__init__()
         self.app = app
+        self._host = None                # the host_api.HostSession that has the preview window, or None
         self.proc = None
         self.work = None
         self.window = None
@@ -1621,9 +1626,16 @@ class StudioPanel(QWidget):
             self._update_summary()
         return self.window
 
-    def open_preview(self):
+    def open_preview(self, host=None):
         """Open the preview window and start the live view in it. Returns the window,
-        or None when there is no Blender (the panel says how to choose one)."""
+        or None when there is no Blender (the panel says how to choose one).
+
+        ``host`` (host API 1, see host_api.py): another extension opens the window as its own tool: a :class:`host_api.HostSpec` or a
+        dict with the same keys (``id``, ``title``, ``actions``, ``hide``, ``settings``, ``confirm_close``, ``on_close``). Then it
+        returns the :class:`host_api.HostSession` (None when it could not open). Without ``host`` the window is Render Studio's own,
+        as ever."""
+        if host is not None:
+            return self._open_host_preview(host)
         if self.check_blender() is None:
             self.status.setText("Blender was not found: choose it above.")
             return None
@@ -1636,6 +1648,78 @@ class StudioPanel(QWidget):
         if self.proc is None and win.mode == "preview":
             self._start_live(prep=True)
         return win
+
+    # -- the window as a host's tool (host_api.py) -------------------------------------------------
+    def _open_host_preview(self, raw):
+        """``open_preview(host=…)``: the same window with the host's buttons, its settings and view remembered as they are NOW
+        (the point's): closing without saving puts them back."""
+        try:
+            spec = host_api.HostSpec.from_any(raw)
+        except ValueError as exc:
+            self._set_status(str(exc))
+            return None
+        if self.check_blender() is None:
+            self.status.setText("Blender was not found: choose it above.")
+            return None
+        if self.proc is not None:
+            self._set_status(tr("A render is under way: wait for it, then open the preview."))
+            return None
+        if self._host is not None:                         # another host (or the same, again): the window is its turn
+            self._host._end("replaced", restore=True, close_window=False)
+        win = self.preview()
+        if spec.settings:
+            self.apply_settings(spec.settings)
+        session = host_api.HostSession(self, spec)
+        session.opened_settings = session.current_settings()
+        session.opened_camera = host_api.copy_camera(self.render_camera())
+        self._host = session
+        self._save_timer.stop()                            # the point's changes are not the document's until the host saves them
+        win.set_mode("preview")
+        win.set_host(session)
+        bring_back(win)
+        win.raise_()
+        win.activateWindow()
+        if self.proc is None:
+            self._start_live(prep=True)
+        return session
+
+    def host_reset_view(self, session) -> None:
+        """The view as it was when the host opened the window (the 3D view's camera, or the one the preview keeps)."""
+        if session.opened_camera is None:
+            return
+        live = self._live
+        kept = live is not None and not live.follow_camera and live.frozen_camera is not None
+        target = live.frozen_camera if kept else self.app.viewport.camera
+        host_api.put_camera(target, session.opened_camera)
+        if kept:
+            live.camera_moved()
+        update = getattr(self.app.viewport, "update", None)
+        if callable(update):
+            update()
+
+    def _host_ended(self, session, reason: str, restore: bool, close_window: bool = True) -> None:
+        """The host's session is over (``HostSession._end``): the window is Render Studio's own again. ``restore``: the settings and
+        the view of the opening come back (a close without saving)."""
+        if self._host is session:
+            self._host = None
+        win = self.window
+        if restore:
+            try:
+                self.apply_settings(session.opened_settings)
+                self.host_reset_view(session)
+            except Exception:  # noqa: BLE001 - never leave the window half in the host's hands
+                _log.exception("the host's view was not put back")
+        if win is not None:
+            win.clear_host()
+            if close_window and not getattr(win, "_in_close", False):
+                win.close()
+
+    def _host_busy(self) -> bool:
+        """A host has the window: a render would end in a final picture it has no buttons for."""
+        if self._host is not None:
+            self._set_status(tr("This preview belongs to another extension: close it to render."))
+            return True
+        return False
 
     def back_to_preview(self):
         """From the final picture back to the live preview."""
@@ -1652,6 +1736,8 @@ class StudioPanel(QWidget):
         found = self.check_blender()
         if found is None:
             self.status.setText(tr("Blender was not found: choose it above."))
+            return None
+        if not lights and self._host_busy():
             return None
         if self._preparing or self._prep is not None:
             return None
@@ -1729,6 +1815,8 @@ class StudioPanel(QWidget):
     def preview_closed(self):
         """The window was closed: the live Blender is not needed any more. (A render under
         way goes on, and shows its picture when it is ready.)"""
+        if self._host is not None:                         # closed by some other way: what the user changed is dropped
+            self._host._end("discarded", restore=True, close_window=False)
         self._stop_live()
 
     def _start_live(self, prep: bool = False):
@@ -2367,7 +2455,7 @@ class StudioPanel(QWidget):
 
     def _save_document_settings(self):
         """One undo step per pause, and nothing when nothing changed."""
-        if self._applying:
+        if self._applying or self._host is not None:       # (a host's point: its changes are the host's to keep, not the document's)
             return
         new = settings_store.clean(self.settings_dict())
         try:
@@ -2877,6 +2965,8 @@ class StudioPanel(QWidget):
 
     def render_main(self):
         """The Render button: the scenes ticked in the Output tab when «Scenes» is chosen there, else the current view."""
+        if self._host_busy():
+            return False
         if self.output_tab.scenes_mode():
             return self.render_scenes()
         return self.render()
@@ -2985,7 +3075,7 @@ class StudioPanel(QWidget):
         rendered (no retouching), and go back to the live preview; without it the window
         shows the picture with the retouch tools."""
         from core import render_blender as rb
-        if self.proc is not None:
+        if self.proc is not None or self._host_busy():
             return False                   # busy with another picture (a batch of scenes reads this)
         found = self.check_blender()
         if found is None:
@@ -3332,7 +3422,7 @@ class StudioPanel(QWidget):
 
     def render_and_save(self):
         """Ask where to save, then render and save it as it comes out (no retouching)."""
-        if self.proc is not None:
+        if self.proc is not None or self._host_busy():
             return
         fmt = self.output_tab.format.currentData()
         ext = output.extension(fmt)
