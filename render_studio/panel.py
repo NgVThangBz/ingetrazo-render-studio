@@ -431,6 +431,12 @@ def write_studio_job(scene, camera, work: Path, preset_key: str, sliders: dict, 
         if ground_block is not None and around.get("low") is not None:
             # Under the drone photo and the base map, never through them (as write_job does).
             ground_block["z"] = min(ground_block["z"], around.get("ground_below", around["low"] - 0.002))
+    if ground and data.get("ground") is None:
+        try:
+            from . import ground as ground_mod
+            data["ground"] = ground_mod.empty_scene_ground(scene, data)       # (an empty drawing: IngeTrazo measures nothing)
+        except Exception:  # noqa: BLE001 - never stops a render: no ground, as before
+            _log.exception("ground of an empty drawing not made")
     data["camera"] = view_camera.camera_dict(camera)       # with the two-point view's level sight line and frame shift
     if output is not None and not live:
         # The final file: the PNG Blender always writes (the preview window reads it) is it
