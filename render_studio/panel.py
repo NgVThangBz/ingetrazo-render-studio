@@ -214,6 +214,8 @@ def apply_style_block(block: dict, scene, style: dict | None, lines: str | None 
             out["width"] = AUTO_WIDTH
         for key in ("noise", "extend", "lux_max", "wetness", "paper", "edges", "base"):
             out[key] = st[key]
+        if parts["surface"] == "xray":
+            out["xray_opacity"], out["xray_edge"] = st["xray_opacity"], st["xray_edge"]
     if st["mode"] == "model" or (parts and parts["surface"] == "mono"):
         out["model_color"] = st["model_color"]
         if st["material"]:

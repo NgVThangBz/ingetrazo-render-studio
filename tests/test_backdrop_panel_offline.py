@@ -271,7 +271,7 @@ def pick(combo, key):
 TABW = panel.tabs.widget(1).widget()
 def shown(w):
     return w.isVisibleTo(TABW)
-ok([g.surface.itemData(i) for i in range(g.surface.count())] == ["real", "mono", "paper", "lux"]
+ok([g.surface.itemData(i) for i in range(g.surface.count())] == ["real", "mono", "paper", "lux", "xray"]
    and [g.finish.itemData(i) for i in range(g.finish.count())] == ["none", "watercolour"], "the surfaces and the finishes")
 panel.reset_all(); qa.processEvents()
 ok(shown(g.surface) and not shown(g.material) and not shown(g.lux) and shown(g.outline) and not shown(g.width) and not shown(g.wetness),

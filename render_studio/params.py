@@ -101,6 +101,7 @@ def _build() -> tuple:
     sh, sk, gr = presets.SHADOW_DEFAULT, presets.SKYLINE_DEFAULT, presets.GROUND_DEFAULT
     mono = ("surface.kind", ("mono",))
     lux = ("surface.kind", ("lux",))
+    xray = ("surface.kind", ("xray",))
     lines = ("outline.on", (True,))
     water = ("finish.kind", ("watercolour",))
     hatched = ("shadows.draw", ("lines", "cross", "dots"))
@@ -125,11 +126,15 @@ def _build() -> tuple:
         Param("quality.preview_quality", "main", "quality", "Preview quality", "choice", "normal",
               choices=("fast", "normal", "high"), local=True),
         # -- Style: the surface
-        Param("surface.kind", "style", "surface", "Surface", "choice", "real", choices=("real", "mono", "paper", "lux"), simple=True),
+        Param("surface.kind", "style", "surface", "Surface", "choice", "real", choices=("real", "mono", "paper", "lux", "xray"), simple=True),
         Param("surface.material", "style", "surface", "Material", "text", "", when=mono, simple=True),
         Param("surface.colour", "style", "surface", "Colour", "colour", WHITE, when=mono, simple=True, colour_space="linear"),
         Param("surface.keep_glass", "style", "surface", "Keep glass and water", "bool", True, when=mono),
         Param("surface.lux_max", "style", "surface", "Scale up to", "number", 0.0, 0.0, 1e6, when=lux, simple=True),
+        Param("surface.xray_opacity", "style", "surface", "Opacity", "number", 0.08, 0.02, 0.5, when=xray, simple=True,
+              hint="How much of every material is left face-on: low is see-through."),
+        Param("surface.xray_edge", "style", "surface", "Edges", "number", 0.6, 0.0, 1.0, when=xray, simple=True,
+              hint="How much the surfaces seen at a slant, the edges and the thickness, come back."),
         # -- Style: the outline
         Param("outline.on", "style", "outline", "Outlines", "bool", False, simple=True),
         Param("outline.width", "style", "outline", "Thickness", "number", 0.0, 0.0, 4.0, when=lines, simple=True,

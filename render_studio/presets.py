@@ -123,7 +123,9 @@ STYLE_DEFAULT = {"mode": "none", "width": 0.0, "color": [0.05, 0.05, 0.05], "mat
                  # the sketch: whether the render shows under its lines
                  "base": True,
                  # the outlines also show what is behind a pane of glass (fainter)
-                 "through_glass": True}
+                 "through_glass": True,
+                 # the X-ray surface: the opacity every material keeps face-on, and how far the edges (seen at a slant) come back
+                 "xray_opacity": 0.08, "xray_edge": 0.6}
 #: How the sun's shadows are drawn, for every style: key → label. "render": as Blender makes them, nothing drawn over them.
 SHADOW_DRAWS = {"render": "From the render", "colour": "Colour", "lines": "Lines", "cross": "Cross-hatch", "dots": "Dots"}
 #: ``color`` as the screen shows it; ``spacing`` in pixels and ``angle`` in degrees (the hatchings).

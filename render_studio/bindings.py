@@ -24,7 +24,7 @@ def controls(panel) -> dict:
         "quality.engine": panel.engine, "quality.preview_engine": panel.preview_engine,
         "quality.preview_quality": panel.preview_quality,
         "surface.kind": g.surface, "surface.material": g.material, "surface.colour": g.colour, "surface.keep_glass": g.keep_glass,
-        "surface.lux_max": g.lux, "outline.on": g.outline, "outline.width": g.width, "outline.colour": g.line_colour,
+        "surface.lux_max": g.lux, "surface.xray_opacity": g.xray_opacity, "surface.xray_edge": g.xray_edge, "outline.on": g.outline, "outline.width": g.width, "outline.colour": g.line_colour,
         "outline.hand": g.hand, "outline.extend": g.extend, "outline.through_glass": g.through_glass, "finish.kind": g.finish, "finish.wetness": g.wetness,
         "finish.edges": g.edges, "finish.paper": g.paper,
         "image.exposure_bias": s["exposure_bias"], "image.highlights": s["highlights"], "image.warmth": s["warmth"], "image.saturation": s["saturation"],

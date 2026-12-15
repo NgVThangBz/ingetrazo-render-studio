@@ -79,6 +79,8 @@ def builtins() -> list:
         # every face pure white, nothing shaded: only the edges that are seen
         ("lines", "Line drawing", _built(surface__kind="paper", outline__on=True, outline__width=1.0, background__paper_sky=True,
                                          background__kind="flat", ground__on=False, shadows__floor=False)),
+        # every material see-through by angle, with the outlines that make it read (only in the render; the materials are not changed)
+        ("xray", "X-ray", _built(surface__kind="xray", outline__on=True, outline__width=0.8, outline__through_glass=True)),
         ("lux", "Light analysis", _built(surface__kind="lux", outline__on=True, outline__width=0.8)),
     ]
 

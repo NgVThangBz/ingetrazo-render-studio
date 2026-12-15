@@ -126,6 +126,7 @@ the generated ground.</td></tr>
 <b>None</b>: as it is. <b>White</b>: every material white. <b>Model</b>: a maquette, every object wearing one material (a colour, or a material of the
 drawing). <b>Light</b>: the picture shows the <b>lux</b> each surface receives, in false colour with a scale drawn at the right (round numbers chosen
 from the picture, or fixed with <i>Scale up to</i>); approximate: white matte surfaces, a clear day's sun (100 000 lx) and the lamps' lumens.
+<b>X-ray</b>: every material see-through, face-on almost clear and more solid at a slant (<i>Opacity</i>, <i>Edges</i>); only in the render, the drawing's materials are not changed; best with outlines.
 <b>Sketch</b>: pencil lines on paper, without the sky; <i>Irregular stroke</i> makes the line wobble and be gone over twice, <i>Line extension</i> lets
 the lines run past their corners. <b>Watercolour</b>: washes of colour; <i>Wetness</i> how far the colour spreads, <i>Edges</i> how dark the pigment pools
 along them, <i>Paper</i> how rough the paper is.</td></tr>

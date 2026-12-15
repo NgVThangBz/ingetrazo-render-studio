@@ -1,10 +1,11 @@
 """Renders the thumbnails of the presets that come with Render Studio (render_studio/preset_thumbs/), on the small reference
 scene, through the real panel and a real Blender. Run it again when a built-in preset changes.
-argv: <ingetrazo-src> <render-studio repo> <blender.exe>"""
+argv: <ingetrazo-src> <render-studio repo> <blender.exe> [<key> ...: only these presets]"""
 import json, os, subprocess, sys, tempfile
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 SRC, REPO = [os.path.abspath(a) for a in sys.argv[1:3]]
 BLENDER = sys.argv[3]
+ONLY = sys.argv[4:]
 sys.path[:0] = [SRC, REPO, os.path.join(REPO, "tests")]
 os.environ["RENDER_STUDIO_HOME"] = tempfile.mkdtemp()
 from pathlib import Path
@@ -42,11 +43,15 @@ out_dir.mkdir(exist_ok=True)
 work = Path(tempfile.mkdtemp())
 W, H = G.THUMB
 for key, name, settings in F.builtins():
+    if ONLY and key not in ONLY:
+        continue
     panel.apply_settings({"look": "clear"})
     panel.apply_preset(settings)
     job, script = panel.live_job(work / key, W * 2, H * 2)
     data = json.loads(job.read_text(encoding="utf-8"))
     data.pop("serve", None)
+    if (data["studio"].get("style") or {}).get("parts", {}).get("surface") == "xray":
+        data["studio"].pop("live", None)                # the final picture's scene: the dithered alpha needs its samples
     data["output"] = str(work / f"{key}.png")
     # the outlines are the app's own: a layer drawn here, as for a render (thicker, as the thumbnail is small)
     style = settings_store.style(panel.style_settings())

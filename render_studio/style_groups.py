@@ -12,7 +12,7 @@ from . import outlines, params, widgets
 from .i18n import tr
 from .section_panel import ColourButton
 
-SURFACES = {"real": "Real materials", "mono": "One colour or material", "paper": "None (paper)", "lux": "Light analysis (lux)"}
+SURFACES = {"real": "Real materials", "mono": "One colour or material", "paper": "None (paper)", "lux": "Light analysis (lux)", "xray": "X-ray"}
 FINISHES = {"none": "None", "watercolour": "Watercolour"}
 #: The outline a person gets on switching it on (pixels).
 FIRST_WIDTH = 0.8
@@ -43,7 +43,8 @@ class StyleGroups(QObject):
         for key, label in SURFACES.items():
             self.surface.addItem(tr(label), key)
         self.surface.setToolTip("What the model looks like: its own materials, everything in one colour or material (white, for a "
-                                "maquette), nothing at all (only lines and shadows on paper), or the light each surface receives.")
+                                "maquette), nothing at all (only lines and shadows on paper), the light each surface receives, or "
+                                "everything see-through (X-ray: only in the render, the drawing's materials are not changed).")
         form.addRow("Surface", self.surface)
         self.material = widgets.RefreshCombo(self.fill_materials)
         self.material.setToolTip("The material every object wears: a plain colour, or a material of the drawing "
@@ -60,6 +61,14 @@ class StyleGroups(QObject):
         self.lux.setToolTip("The top of the colour scale, in lux. Automatic: round numbers chosen from the picture. The light "
                             "is a clear day's sun (about 100 000 lx) and the lamps in lumens; a white matte surface is assumed.")
         form.addRow("Scale up to", self.lux)
+        self.xray_opacity = widgets.NumberSlider(0.02, 0.5, 0.01, "{:.0%}")
+        self.xray_opacity.setToolTip("How much of every material is left when it is seen face-on: low is nearly clear. The glass "
+                                     "never gets more opaque than half.")
+        form.addRow("Opacity", self.xray_opacity)
+        self.xray_edge = widgets.NumberSlider(0.0, 1.0, 0.05, "{:.0%}")
+        self.xray_edge.setToolTip("How much the surfaces seen at a slant come back: the edges and the thickness of walls and "
+                                  "objects. 0 is a uniform ghost; high is a solid outline.")
+        form.addRow("Edges", self.xray_edge)
         self.surface_note = self._note(form)
         self.boxes.append(box)
 
@@ -114,7 +123,8 @@ class StyleGroups(QObject):
         self.surface.currentIndexChanged.connect(self._surface_chosen)
         self.outline.toggled.connect(self._outline_toggled)
         for signal in (self.surface.currentIndexChanged, self.material.currentIndexChanged, self.colour.changed,
-                       self.keep_glass.toggled, self.lux.valueChanged, self.outline.toggled, self.width.valueChanged,
+                       self.keep_glass.toggled, self.lux.valueChanged, self.xray_opacity.valueChanged,
+                       self.xray_edge.valueChanged, self.outline.toggled, self.width.valueChanged,
                        self.line_colour.changed, self.hand.valueChanged, self.extend.valueChanged, self.through_glass.toggled,
                        self.finish.currentIndexChanged, self.wetness.valueChanged, self.edges.valueChanged, self.paper.valueChanged):
             signal.connect(self._changed)
@@ -128,7 +138,7 @@ class StyleGroups(QObject):
         return label
 
     def widgets_(self):
-        return (self.surface, self.material, self.colour, self.keep_glass, self.lux, self.outline, self.width, self.line_colour,
+        return (self.surface, self.material, self.colour, self.keep_glass, self.lux, self.xray_opacity, self.xray_edge, self.outline, self.width, self.line_colour,
                 self.hand, self.extend, self.through_glass, self.finish, self.wetness, self.edges, self.paper)
 
     def fill_materials(self):
@@ -154,7 +164,8 @@ class StyleGroups(QObject):
         """The surface, outline and finish, by the register's keys."""
         return {"surface.kind": self.surface.currentData() or "real", "surface.material": self.material.currentData() or "",
                 "surface.colour": self.colour.rgb(), "surface.keep_glass": self.keep_glass.isChecked(),
-                "surface.lux_max": round(self.lux.value(), 0), "outline.on": self.outline.isChecked(),
+                "surface.lux_max": round(self.lux.value(), 0), "surface.xray_opacity": round(self.xray_opacity.value(), 3),
+                "surface.xray_edge": round(self.xray_edge.value(), 3), "outline.on": self.outline.isChecked(),
                 "outline.width": round(self.width.value(), 2), "outline.colour": self.line_colour.rgb(),
                 "outline.hand": round(self.hand.value(), 3), "outline.through_glass": self.through_glass.isChecked(),
                 "outline.extend": round(self.extend.value() / outlines.EXTEND_MAX_CM, 3),
@@ -173,6 +184,8 @@ class StyleGroups(QObject):
             self.colour.set_rgb(list(model["surface.colour"]))
             self.keep_glass.setChecked(bool(model["surface.keep_glass"]))
             self.lux.setValue(model["surface.lux_max"])
+            self.xray_opacity.setValue(model["surface.xray_opacity"])
+            self.xray_edge.setValue(model["surface.xray_edge"])
             self.outline.setChecked(bool(model["outline.on"]))
             self.width.setValue(model["outline.width"])
             self.line_colour.set_rgb(list(model["outline.colour"]))
@@ -192,7 +205,8 @@ class StyleGroups(QObject):
     def enable(self, *_a) -> None:
         v = self.values()
         for form, rows in ((self.surface_form, ((self.material, "surface.material"), (self.colour, "surface.colour"),
-                                                (self.keep_glass, "surface.keep_glass"), (self.lux, "surface.lux_max"))),
+                                                (self.keep_glass, "surface.keep_glass"), (self.lux, "surface.lux_max"),
+                                                (self.xray_opacity, "surface.xray_opacity"), (self.xray_edge, "surface.xray_edge"))),
                            (self.outline_form, ((self.width, "outline.width"), (self.line_colour, "outline.colour"),
                                                 (self.hand, "outline.hand"), (self.extend, "outline.extend"),
                                                 (self.through_glass, "outline.through_glass"))),
@@ -205,6 +219,7 @@ class StyleGroups(QObject):
         self.finish.setEnabled(not lux)
         self._say(self.surface_form, self.surface_note, {
             "paper": tr("Only the lines and the shadows, on paper (or on the plain colour of the background)."),
+            "xray": tr("Outlines make it read better. Cycles is slower than usual."),
             "lux": tr("The picture shows lux, not colour. Approximate: white matte surfaces, a clear day's sun, the lamps' lumens."),
         }.get(v["surface.kind"], ""))
         self._say(self.finish_form, self.finish_note,

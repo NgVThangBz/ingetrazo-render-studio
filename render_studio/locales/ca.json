@@ -142,7 +142,7 @@
 "None (paper)": "Cap (paper)",
 "Light analysis (lux)": "Anàlisi de llum (lux)",
 "Keep glass and water": "Mantén vidre i aigua",
-"What the model looks like: its own materials, everything in one colour or material (white, for a maquette), nothing at all (only lines and shadows on paper), or the light each surface receives.": "Com es veu el model: amb els seus materials, tot d'un color o material (blanc, per a una maqueta), sense res (només línies i ombres sobre paper) o amb la llum que rep cada superfície.",
+"What the model looks like: its own materials, everything in one colour or material (white, for a maquette), nothing at all (only lines and shadows on paper), the light each surface receives, or everything see-through (X-ray: only in the render, the drawing's materials are not changed).": "Com es veu el model: amb els seus materials, tot d'un color o material (blanc, per a una maqueta), sense res (només línies i ombres sobre paper), amb la llum que rep cada superfície o tot transparent (Raig X: només al render, els materials del dibuix no canvien).",
 "On: glass and water stay as they are, see-through.": "Activat: el vidre i l'aigua es queden com són, transparents.",
 "Ink lines over the picture, with any surface.": "Línies de tinta sobre la imatge, amb qualsevol superfície.",
 "The thickness of the outlines, in pixels of the picture.": "El gruix dels contorns, en píxels de la imatge.",
@@ -1236,5 +1236,12 @@
 "Post-processing layers": "Capes de post-processat",
 "Once the picture is taken, these layers allow quick retouching and adjustments in place, in the picture's window, or exporting to a PSD for image editing programs. Tick what to keep from the render.": "Un cop feta la captura, aquestes capes permeten fer retocs ràpids i ajustaments in situ, a la finestra de la imatge, o exportar a PSD per a programes d'edició d'imatges. Marca què es conserva del render.",
 "Same background as the style": "Mateix fons que l'estil",
-"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "Activat: el panorama 360° (imatge, gir i lluminositat) és el mateix aquí i a l'estil del dibuix (Estils ▸ Fons ▸ Panorama): un canvi en un es veu a l'altre."
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "Activat: el panorama 360° (imatge, gir i lluminositat) és el mateix aquí i a l'estil del dibuix (Estils ▸ Fons ▸ Panorama): un canvi en un es veu a l'altre.",
+"X-ray": "Raig X",
+"Opacity": "Opacitat",
+"How much of every material is left when it is seen face-on: low is nearly clear. The glass never gets more opaque than half.": "Quant queda de cada material quan es veu de cara: baix és gairebé transparent. El vidre mai passa de la meitat d'opacitat.",
+"How much the surfaces seen at a slant come back: the edges and the thickness of walls and objects. 0 is a uniform ghost; high is a solid outline.": "Quant tornen les superfícies vistes de biaix: les vores i el gruix de parets i objectes. 0 és un fantasma uniforme; alt, un contorn sòlid.",
+"Outlines make it read better. Cycles is slower than usual.": "Amb contorns es llegeix millor. Cycles va més lent del normal.",
+"How much of every material is left face-on: low is see-through.": "Quant queda de cada material de cara: baix és transparent.",
+"How much the surfaces seen at a slant, the edges and the thickness, come back.": "Quant tornen les superfícies vistes de biaix, les vores i el gruix."
 }

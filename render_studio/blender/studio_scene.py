@@ -2795,6 +2795,109 @@ def white_model(skip_ground=True, colour=None):
     say("white model", n, "materials")
 
 
+# ---- the X-ray surface -----------------------------------------------------------------
+
+XRAY_GLASS_MAX = 0.5          # a glass pane never gets more opaque than this in the X-ray (it keeps its own, if it is fainter)
+XRAY_SKIP_OBJECTS = ("IngeTrazo skyline", "studio grass", "Section cap", "IngeTrazo ground")
+
+
+def is_xray(style) -> bool:
+    return style_parts(style)["surface"] == "xray"
+
+
+def _xray_alpha_socket(nodes, links, bsdf, opacity, edge, ceiling):
+    """Alpha of ``bsdf`` = ``opacity`` face-on, rising to ``opacity + edge * (1 - opacity)`` at a slant (Layer Weight's Facing), never
+    above ``ceiling``; a cut-out or an opacity the material already had is multiplied in, never lost."""
+    alpha = bsdf.inputs["Alpha"]
+    old_link = alpha.links[0].from_socket if alpha.links else None
+    old_value = float(alpha.default_value)
+    low = min(opacity, old_value) if old_link is None else opacity
+    high = min(ceiling, low + edge * (1.0 - low))
+    lw = nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.5
+    rng = nodes.new("ShaderNodeMapRange")
+    rng.clamp = True
+    rng.inputs["From Min"].default_value, rng.inputs["From Max"].default_value = 0.0, 1.0
+    rng.inputs["To Min"].default_value, rng.inputs["To Max"].default_value = low, max(low, high)
+    links.new(lw.outputs["Facing"], rng.inputs["Value"])
+    out = rng.outputs["Result"]
+    if old_link is not None:
+        mul = nodes.new("ShaderNodeMath")
+        mul.operation = "MULTIPLY"
+        links.new(old_link, mul.inputs[0])
+        links.new(out, mul.inputs[1])
+        out = mul.outputs[0]
+    links.new(out, alpha)
+
+
+def xray_model(opacity=0.08, edge=0.6):
+    """Every material of the model see-through by angle: almost clear face-on, the edges and the thickness (seen at a slant) coming
+    back. Only in this scene, built for the render: the document's materials are not touched. The ground, the sky, the grass, the
+    section caps and what glows stay as they are; a glass keeps its reflections and is never more opaque than ``XRAY_GLASS_MAX``.
+    Returns ``(materials changed, how many of them are glass)``."""
+    opacity, edge = max(0.0, min(1.0, float(opacity))), max(0.0, min(1.0, float(edge)))
+    used = []
+    for ob in bpy.data.objects:
+        if ob.type != "MESH" or ob.name.startswith(XRAY_SKIP_OBJECTS):
+            continue
+        for mat in ob.data.materials:
+            if mat is not None and mat not in used:
+                used.append(mat)
+    n = glass = 0
+    for mat in used:
+        if mat.get(PRISTINE_KEY) or mat.name.startswith("IngeTrazo ground") or mat.get("rs_section_cap") or not mat.node_tree:
+            continue
+        bsdf = next((x for x in mat.node_tree.nodes if x.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is None or "Alpha" not in bsdf.inputs:
+            continue
+        emit = bsdf.inputs.get("Emission Strength")
+        if emit is not None and (emit.is_linked or emit.default_value > 0.0):
+            continue                                     # a lamp stays a lamp
+        is_glass = mat.get("ingetrazo_finish") in ("glass", "water")
+        for name in ("Transmission Weight", "Transmission"):
+            sock = bsdf.inputs.get(name)
+            if sock is not None and not sock.is_linked:
+                sock.default_value = 0.0                 # (a refracting glass would be opaque to the rays it cannot bend)
+                break
+        _xray_alpha_socket(mat.node_tree.nodes, mat.node_tree.links, bsdf, opacity, edge,
+                           XRAY_GLASS_MAX if is_glass else 1.0)
+        for attr, val in (("surface_render_method", "DITHERED"), ("blend_method", "HASHED"), ("use_transparent_shadow", True)):
+            if hasattr(mat, attr):
+                try:
+                    setattr(mat, attr, val)
+                except (TypeError, ValueError):
+                    pass
+        mat["studio_xray"] = True
+        n += 1
+        glass += is_glass
+    say("x-ray", n, "materials,", glass, "of glass")
+    _STATE["xray_glass"] = glass
+    return n, glass
+
+
+#: An 8 % dithered alpha hits a pixel once in twelve samples: the final picture needs this many to come out smooth (the live draft keeps its own).
+XRAY_MIN_EEVEE_SAMPLES = 128
+XRAY_MIN_CYCLES_SAMPLES = 64
+
+
+def xray_cycles(scene):
+    """Cycles lets a ray through a see-through surface only so many times (``transparent_max_bounces``): 16 is enough for a house,
+    more panes in line (many glass materials) take 32. Called once the engine is set."""
+    cy = getattr(scene, "cycles", None)
+    if cy is not None and hasattr(cy, "transparent_max_bounces"):
+        cy.transparent_max_bounces = 32 if int(_STATE.get("xray_glass") or 0) > 6 else 16
+
+
+def xray_samples(scene):
+    """In a final picture (not the live draft) the samples are raised to what a dithered alpha needs. After the exposure is metered
+    (it puts the job's own samples back)."""
+    cy = getattr(scene, "cycles", None)
+    if scene.render.engine == "CYCLES" and cy is not None:
+        cy.samples = max(int(cy.samples), XRAY_MIN_CYCLES_SAMPLES)
+    elif hasattr(scene.eevee, "taa_render_samples"):
+        scene.eevee.taa_render_samples = max(int(scene.eevee.taa_render_samples), XRAY_MIN_EEVEE_SAMPLES)
+
+
 # ---- the finish: colour management and compositor ------------------------------------
 
 def set_look(scene, look_names, white_balance=None, tint=None):
@@ -4162,6 +4265,8 @@ def build(job):
         except Exception as exc:                       # never lose the render over it
             say("style failed", exc)
     core["set_engine"](scene, job.get("engine", "eevee"), int(job.get("samples", 64)))
+    if is_xray(st.get("style")):
+        xray_cycles(scene)
     if job.get("engine") != "cycles" and st.get("hdri") and scene.world is not None:
         wld = scene.world
         for attr, value in (("use_sun_shadow", True), ("sun_threshold", float(st.get("hdri_sun_threshold", 10.0)))):
@@ -4227,6 +4332,8 @@ def build(job):
     set_look(scene, st.get("looks") or ["AgX - Medium High Contrast", "Medium High Contrast"],
              st.get("white_balance"), st.get("tint"))
     _expose(scene, job)
+    if is_xray(st.get("style")) and not st.get("live"):
+        xray_samples(scene)
     _STATE["style"] = st.get("style")
     finish_style(scene, st.get("style"))
     if st.get("shadow_catcher") and not ground:          # after the exposure: the floor is no part of what is metered
@@ -4357,8 +4464,9 @@ def serve(scene, figures):
         say("rendering", w, "x", h)
         held = capture_light(scene, req["output"], req.get("psd_parts") or ("light",)) if req.get("final") and req.get("psd_layers") else None
         render_styled(scene, _STATE.get("style"), req["output"], req.get("lines"))
-        if req.get("final") and (req.get("depth") or req.get("keep_materials") or req.get("keep_light")):
-            save_depth(scene, req["output"], bool(req.get("depth")), bool(req.get("keep_materials")), bool(req.get("keep_light")), held)
+        want_depth = bool(req.get("depth")) and not is_xray(_STATE.get("style"))        # (in the X-ray everything is glass: no depth to retouch)
+        if req.get("final") and (want_depth or req.get("keep_materials") or req.get("keep_light")):
+            save_depth(scene, req["output"], want_depth, bool(req.get("keep_materials")), bool(req.get("keep_light")), held)
         if req.get("final") and req.get("psd_layers"):
             save_layers(scene, req["output"], req.get("layer_names"), held, req.get("psd_parts"))
         if req.get("final"):
@@ -4492,6 +4600,8 @@ lines laid over the picture, see overlay_lines.)"""
         else:
             _one_material(scene, style, st, keep_glass=p["keep_glass"])
         _whiten_ground()
+    if p["surface"] == "xray":
+        xray_model(style.get("xray_opacity", 0.08), style.get("xray_edge", 0.6))
     if p["surface"] == "lux":
         _calibrate_lux(scene)
     if p["paper_sky"]:
@@ -6258,8 +6368,9 @@ def main():
               or (made["surface"] != "lux" and (textured(fine_of(scene)) or outline_of(scene) is not None)))
     held = capture_light(scene, job["output"], st_main.get("psd_parts") or ("light",)) if st_main.get("psd_layers") else None
     render_styled(scene, st_main.get("style"), job["output"], lines)
-    if st_main.get("depth") or st_main.get("keep_materials") or st_main.get("keep_light"):
-        save_depth(scene, job["output"], bool(st_main.get("depth")), bool(st_main.get("keep_materials")), bool(st_main.get("keep_light")), held)
+    want_depth = bool(st_main.get("depth")) and not is_xray(st_main.get("style"))      # (in the X-ray everything is glass: no depth to retouch)
+    if want_depth or st_main.get("keep_materials") or st_main.get("keep_light"):
+        save_depth(scene, job["output"], want_depth, bool(st_main.get("keep_materials")), bool(st_main.get("keep_light")), held)
     if st_main.get("psd_layers"):
         save_layers(scene, job["output"], st_main.get("layer_names"), held, st_main.get("psd_parts"))
     if out.get("path") and (flat_of(scene) or {}).get("transparent") and \

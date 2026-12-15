@@ -76,16 +76,16 @@ ok(folder.migrate(raw) == 1 and "Antic" in [e[1] for e in folder.entries()], "th
 
 # the ones that come with it
 built = F.builtins()
-ok([k for k, _n, _s in built] == ["realistic", "white_model", "sketch", "watercolour", "plan", "lines", "lux"], "seven presets come with it")
+ok([k for k, _n, _s in built] == ["realistic", "white_model", "sketch", "watercolour", "plan", "lines", "xray", "lux"], "eight presets come with it")
 ok(all((Path(REPO) / "render_studio" / "preset_thumbs" / f"{k}.png").is_file() for k, _n, _s in built), "…each with its thumbnail")
-ok(M.from_v1(dict(built[2][2]))["background.paper_sky"] and M.from_v1(dict(built[4][2]))["background.kind"] == "flat" and M.from_v1(dict(built[6][2]))["surface.kind"] == "lux",
-   "the sketch is on paper, the plan on a plain colour, the analysis shows lux")
+ok(M.from_v1(dict(built[2][2]))["background.paper_sky"] and M.from_v1(dict(built[4][2]))["background.kind"] == "flat" and M.from_v1(dict(built[7][2]))["surface.kind"] == "lux" and M.from_v1(dict(built[6][2]))["surface.kind"] == "xray",
+   "the sketch is on paper, the plan on a plain colour, the X-ray is see-through, the analysis shows lux")
 
 # the gallery in the panel
 panel = R.panel()
 g = panel.gallery
 ok(sum(b.isChecked() for b in panel.ambient.buttons.values()) == 1, "on opening, one light button says what will be rendered")
-ok([g.list.item(i).text() for i in range(g.list.count())][:7] == ["Realistic", "White model", "Sketch", "Watercolour", "Plan on white", "Line drawing", "Light analysis"], "the gallery lists them")
+ok([g.list.item(i).text() for i in range(g.list.count())][:8] == ["Realistic", "White model", "Sketch", "Watercolour", "Plan on white", "Line drawing", "X-ray", "Light analysis"], "the gallery lists them")
 panel.width.setValue(1234); panel.quality.setCurrentIndex(2)
 for name, check in (("Sketch", lambda: panel.bg_mode.currentData() == "paper" and panel.style_groups.hand.value() > 0 and panel.shadow_draw.currentData() == "lines"),
                     ("Plan on white", lambda: panel.bg_mode.currentData() == "flat" and not panel.ground.isChecked()),

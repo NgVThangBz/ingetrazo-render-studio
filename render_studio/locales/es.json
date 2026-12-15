@@ -142,7 +142,7 @@
 "None (paper)": "Ninguna (papel)",
 "Light analysis (lux)": "Análisis de luz (lux)",
 "Keep glass and water": "Mantener vidrio y agua",
-"What the model looks like: its own materials, everything in one colour or material (white, for a maquette), nothing at all (only lines and shadows on paper), or the light each surface receives.": "Cómo se ve el modelo: con sus materiales, todo de un color o material (blanco, para una maqueta), sin nada (solo líneas y sombras sobre papel) o con la luz que recibe cada superficie.",
+"What the model looks like: its own materials, everything in one colour or material (white, for a maquette), nothing at all (only lines and shadows on paper), the light each surface receives, or everything see-through (X-ray: only in the render, the drawing's materials are not changed).": "Cómo se ve el modelo: con sus materiales, todo de un color o material (blanco, para una maqueta), sin nada (solo líneas y sombras sobre papel), con la luz que recibe cada superficie o todo transparente (Rayos X: solo en el render, los materiales del dibujo no cambian).",
 "On: glass and water stay as they are, see-through.": "Activado: el vidrio y el agua se quedan como son, transparentes.",
 "Ink lines over the picture, with any surface.": "Líneas de tinta sobre la imagen, con cualquier superficie.",
 "The thickness of the outlines, in pixels of the picture.": "El grosor de los contornos, en píxeles de la imagen.",
@@ -1236,5 +1236,12 @@
 "Post-processing layers": "Capas de postprocesado",
 "Once the picture is taken, these layers allow quick retouching and adjustments in place, in the picture's window, or exporting to a PSD for image editing programs. Tick what to keep from the render.": "Una vez hecha la captura, estas capas permiten hacer retoques rápidos y ajustes in situ, en la ventana de la imagen, o exportar a PSD para programas de edición de imágenes. Marca qué se conserva del render.",
 "Same background as the style": "Mismo fondo que el estilo",
-"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "Activado: el panorama 360° (imagen, giro y brillo) es el mismo aquí y en el estilo del dibujo (Estilos ▸ Fondo ▸ Panorama): un cambio en uno se ve en el otro."
+"On: the 360° panorama (picture, turn and brightness) is the same here and in the drawing's style (Styles ▸ Background ▸ Panorama): a change in one is seen in the other.": "Activado: el panorama 360° (imagen, giro y brillo) es el mismo aquí y en el estilo del dibujo (Estilos ▸ Fondo ▸ Panorama): un cambio en uno se ve en el otro.",
+"X-ray": "Rayos X",
+"Opacity": "Opacidad",
+"How much of every material is left when it is seen face-on: low is nearly clear. The glass never gets more opaque than half.": "Cuánto queda de cada material visto de frente: bajo es casi transparente. El vidrio nunca pasa de la mitad de opacidad.",
+"How much the surfaces seen at a slant come back: the edges and the thickness of walls and objects. 0 is a uniform ghost; high is a solid outline.": "Cuánto vuelven las superficies vistas de lado: los bordes y el grosor de paredes y objetos. 0 es un fantasma uniforme; alto, un contorno sólido.",
+"Outlines make it read better. Cycles is slower than usual.": "Con contornos se lee mejor. Cycles va más lento de lo normal.",
+"How much of every material is left face-on: low is see-through.": "Cuánto queda de cada material de frente: bajo es transparente.",
+"How much the surfaces seen at a slant, the edges and the thickness, come back.": "Cuánto vuelven las superficies vistas de lado, los bordes y el grosor."
 }
