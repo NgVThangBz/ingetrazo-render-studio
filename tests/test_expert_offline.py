@@ -94,6 +94,7 @@ class Header(QWidget):
 kinds = [Header] + ([_DockHeader] if _DockHeader else [])
 for kind in kinds:
     window = QMainWindow()
+    window.tray_is_temporary = lambda _dock: False       # the real main window has it; _DockHeader asks
     dock = QDockWidget("Render Studio", window)
     dock.setWidget(panel)
     first = kind(window, dock, False); dock.setTitleBarWidget(first)

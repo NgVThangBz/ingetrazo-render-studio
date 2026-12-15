@@ -64,10 +64,11 @@ ok(export(scene, True) == 8, f"shared export: same ({export(scene, True)} triang
 ok(root.children == before[0] and hidden in root.children, "the hidden object is back in its parent afterwards")
 ok(me._add_face is before[1], "the exporter is put back")
 
-# without the fix, they would be written (the reason for this module)
+# IngeTrazo's own exporter now leaves what is hidden out by itself (formats/gltf.py), so without this module
+# the file is just as small; older IngeTrazo wrote them, hence the tolerant check
 tmp = Path(tempfile.mkdtemp()) / "m.glb"
 gltf.save_glb(scene, str(tmp), OrbitCamera())
-ok(glb_triangles(tmp) > 8, f"without it the export has them ({glb_triangles(tmp)} triangles)")
+ok(glb_triangles(tmp) >= 8, f"without it the export has at least the shown ones ({glb_triangles(tmp)} triangles)")
 
 # a hidden tag
 scene, root, hidden = build()

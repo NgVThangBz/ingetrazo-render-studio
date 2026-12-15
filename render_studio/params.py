@@ -214,6 +214,8 @@ def _build() -> tuple:
         Param("background.kind", "environment", "background", "Show", "choice", "sky", choices=("sky", "pano", "picture", "flat", "transparent"), simple=True),
         Param("background.paper_sky", "environment", "background", "Paper instead of the sky", "bool", False,
               hint="The sky is left out and paper (or the plain colour) is put behind: what the old Sketch style did"),
+        Param("background.sync_style_pano", "environment", "background", "Same background as the style", "bool", False, local=True,
+              hint="A preference of the program, not of the drawing: the 360° panorama is shared with the drawing's style"),
         Param("pano.path", "environment", "background", "Image", "path", None, when=pano, optional=True, simple=True),
         Param("pano.rotation", "environment", "background", "Rotation", "number", 0.0, 0.0, 360.0, when=pano, simple=True),
         Param("pano.brightness", "environment", "background", "Panorama brightness", "number", 0.0, -3.0, 3.0, when=pano),
