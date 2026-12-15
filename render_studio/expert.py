@@ -311,7 +311,10 @@ class ExpertTab(QWidget):
         """``key`` back to its default."""
         if params.BY_KEY[key].local:                      # not of the drawing: its control alone holds it
             control = self.controls[key]
-            control.setCurrentIndex(control.findData(params.BY_KEY[key].default))
+            if hasattr(control, "setChecked"):            # a yes/no preference (a check box), not a choice
+                control.setChecked(bool(params.BY_KEY[key].default))
+            else:
+                control.setCurrentIndex(control.findData(params.BY_KEY[key].default))
             self.refresh()
             return
         now = self.panel.settings_dict()

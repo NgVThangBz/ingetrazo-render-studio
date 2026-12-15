@@ -250,6 +250,14 @@ before = panel.settings_dict()
 ok(not e.rows["quality.preview_quality"].mark.isHidden(), "a preference changed is marked")
 e.reset_value("quality.preview_quality"); qa.processEvents()
 ok(panel.preview_quality.currentData() == "normal" and panel.settings_dict() == before, "…and put back, without touching the drawing")
+# a yes/no preference (a check box) goes back to its default too
+panel.sync_style_pano.setChecked(True); qa.processEvents()
+try:
+    e.reset_value("background.sync_style_pano")
+    reset_ok = not panel.sync_style_pano.isChecked()
+except Exception:  # noqa: BLE001
+    reset_ok = False
+ok(reset_ok, "«Same background as the style» (a check box in Expert) is put back to off")
 e.set_eye("quality.preview_engine", True)
 ok(e.filter.rows["quality.preview_engine"][0].isRowVisible(e.filter.rows["quality.preview_engine"][1]), "with its eye open it shows in Quality")
 e.set_eye("quality.preview_engine", False)
