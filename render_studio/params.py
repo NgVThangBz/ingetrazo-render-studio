@@ -118,6 +118,10 @@ def _build() -> tuple:
         Param("ambient.look", "main", "ambient", "Look", "choice", "clear", choices=tuple(presets.ORDER), simple=True),
         _slider("dof", "main", "camera", "camera.dof", simple=True),
         _slider("focus", "main", "camera", "camera.focus", simple=True),
+        _fine("camera.fstop", "main", "camera", "Aperture (f-stop)", "number", 0.0, 0.0, 32.0, 0.1, "f/{:.1f}", special="Automatic",
+              hint="The lens's f-number: the smaller, the stronger the blur. Automatic follows «Depth of field»; a number sets the "
+                   "aperture itself, also with depth of field at 0. At the distances of a building a real lens (f/1.4 and up) "
+                   "blurs very little"),
         Param("quality.level", "main", "quality", "Quality", "int", 1, 0, 2, simple=True),
         Param("quality.width", "main", "quality", "Width", "int", 1920, 320, 16384, simple=True),
         Param("quality.engine", "main", "quality", "Engine", "choice", "auto", choices=("auto", "eevee", "cycles")),

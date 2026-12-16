@@ -25,6 +25,7 @@ FILE_KEY = user_presets.FILE_KEY
 #: The parts of the settings that are not of the look.
 NOT_OF_THE_LOOK = ("section", "output", "engine", "quality", "width")
 CAMERA_SLIDERS = ("dof", "focus")
+CAMERA_FINE = ("camera.fstop",)                     # the finer settings that are the camera's: no preset keeps them
 MAX_ASSET = 400 * 1024 * 1024
 MAX_THUMB = 8 * 1024 * 1024
 _ASSET_KEYS = ("hdri", "backdrop")
@@ -39,6 +40,9 @@ def look_of(settings: dict) -> dict | None:
     for key in NOT_OF_THE_LOOK:
         data.pop(key, None)
     data["sliders"] = {k: v for k, v in data["sliders"].items() if k not in CAMERA_SLIDERS}
+    fine = {k: v for k, v in (data.pop("fine", None) or {}).items() if k not in CAMERA_FINE}
+    if fine:
+        data["fine"] = fine
     return data
 
 
@@ -49,6 +53,9 @@ def apply_to(current: dict, preset: dict) -> dict:
     out = dict(current)
     out.pop("fine", None)                                  # the finer settings are of the look: none unless the preset has them
     out.update({k: v for k, v in look.items() if k != "sliders"})
+    camera = {k: v for k, v in (current.get("fine") or {}).items() if k in CAMERA_FINE}
+    if camera:
+        out["fine"] = dict(out.get("fine") or {}, **camera)
     block, _ambience = presets.studio(look.get("look", "clear"))
     sliders = {}
     for key, (_label, _lo, _hi, default, _unit) in presets.SLIDERS.items():

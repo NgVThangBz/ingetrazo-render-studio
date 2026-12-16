@@ -1257,5 +1257,7 @@
 "Save and close": "Guardar y cerrar",
 "Discard": "Descartar",
 "Navigation on: dragging, the wheel and the keys move the view. Click to lock it.": "Navegación activada: arrastrar, la rueda y el teclado mueven la vista. Haga clic para bloquearla.",
-"Navigation locked: the view stays where it is. Click to move the view.": "Navegación bloqueada: la vista se queda donde está. Haga clic para moverla."
+"Navigation locked: the view stays where it is. Click to move the view.": "Navegación bloqueada: la vista se queda donde está. Haga clic para moverla.",
+"Aperture (f-stop)": "Apertura (f-stop)",
+"The lens's f-number: the smaller, the stronger the blur. Automatic follows «Depth of field»; a number sets the aperture itself, also with depth of field at 0. At the distances of a building a real lens (f/1.4 and up) blurs very little": "El número f del objetivo: cuanto más pequeño, más fuerte el desenfoque. Automático sigue «Profundidad de campo»; un número fija la apertura, también con la profundidad de campo a 0. A las distancias de un edificio, un objetivo real (f/1.4 o más) desenfoca muy poco"
 }

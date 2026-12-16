@@ -39,4 +39,6 @@ for focus in (4.0, 10.0):
 ok(blur_share(10.0, 0.0)[0] > 20.0, "amount 0: nearly closed down")
 ok(studio["dof_fstop"](35.0, 36.0, 200.0, 1.0, 1600, 900, "HORIZONTAL") == 0.1, "a far focus tops out at Blender's widest aperture, f/0.1")
 ok(abs(blur_share(10.0, 0.5, fit="VERTICAL")[1] - 0.5 * studio["DOF_SHARE"]) < 1e-6, "…also for a camera fitted to the picture's height")
+studio["set_dof"](sc, cfg, 0.0, 0.0, 2.8)
+ok(sc.camera.data.dof.use_dof and abs(sc.camera.data.dof.aperture_fstop - 2.8) < 1e-4, "an f-stop is the aperture, with no amount")
 sys.exit(1 if fails else 0)

@@ -328,7 +328,7 @@ def set_hdri(scene, path, rotation_deg=0.0, strength=1.0, light=True):
     return image
 
 
-_DOF = {"amount": 0.0, "focus": 0.0}          # the job's depth of field, kept for the live view's cameras
+_DOF = {"amount": 0.0, "focus": 0.0, "fstop": 0.0}          # the job's depth of field, kept for the live view's cameras
 
 
 #: How blurred what is half as far (or twice as far) as the focus gets at amount 1, as a share of the picture's width (the blur's radius).
@@ -349,20 +349,23 @@ def dof_fstop(lens_mm, sensor_mm, focus, amount, width=16.0, height=9.0, fit="AU
     return max(0.1, min(32.0, n))
 
 
-def set_dof(scene, cam_cfg, amount, focus=0.0):
-    """Depth of field: ``amount`` 0..1 (0 = off) from a wide f/32 down to a shallow f/1.4, focused on the
-    middle of the view (the distance from the eye to the camera's target)."""
+def set_dof(scene, cam_cfg, amount, focus=0.0, fstop=0.0):
+    """Depth of field: ``amount`` 0..1 (0 = off) gives the aperture (:func:`dof_fstop`); an ``fstop`` above 0 is the
+    aperture itself (f/0.1 to f/32), also with no amount. Focused at ``focus`` metres, or (0) on the middle of the
+    view (the distance from the eye to the camera's target)."""
     cam = scene.camera
     if cam is None or cam.type != "CAMERA":
         return
     d = cam.data.dof
     amount = max(0.0, min(1.0, float(amount or 0.0)))
-    d.use_dof = amount > 0.01 and bool(cam_cfg.get("perspective", True))
+    fstop = float(fstop or 0.0)
+    d.use_dof = (amount > 0.01 or fstop > 0.0) and bool(cam_cfg.get("perspective", True))
     if d.use_dof:
         eye, target = Vector(cam_cfg["eye"]), Vector(cam_cfg["target"])
         d.focus_distance = max(0.05, float(focus)) if float(focus or 0.0) > 0.0 else max(0.05, (target - eye).length)
-        d.aperture_fstop = dof_fstop(cam.data.lens, cam.data.sensor_width, d.focus_distance, amount,
-                                     scene.render.resolution_x, scene.render.resolution_y, cam.data.sensor_fit)
+        d.aperture_fstop = max(0.1, min(32.0, fstop)) if fstop > 0.0 else \
+            dof_fstop(cam.data.lens, cam.data.sensor_width, d.focus_distance, amount,
+                      scene.render.resolution_x, scene.render.resolution_y, cam.data.sensor_fit)
 
 
 def set_panorama(scene, projection, angle_deg=180.0, aspect=3.0):
@@ -4168,8 +4171,8 @@ def build(job):
     figures = core["find_figures"]()
     w, h = int(job["width"]), int(job["height"])
     set_view(scene, job["camera"], w, h)
-    _DOF["amount"], _DOF["focus"] = st.get("dof", 0.0), st.get("focus", 0.0)
-    set_dof(scene, job["camera"], _DOF["amount"], _DOF["focus"])
+    _DOF["amount"], _DOF["focus"], _DOF["fstop"] = st.get("dof", 0.0), st.get("focus", 0.0), st.get("fstop", 0.0)
+    set_dof(scene, job["camera"], _DOF["amount"], _DOF["focus"], _DOF["fstop"])
     core["face_figures"](figures, job["camera"])
     ambience = job.get("ambience", "day")
     sun_dir = job.get("sun") if ambience == "day" else None
@@ -4456,7 +4459,7 @@ def serve(scene, figures):
                 continue
             say("final", "the live scene, as the final picture")
         set_view(scene, req["camera"], w, h)
-        set_dof(scene, req["camera"], _DOF["amount"], _DOF["focus"])
+        set_dof(scene, req["camera"], _DOF["amount"], _DOF["focus"], _DOF["fstop"])
         core["face_figures"](figures, req["camera"])
         core["set_samples"](scene, int(req.get("samples", 16)))
         r.resolution_x, r.resolution_y = w, h

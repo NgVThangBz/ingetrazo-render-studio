@@ -135,4 +135,51 @@ panel.apply_preset(got[1]); qa.processEvents()
 ok(panel.settings_dict()["fine"] == got[1]["fine"] and row_visible("finish.texture_path"), "worn: the picture is the texture")
 panel.apply_preset(F.builtins()[0][2]); qa.processEvents()
 ok("fine" not in panel.settings_dict(), "a preset without them takes them away")
+# -- the aperture (f-stop): a camera setting of the Expert mode
+p = params.BY_KEY["camera.fstop"]
+ok(p.extra and not p.simple and (p.tab, p.group) == ("main", "camera") and p.default == 0.0, "the f-stop is a finer setting of the Camera group, off by default")
+ok(params.fine_clean({"camera.fstop": 0}) == {} and params.fine_clean({"camera.fstop": 99})["camera.fstop"] == 32.0
+   and params.fine_clean({"camera.fstop": -3}) == {} and params.fine_clean({"camera.fstop": "x"}) == {}, "made safe; automatic is not kept")
+panel.apply_settings({"look": "clear"}); qa.processEvents()
+ok("camera.fstop" not in e.shown and not row_visible("camera.fstop") and "camera.fstop" in e.rows, "not in the simple view, but in Expert")
+base = studio_block(sliders={"dof": 0.3})
+ok("fstop" not in base and "fstop" not in studio_block(fine={"camera.fstop": 0}, sliders={"dof": 0.3}) and studio_block(sliders={"dof": 0.3}) == base,
+   "automatic: the job is as it was without the setting")
+asked = studio_block(fine={"camera.fstop": 2.8})
+ok(asked["fstop"] == 2.8 and asked["fine"] == {"camera.fstop": 2.8} and fine.control("camera.fstop").label.text() == "f/2.8", f"a number goes to Blender ({asked.get('fstop')})")
+fine.control("camera.fstop").setValue(0.0); qa.processEvents()
+ok(fine.control("camera.fstop").label.text() != "f/0.0" and "fine" not in panel.settings_dict(), "…and at the lowest it says Automatic")
+mine = {"look": "clear", "fine": {"camera.fstop": 4.0, "finish.texture": "paper"}}
+ok(F.look_of(mine)["fine"] == {"finish.texture": "paper"} and "fine" not in F.look_of({"look": "clear", "fine": {"camera.fstop": 4.0}}),
+   "no preset keeps the aperture")
+panel.apply_settings(mine); panel.apply_preset(F.builtins()[0][2]); qa.processEvents()
+ok(panel.settings_dict().get("fine") == {"camera.fstop": 4.0}, f"…and wearing one leaves it ({panel.settings_dict().get('fine')})")
+
+# -- set_dof (studio_scene.py's own code, with a stand-in for Blender's camera)
+import ast
+from types import SimpleNamespace as N
+source = Path(REPO, "render_studio", "blender", "studio_scene.py").read_text(encoding="utf-8")
+wanted = [n for n in ast.parse(source).body if (isinstance(n, ast.FunctionDef) and n.name in ("set_dof", "dof_fstop"))
+          or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "DOF_SHARE")]
+class V:
+    def __init__(self, v): self.v = v
+    def __sub__(self, o): return V([a - b for a, b in zip(self.v, o.v)])
+    @property
+    def length(self): return sum(a * a for a in self.v) ** 0.5
+blender = {"Vector": V}
+exec(compile(ast.Module(body=wanted, type_ignores=[]), "studio_scene.py", "exec"), blender)
+def dof_of(amount, fstop=None, perspective=True):
+    d = N(use_dof=False, focus_distance=0.0, aperture_fstop=0.0)
+    cam = N(type="CAMERA", data=N(dof=d, lens=35.0, sensor_width=36.0, sensor_fit="HORIZONTAL"))
+    scene = N(camera=cam, render=N(resolution_x=1600, resolution_y=900))
+    cfg = {"eye": [0, -10, 0], "target": [0, 0, 0], "perspective": perspective}
+    blender["set_dof"](scene, cfg, amount, 0.0, *(() if fstop is None else (fstop,)))
+    return d
+auto = dof_of(0.5)
+ok(auto.use_dof and dof_of(0.5, 0.0).aperture_fstop == auto.aperture_fstop == blender["dof_fstop"](35.0, 36.0, 10.0, 0.5, 1600, 900, "HORIZONTAL")
+   and not dof_of(0.0).use_dof and not dof_of(0.0, 0.0).use_dof, "set_dof: automatic is what it was")
+forced, on_top = dof_of(0.0, 1.4), dof_of(1.0, 8.0)
+ok(forced.use_dof and forced.aperture_fstop == 1.4 and abs(forced.focus_distance - 10.0) < 1e-6 and on_top.aperture_fstop == 8.0,
+   "set_dof: an f-stop is the aperture, with or without amount")
+ok(not dof_of(0.0, 1.4, perspective=False).use_dof, "set_dof: not for a parallel view")
 print("FAILED" if fails else "ALL OK"); sys.exit(1 if fails else 0)

@@ -176,6 +176,7 @@ def apply_fine(block: dict, fine: dict | None) -> dict:
 #: The finer settings of the light and the picture that are values of the look's block: register key -> its name there.
 _FINE_BLOCK = {"surface.albedo_cap": "albedo_cap", "image.bloom": "bloom", "image.exposure_target": "exposure_target",
                "image.exposure_white": "exposure_white", "image.exposure_max": "exposure_max",
+               "camera.fstop": "fstop",
                "sky.cloud_brightness": "cloud_brightness", "sky.cloud_seed": "cloud_seed", "shadows.softness": "sun_angle"}
 
 
@@ -1193,6 +1194,7 @@ class StudioPanel(QWidget):
         outer.addLayout(self.foot_row)
         # The finer settings' controls, each at the end of its group (found by a control of that group).
         anchors = {"surface": self.style_groups.surface, "finish": self.style_groups.finish,
+                   "camera": self.sliders["dof"],
                    "image": self.sliders["exposure_bias"], "sky": self.sliders["clouds"], "shadows": self.shadow_draw}
         self.fine = FineControls(self, {group: bindings.row_of(anchor)[0] for group, anchor in anchors.items()})
         self.fine.changed.connect(self._fine_changed)
@@ -1976,7 +1978,7 @@ class StudioPanel(QWidget):
             return                                      # (stays on: try again)
         self.focus_pick.setChecked(False)
         widgets.set_value(self.sliders["focus"], round(float(d), 1))
-        if widgets.value(self.sliders["dof"]) <= 0.0:   # a focal point does nothing without depth of field
+        if widgets.value(self.sliders["dof"]) <= 0.0 and "camera.fstop" not in self.fine_settings():   # no blur, no focal point
             widgets.set_value(self.sliders["dof"], 0.6)
         self._set_status(tr("Focused at {d:.1f} m.", d=float(d)))
 

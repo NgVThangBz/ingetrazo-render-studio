@@ -247,6 +247,10 @@ else:
     ok(asked == [(0.4, 0.6)] and abs(_val(panel.sliders["focus"]) - 12.34) < 0.3, f"…the click sets the focal point ({_val(panel.sliders['focus']):.1f} m)")
     ok(_val(panel.sliders["dof"]) > 0.0, "…and puts some depth of field on, since a focal point does nothing without it")
     ok(not panel.focus_pick.isChecked() and not panel.window.view.pick_mode, "…then Focus is off again")
+    panel.fine.control("camera.fstop").setValue(2.8); _set(panel.sliders["dof"], 0.0)
+    panel.focus_pick.setChecked(True); panel.window.view.picked.emit(0.5, 0.5); qa.processEvents()
+    ok(_val(panel.sliders["dof"]) == 0.0, "with an f-stop set, Focus leaves the depth of field amount alone")
+    panel.fine.control("camera.fstop").setValue(0.0)
     _set(panel.sliders["dof"], 0.7)
     nav.focus_at = lambda fx, fy: None
     panel.focus_pick.setChecked(True); panel.window.view.picked.emit(0.1, 0.1); qa.processEvents()
