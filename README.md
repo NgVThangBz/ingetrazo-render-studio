@@ -20,8 +20,6 @@ Render Studio speaks every language IngeTrazo does: English, Español, Català, 
 - **Aperture (f-stop)** (Expert, Main ▸ Camera): 0 is *Automatic* (the *Depth of field* amount works it out, as before); a number sets the lens's
   aperture, also with depth of field at 0. Small numbers blur more; at the distances of a building a real lens (f/1.4 and up) blurs very little, so the
   slider goes down to f/0.1.
-- **Focal point**: the slider is always there, with a crosshair button: press it and click the preview where it must be sharp. Zero is *Auto*
-  (the separate *Focus* and *Auto* buttons are gone).
 
 ## New in 0.34.0
 
