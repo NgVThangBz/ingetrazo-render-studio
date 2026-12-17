@@ -15,6 +15,14 @@ newer) and saved under IngeTrazo's own key (`render/blender_path`), so the Rende
 
 Render Studio speaks every language IngeTrazo does: English, Español, Català, Português (Brasil), 简体中文, 正體中文, Italiano, Bahasa Indonesia, Français, Deutsch, Polski, Русский, Tiếng Việt, ລາວ, ไทย, 日本語, 한국어, Українська, العربية, Български and Türkçe. It follows the language chosen in IngeTrazo; a text without a translation shows in English.
 
+## New in 0.36.0
+
+- **Video** (Output tab): the camera glides from one ticked scene to the next, with the times of IngeTrazo's animation, and Blender renders an MP4. A cancelled video goes on where it was.
+- **Water motion**: an optional gentle ripple in videos. With it on, the pauses are rendered too.
+- **Time estimate**: three frames are rendered first; if more than 5 minutes remain, it says how long and asks whether to go on.
+- Videos denoise on the graphics card: about three times faster at very large sizes.
+- The **Grass** ground type grows blades by itself.
+
 ## New in 0.35.0
 
 - **Aperture (f-stop)** (Expert, Main ▸ Camera): 0 is *Automatic* (the *Depth of field* amount works it out, as before); a number sets the lens's

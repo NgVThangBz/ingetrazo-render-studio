@@ -143,5 +143,39 @@ panel.ground_radius.setValue(150)
 ok(panel.ground_look_settings()["ground_radius"] == 150.0 and P.apply_ground_look({}, panel.ground_look_settings())["ground_radius"] == 150.0, "the ground radius is in the settings and the job")
 cen = G.centroid(app.scene)
 ok(len(cen) == 2, f"the centroid of the drawing's objects is worked out ({cen})")
+# each scene renders with the settings it was saved with (a scene without them: as the panel was), the size and the file
+# always the Output tab's, and afterwards the panel and the drawing are as they were
+panel.render_scenes = P.StudioPanel.render_scenes.__get__(panel)
+looks = [panel.preset.itemData(i) for i in range(panel.preset.count())]
+width_of_scene = panel.width.value()
+def keep(name, look):
+    panel.preset.setCurrentIndex(panel.preset.findData(look))
+    scene.saved_views.append(SavedView.capture(name, scene, OrbitCamera()))
+scene.saved_views.clear()
+keep("A", looks[1]); keep("B", looks[2])
+scene.saved_views.append(SavedView("C"))                          # (made before Render Studio: nothing of its own)
+panel.preset.setCurrentIndex(panel.preset.findData(looks[0]))
+panel.width.setValue(1280)
+panel._save_document_settings()
+before = panel.settings_dict()
+stored = json.dumps(app.document_data({}), sort_keys=True)
+used = []
+def look_render(save_to=None):
+    used.append((panel.preset.currentData(), panel.width.value()))
+    panel._save_document_settings()                                # (what the save timer would do meanwhile)
+    QTimer.singleShot(1, lambda: panel.finished.emit(Path(save_to)))
+panel.render = look_render
+tab.mode_scenes.setChecked(True); tab.refresh_scenes(); tab._tick_scenes(True)
+done.clear()
+win = panel.render_scenes()
+win.run.finished.connect(lambda d, f, c: done.append((d, f, c)))
+t = time.time()
+while not done and time.time() - t < 10:
+    qa.processEvents()
+ok([u[0] for u in used] == [looks[1], looks[2], looks[0]], f"each scene renders with its own saved look ({used})")
+ok([u[1] for u in used] == [1280] * 3 and width_of_scene != 1280, f"…and the Output tab's size, not the scene's ({used})")
+ok(panel.settings_dict() == before, "afterwards the panel's settings are as they were")
+ok(json.dumps(app.document_data({}), sort_keys=True) == stored, "…and nothing of a scene's was saved in the drawing")
+panel.render = real_render
 print("FAILED" if fails else "ALL PASSED", len(fails))
 sys.exit(1 if fails else 0)
