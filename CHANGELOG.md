@@ -1,0 +1,162 @@
+# Render Studio: what changed in each version
+
+The newest first. Versions before 0.29.0 are told in the git history and in the release notes on GitHub.
+
+## 0.36.0
+
+- **Video** (Output tab): the camera glides from one ticked scene to the next, with the times of IngeTrazo's animation, and Blender renders an MP4. A cancelled video goes on where it was.
+- **Water motion**: an optional gentle ripple in videos. With it on, the pauses are rendered too.
+- **Time estimate**: three frames are rendered first; if more than 5 minutes remain, it says how long and asks whether to go on.
+- Videos denoise on the graphics card: about three times faster at very large sizes.
+- The **Grass** ground type grows blades by itself.
+
+## 0.35.0
+
+- **Aperture (f-stop)** (Expert, Main ▸ Camera): 0 is *Automatic* (the *Depth of field* amount works it out, as before); a number sets the lens's
+  aperture, also with depth of field at 0. Small numbers blur more; at the distances of a building a real lens (f/1.4 and up) blurs very little, so the
+  slider goes down to f/0.1.
+
+## 0.34.0
+
+- **Public API for other extensions** (`render_studio.api`, see `docs/API.md`): a versioned, documented entry point (`API_VERSION`, `capabilities()`,
+  `find()`) so other extensions no longer depend on Render Studio's internals. Nothing changes for the user.
+
+## 0.33.0
+
+- **X-ray surface** (*Style ▸ Surface ▸ X-ray*) and a factory **X-ray** preset: every material turns see-through by viewing angle, so faces seen head-on
+  nearly vanish while profiles and wall thickness stay visible (**Profile opacity**), with outlines on. It only changes the temporary Blender
+  scene: the document's saved materials are never touched, and switching the preset off leaves everything as it was.
+- **Host mode for the preview window** (API v1, see `docs/host-api.md`): another extension can open the same window with its own button instead of
+  *New scene…*, *Save image…* and *Capture*, navigation locked (a padlock unlocks it) and changes undone when the window closes unsaved.
+
+## 0.31.1
+
+- **Outlines through glass.** The lines of what is behind a pane of glass are drawn too, fainter the more opaque the glass
+  (**Style ▸ Outline ▸ Outlines through glass**, on by default; it is also in the Expert page).
+- **Outlines in the PSD and as an SVG.** With **Output ▸ Layers ▸ Outlines** ticked, Save image… also writes an SVG of the
+  outlines (vectors) beside the picture and, with the PSD, adds them as its top layer, with its own transparency, in the
+  style the window's controls say. The box is off when the style draws no outlines.
+- **PSD layers from the final render itself** (no second render): sky, emission, glass, direct light, bounced light and
+  reflections that stack back into the picture exactly, plus, hidden, the ambient occlusion, the depth and a folder of
+  masks, one per material. The layers ticked in **Output ▸ Layers** are the ones the window retouches and the PSD keeps.
+- The **Light** retouch in the window reuses the PSD's own render (no render of its own) and keeps working when the
+  picture has glass.
+- **Line extension** is measured where the lines are, not at the middle of the model's box: a model with a long arm (a row
+  of pillars to the horizon) no longer shrinks it to a few pixels.
+- **Irregular stroke** is the name of that control everywhere (it said *Hand* in the picture's window and in Section).
+- New texts translated into the 20 languages.
+
+## 0.31.0
+
+**Post-processing: retouch a finished picture without rendering again**
+
+- **Distance** card in the picture's window: fog, depth of field, a sharp zone and a new sky from the render's own
+  distances. A **Focus** button picks what stays sharp with one click on the picture.
+- **Material** card: click a material in the picture and change its hue, saturation, exposure and warmth, only where
+  it shows. Glass can be picked too.
+- **Light** card: the direct light (shadows), the bounced light (Cycles) and the reflections, each from 0 to ×2.
+- Everything is quick, even on big pictures: above 3000 px the extra renders and the masks are made at half size, and
+  the sliders skip values when a retouch is slow.
+
+**Export: the layers of the picture, to edit in GIMP, Krita or Photoshop**
+
+- Output tab, new group **Post-processing layers**: tick what to keep (Distances, Materials, Light, Ambient occlusion)
+  and **Save a PSD with these layers**. The PSD is 16 bits and comes from the same render as the picture, without a
+  second one.
+- Visible layers: sky, glass (Cycles), emission, direct light, bounced light and reflections, which stack back into the
+  picture exactly. Hidden layers: ambient occlusion (Multiply), depth and a folder of masks, one per material.
+- Tested with GIMP 3.2 and Blender 5.3; Krita and Photoshop have not been tried.
+- **Transparent sky** now has its icon, and the 16-bit formats can save the PSD layers too.
+
+**Camera, sky and background**
+
+- The Camera group has a **Focus** button and an **Auto** one (the focal point back to the middle of the view); the
+  focal point slider only shows once there is one. The depth of field means the same blur at any focus distance.
+- The stars are now behind the clouds and are reflected in the sea; on overcast days the clouds are greyer underneath.
+- **Same background as the style**: the 360° panorama of IngeTrazo's Styles (Background ▸ Panorama) and Render Studio's
+  are the same one, in both directions. The «use a photo of mine as background» link of Horizon is replaced by it.
+- **Get Blender with one click** (the «Blender is needed» box and a Blender group in Expert).
+- Highlights and the white balance in kelvin (0.30.5.1 of the copy that comes with IngeTrazo), and the live view sends
+  Blender only what changed.
+- All the new texts are translated into every language of IngeTrazo (machine translation, not reviewed by native speakers).
+
+## 0.30.5
+
+- **Everything in the copy that comes with IngeTrazo 0.6.5**, so installing or updating from the extension manager takes
+  nothing away: the panel is built when first needed (a quicker start), the menus under the Render and Save picture
+  arrows read in the interface language, the drone photo and the base map go to Blender, the panel and the window wear
+  IngeTrazo's theme, and it is shown as «Render» there. (Thanks to Marco Sumari.)
+- White clouds under the new day sky, as in 0.30.4.
+
+## 0.30.4
+
+- **White clouds again.** With the next IngeTrazo (the one whose day sky lights the model differently from what the
+  camera sees) the clouds came out dark grey. The same change affected the horizon haze of the ground and the
+  illuminance (lux) calibration.
+
+## 0.30.3
+
+- **Integrated AMD graphics no longer hang the live view.** On a Radeon 780M, 680M, 890M, Vega... Cycles through HIP
+  could crash the graphics driver and the whole desktop session. They are no longer counted as a graphics card, so
+  *Automatic* picks EEVEE there, which runs fine. Discrete cards (RX, PRO, VII) are counted as before.
+  `INGETRAZO_BLENDER_IGPU=1` counts the integrated card anyway. (Thanks to Marco Sumari.)
+
+## 0.30.2
+
+- **Leaves are recognised by name** (foliage, leaves, fulles, hojas, feuillage, Blätter…) and get the new
+  **Foliage** preset, where the light comes through them.
+- **Ready for the next IngeTrazo:** big models, exported with their copies shared, no longer trip on the new
+  arguments IngeTrazo's model writer takes.
+
+## 0.30.1
+
+- **Camera from Photo scenes render with their photo.** Coming to such a scene sets the background to *Fixed
+  picture* with the matched photo (once; you can change it afterwards), and the render takes the frame's own angle
+  of view and shape, so the picture lines up with what the 3D view shows. This also holds for any view with a frame
+  set in Camera Settings.
+- **Settings per scene** (needs an IngeTrazo with per-scene extension data,
+  [ingelibre/ingetrazo#1809](https://github.com/ingelibre/ingetrazo/pull/1809)): making or updating a scene keeps
+  the panel's settings in it, and showing the scene puts them back. Limits: a scene made before only gets them after
+  **Update**; the settings are kept for the panel as a whole (look, background, ground, output...), not for
+  materials or lights, which stay shared by the drawing; sheets and video exports do not change the panel. In an
+  older IngeTrazo nothing changes: one set of settings for the drawing.
+
+## 0.30.0
+
+- **Materials window redone.** The list follows the model's selection when it opens; the settings are cards, with an
+  **Expert** page where every setting has an **eye** that says whether it also shows in the main page. New fine
+  settings: refraction index, varnish, sheen, relief height, roughness range, occlusion strength, tone variation,
+  translucency, **Break the repetition**, and a **Foliage** type.
+- **Lights window redone** in the same style, with its own Expert page.
+- **Rendered samples**: the chosen material on a sphere (grass grows on it) and the chosen light in a small room,
+  rendered by Blender in the background (EEVEE). They have a light of their own, so they can differ from the final
+  render.
+- **Edit in Blender** for a material gives the same finish as the render, on a sphere with true-size UVs, with the
+  camera and the live view ready.
+- **Panel**: labels above the fields; a drawing opens on the Main page with the groups folded (all but the presets);
+  groups work as an **accordion** (it can be switched off); the Expert search stays at the top.
+- Renders are saved as `renderStudio-date-time`.
+- Fixed a crash that could close IngeTrazo some time after using the extension, and the empty box of the light's
+  power unit.
+
+## 0.29.0
+
+- **A simpler panel.** Every group is a card with its icon, which folds away, with flat buttons. There are no *Advanced*
+  folds: the finer settings are on the **Expert** page.
+- **Expert mode** (button at the top of the tray) adds a page with every setting, with a search box, a mark and a reset
+  for what is not at its default, and an **eye** that says whether the setting shows in its own page. The eyes make a
+  layout you can save under a name. The **+** on a card opens that group there, with Expert mode on or off.
+- **Style**: **Surface** (real materials, one colour or material, none, light analysis), **Outline** and **Finish** are
+  three separate choices, so they combine (a watercolour of the white model, hand-drawn lines on the real materials).
+  A paper or canvas **texture** can go over the whole picture.
+- **Environment**: five **light** buttons (sunny, cloudy, golden hour, night, interior); **Shadows** for every style
+  (as rendered, a colour, lines, cross-hatching or dots, with an optional outline); a **transparent** background and a
+  **plain colour** one, both with the floor's shadows.
+- **Presets** are a gallery with thumbnails, seven built in; they are `.rspreset` files that carry their pictures.
+- **Section**: the cap's material is picked from a grid of the drawing's textures; hatching and cap outline have the same
+  line settings (thickness, colour, hand, ink), with a preview; the light in the cut is two large buttons.
+- A **toolbar**: panel, preview, sync camera, sync changes, update, materials, lights and the Library.
+- **Preview window**: move the camera with the mouse as in the 3D view, with its bar at the top (sync switches, preview
+  quality, new scene, save, capture); the picture on screen can be saved or copied; a checkerboard shows transparency.
+- **Automatic** engine: Cycles when Blender finds a graphics card for it, else EEVEE. **Two-point perspective** renders.
+- The mouse wheel changes only a field you have clicked.
