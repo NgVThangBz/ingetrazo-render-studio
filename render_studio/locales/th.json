@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "ต้องเรนเดอร์ {frames} เฟรมที่ {width} × {height}, {engine}, คุณภาพ: {quality}",
 "Quicker with: {ways}.": "เร็วขึ้นได้ด้วย: {ways}",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "หากยกเลิก เฟรมที่เรนเดอร์แล้วจะถูกเก็บไว้และใช้ซ้ำถ้าไม่มีการเปลี่ยนแปลง",
-"Measuring how long it will take: frame {i} of {total}…": "กำลังวัดเวลาที่ต้องใช้: เฟรม {i} จาก {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "กำลังวัดเวลาที่ต้องใช้: เฟรม {i} จาก {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "ไม่มี: {what} Blender สร้างไม่ได้ (รายละเอียดในบันทึก)",
+"Download Blender (about {mb} MB)": "ดาวน์โหลด Blender (ประมาณ {mb} MB)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "ดาวน์โหลด Blender ทางการจาก blender.org ไปไว้ในโฟลเดอร์ของ IngeTrazo เอง ไม่มีการติดตั้งอะไรในระบบของคุณ",
+"Connecting to blender.org…": "กำลังเชื่อมต่อกับ blender.org…",
+"Unpacking Blender…": "กำลังแตกไฟล์ Blender…",
+"Downloading Blender…": "กำลังดาวน์โหลด Blender…",
+"Blender is ready.": "Blender พร้อมแล้ว",
+"Download cancelled.": "ยกเลิกการดาวน์โหลดแล้ว",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Blender (ฟรี) เป็นตัวสร้างภาพ กด ดาวน์โหลด แล้ว IngeTrazo จะจัดหาให้ หรือถ้าคุณมี Blender 4.2 หรือใหม่กว่าอยู่แล้ว ให้เลือกโปรแกรมของมัน",
+"Download Blender from blender.org": "ดาวน์โหลด Blender จาก blender.org",
+"No Blender found": "ไม่พบ Blender",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "โปรแกรม Blender ที่สร้างภาพ แท็บ Render ของ IngeTrazo ใช้ตัวเดียวกัน พิมพ์พาธแล้วกด Enter หรือใช้ปุ่มโฟลเดอร์"
 }

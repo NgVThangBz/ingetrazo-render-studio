@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "İşlenecek kare: {frames}, {width} × {height}, {engine}, kalite: {quality}.",
 "Quicker with: {ways}.": "Daha hızlı olması için: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "İptal ederseniz işlenmiş kareler saklanır ve hiçbir şey değişmezse yeniden kullanılır.",
-"Measuring how long it will take: frame {i} of {total}…": "Süre ölçülüyor: kare {i} / {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "Süre ölçülüyor: kare {i} / {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "Şunlar olmadan: {what}. Blender bunu yapamadı (ayrıntılar günlükte).",
+"Download Blender (about {mb} MB)": "Blender'ı indir (yaklaşık {mb} MB)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "Resmî Blender'ı blender.org'dan IngeTrazo'nun kendi klasörüne indirir. Sisteminize hiçbir şey kurulmaz.",
+"Connecting to blender.org…": "blender.org'a bağlanılıyor…",
+"Unpacking Blender…": "Blender açılıyor…",
+"Downloading Blender…": "Blender indiriliyor…",
+"Blender is ready.": "Blender hazır.",
+"Download cancelled.": "İndirme iptal edildi.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Görüntüleri Blender (ücretsiz) yapar. İndir'e basın, IngeTrazo sizin için getirsin; ya da zaten Blender 4.2 veya daha yenisi varsa programını seçin.",
+"Download Blender from blender.org": "Blender'ı blender.org'dan indir",
+"No Blender found": "Blender bulunamadı",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Görüntüleri yapan Blender programı. IngeTrazo'nun Render sekmesi de aynısını kullanır. Bir yol yazıp Enter'a basın ya da klasör düğmesini kullanın."
 }

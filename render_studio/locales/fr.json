@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "{frames} images à rendre en {width} × {height}, {engine}, qualité : {quality}.",
 "Quicker with: {ways}.": "Plus rapide avec : {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "Si vous annulez, les images déjà rendues sont conservées et réutilisées si rien ne change.",
-"Measuring how long it will take: frame {i} of {total}…": "Mesure de la durée : image {i} sur {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "Mesure de la durée : image {i} sur {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "Sans : {what}. Blender n'a pas pu le faire (détails dans le journal).",
+"Download Blender (about {mb} MB)": "Télécharger Blender (environ {mb} Mo)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "Télécharge le Blender officiel depuis blender.org dans le dossier d'IngeTrazo. Rien n'est installé sur votre système.",
+"Connecting to blender.org…": "Connexion à blender.org…",
+"Unpacking Blender…": "Décompression de Blender…",
+"Downloading Blender…": "Téléchargement de Blender…",
+"Blender is ready.": "Blender est prêt.",
+"Download cancelled.": "Téléchargement annulé.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Blender (gratuit) fait les images. Appuyez sur Télécharger et IngeTrazo s'en charge ou, si vous avez déjà Blender 4.2 ou plus récent, choisissez son programme.",
+"Download Blender from blender.org": "Télécharger Blender depuis blender.org",
+"No Blender found": "Blender introuvable",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Le programme Blender qui fait les images. L'onglet Rendu d'IngeTrazo utilise le même. Saisissez un chemin et appuyez sur Entrée, ou utilisez le bouton du dossier."
 }

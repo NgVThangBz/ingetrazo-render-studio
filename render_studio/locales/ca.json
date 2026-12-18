@@ -1296,5 +1296,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "{frames} fotogrames per renderitzar a {width} × {height}, {engine}, qualitat: {quality}.",
 "Quicker with: {ways}.": "Seria més ràpid amb: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "Si cancel·les, els fotogrames ja renderitzats es conserven i es reaprofiten si no canvies res.",
-"Measuring how long it will take: frame {i} of {total}…": "Mesurant quant trigarà: fotograma {i} de {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "Mesurant quant trigarà: fotograma {i} de {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "Sense: {what}. El Blender no ho ha pogut fer (detalls al registre).",
+"Download Blender (about {mb} MB)": "Baixa el Blender (uns {mb} MB)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "Baixa el Blender oficial de blender.org a la carpeta pròpia d'IngeTrazo. No s'instal·la res al sistema.",
+"Connecting to blender.org…": "S'està connectant a blender.org…",
+"Unpacking Blender…": "S'està descomprimint el Blender…",
+"Downloading Blender…": "S'està baixant el Blender…",
+"Blender is ready.": "El Blender és a punt.",
+"Download cancelled.": "Baixada cancel·lada.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "El Blender (gratuït) fa les imatges. Prem Baixa i IngeTrazo l'aconsegueix per tu o, si ja tens el Blender 4.2 o posterior, tria'n el programa.",
+"Download Blender from blender.org": "Baixa el Blender de blender.org",
+"No Blender found": "No s'ha trobat el Blender",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "El programa Blender que fa les imatges. La pestanya Render d'IngeTrazo fa servir el mateix. Escriu un camí i prem Retorn, o fes servir el botó de la carpeta."
 }

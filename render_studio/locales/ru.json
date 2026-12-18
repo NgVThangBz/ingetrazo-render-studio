@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "Кадров для рендера: {frames}, {width} × {height}, {engine}, качество: {quality}.",
 "Quicker with: {ways}.": "Быстрее будет так: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "При отмене готовые кадры сохраняются и используются снова, если ничего не менять.",
-"Measuring how long it will take: frame {i} of {total}…": "Измерение времени: кадр {i} из {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "Измерение времени: кадр {i} из {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "Без: {what}. Blender не смог это сделать (подробности в журнале).",
+"Download Blender (about {mb} MB)": "Скачать Blender (около {mb} МБ)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "Скачивает официальный Blender с blender.org в собственную папку IngeTrazo. В систему ничего не устанавливается.",
+"Connecting to blender.org…": "Подключение к blender.org…",
+"Unpacking Blender…": "Распаковка Blender…",
+"Downloading Blender…": "Загрузка Blender…",
+"Blender is ready.": "Blender готов.",
+"Download cancelled.": "Загрузка отменена.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Изображения делает Blender (бесплатный). Нажмите «Скачать», и IngeTrazo загрузит его, или, если у вас уже есть Blender 4.2 или новее, выберите его программу.",
+"Download Blender from blender.org": "Скачать Blender с blender.org",
+"No Blender found": "Blender не найден",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Программа Blender, которая делает изображения. Вкладка «Рендер» IngeTrazo использует ту же. Введите путь и нажмите Enter или воспользуйтесь кнопкой папки."
 }

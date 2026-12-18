@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "{frames} khung hình cần kết xuất ở {width} × {height}, {engine}, chất lượng: {quality}.",
 "Quicker with: {ways}.": "Nhanh hơn nếu: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "Nếu hủy, các khung hình đã kết xuất được giữ lại và dùng lại nếu không thay đổi gì.",
-"Measuring how long it will take: frame {i} of {total}…": "Đang đo thời gian: khung hình {i} trên {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "Đang đo thời gian: khung hình {i} trên {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "Không có: {what}. Blender không tạo được (chi tiết trong nhật ký).",
+"Download Blender (about {mb} MB)": "Tải Blender (khoảng {mb} MB)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "Tải Blender chính thức từ blender.org vào thư mục riêng của IngeTrazo. Không cài gì vào hệ thống của bạn.",
+"Connecting to blender.org…": "Đang kết nối tới blender.org…",
+"Unpacking Blender…": "Đang giải nén Blender…",
+"Downloading Blender…": "Đang tải Blender…",
+"Blender is ready.": "Blender đã sẵn sàng.",
+"Download cancelled.": "Đã huỷ tải xuống.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Blender (miễn phí) tạo ra hình ảnh. Nhấn Tải xuống và IngeTrazo sẽ lấy về cho bạn, hoặc nếu đã có Blender 4.2 trở lên, hãy chọn chương trình của nó.",
+"Download Blender from blender.org": "Tải Blender từ blender.org",
+"No Blender found": "Không tìm thấy Blender",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Chương trình Blender tạo ra hình ảnh. Thẻ Render của IngeTrazo cũng dùng chính nó. Nhập đường dẫn rồi nhấn Enter, hoặc dùng nút thư mục."
 }

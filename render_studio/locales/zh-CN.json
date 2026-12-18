@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "需渲染 {frames} 帧，{width} × {height}，{engine}，质量：{quality}。",
 "Quicker with: {ways}.": "可加快的做法：{ways}。",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "如果取消，已渲染的帧会保留，若没有任何改动将再次使用。",
-"Measuring how long it will take: frame {i} of {total}…": "正在测算所需时间：第 {i}/{total} 帧…"
+"Measuring how long it will take: frame {i} of {total}…": "正在测算所需时间：第 {i}/{total} 帧…",
+"Without: {what}. Blender could not make it (details in the log).": "缺少:{what}。Blender 无法生成(详情见日志)。",
+"Download Blender (about {mb} MB)": "下载 Blender（约 {mb} MB）",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "从 blender.org 下载官方 Blender 到 IngeTrazo 自己的文件夹。不会在系统中安装任何东西。",
+"Connecting to blender.org…": "正在连接 blender.org…",
+"Unpacking Blender…": "正在解压 Blender…",
+"Downloading Blender…": "正在下载 Blender…",
+"Blender is ready.": "Blender 已就绪。",
+"Download cancelled.": "已取消下载。",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "图像由 Blender（免费）生成。按“下载”，IngeTrazo 会为你获取；如果你已有 Blender 4.2 或更新版本，请选择它的程序。",
+"Download Blender from blender.org": "从 blender.org 下载 Blender",
+"No Blender found": "未找到 Blender",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "生成图像的 Blender 程序。IngeTrazo 的渲染选项卡也使用同一个。输入路径并按 Enter，或使用文件夹按钮。"
 }

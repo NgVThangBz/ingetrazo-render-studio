@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "Кадри за рендиране: {frames}, {width} × {height}, {engine}, качество: {quality}.",
 "Quicker with: {ways}.": "По-бързо ще е с: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "При отказ готовите кадри се пазят и се използват отново, ако нищо не се промени.",
-"Measuring how long it will take: frame {i} of {total}…": "Измерване на времето: кадър {i} от {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "Измерване на времето: кадър {i} от {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "Без: {what}. Blender не успя да го направи (подробности в дневника).",
+"Download Blender (about {mb} MB)": "Изтегли Blender (около {mb} MB)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "Изтегля официалния Blender от blender.org в собствената папка на IngeTrazo. Нищо не се инсталира в системата.",
+"Connecting to blender.org…": "Свързване с blender.org…",
+"Unpacking Blender…": "Разархивиране на Blender…",
+"Downloading Blender…": "Изтегляне на Blender…",
+"Blender is ready.": "Blender е готов.",
+"Download cancelled.": "Изтеглянето е отменено.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Blender (безплатен) прави изображенията. Натиснете Изтегли и IngeTrazo ще го вземе за вас или, ако вече имате Blender 4.2 или по-нов, изберете програмата му.",
+"Download Blender from blender.org": "Изтегли Blender от blender.org",
+"No Blender found": "Не е намерен Blender",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Програмата Blender, която прави изображенията. Разделът Рендер на IngeTrazo използва същата. Въведете път и натиснете Enter или използвайте бутона за папка."
 }

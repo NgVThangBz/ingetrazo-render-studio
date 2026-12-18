@@ -2957,29 +2957,229 @@ def set_look(scene, look_names, white_balance=None, tint=None):
             view.white_balance_tint = float(tint)
 
 
+# ---- the compositor: Blender 5's and 4.x's ---------------------------------------------
+# Blender 5 keeps compositor trees as node groups and the scene uses one of them (``compositing_node_group``). In 4.x the scene has ONE
+# tree of its own (``node_tree``, used while ``use_nodes``): there the trees below live side by side in it, each node marked with the
+# name of its tree, and the one in use is the one joined to the only Composite node.
+
+#: The render passes' names in 4.x, where they are not those of Blender 5.
+PASS_NAMES_4 = {"Material Index": "IndexMA", "Diffuse Direct": "DiffDir", "Diffuse Indirect": "DiffInd", "Diffuse Color": "DiffCol",
+                "Glossy Direct": "GlossDir", "Glossy Indirect": "GlossInd", "Glossy Color": "GlossCol",
+                "Transmission Direct": "TransDir", "Transmission Indirect": "TransInd", "Transmission Color": "TransCol",
+                "Emission": "Emit", "Environment": "Env", "Ambient Occlusion": "AO"}
+
+
+def render_pass(rl, name):
+    """The socket of a render pass of the Render Layers node ``rl``, by its Blender 5 name; None when there is none."""
+    got = rl.outputs.get(name)
+    return got if got is not None or name not in PASS_NAMES_4 else rl.outputs.get(PASS_NAMES_4[name])
+
+
+class _Sockets4:
+    """The sockets of an older node under the names of the newer one."""
+
+    def __init__(self, sockets, names):
+        self.sockets, self.names = sockets, names
+
+    def __getitem__(self, key):
+        return self.sockets[self.names.get(key, key)]
+
+    def __iter__(self):
+        return iter(self.sockets)
+
+
+class _Mix4:
+    """Before 4.5 the compositor has a Mix node of its own: this makes it read as the one of 4.5 and 5 (``ShaderNodeMix``, colours)."""
+
+    data_type = "RGBA"
+
+    def __init__(self, node):
+        self.mixer = node
+        self.inputs = _Sockets4(node.inputs, {"Factor": 0, "A": 1, "B": 2})
+        self.outputs = _Sockets4(node.outputs, {"Result": 0})
+
+    @property
+    def blend_type(self):
+        return self.mixer.blend_type
+
+    @blend_type.setter
+    def blend_type(self, kind):
+        self.mixer.blend_type = kind
+
+
+class _Tree4:
+    """One compositor tree in the scene's own (Blender 4.x): used as a node group is, with ``nodes`` and ``links``."""
+
+    def __init__(self, scene, name):
+        self.scene, self.name = scene, name
+
+    @property
+    def nodes(self):
+        return self
+
+    @property
+    def links(self):
+        return self.scene.node_tree.links
+
+    def __iter__(self):
+        return iter([n for n in self.scene.node_tree.nodes if n.get("rs_tree") == self.name])
+
+    def new(self, kind):
+        nodes = self.scene.node_tree.nodes
+        old = {"ShaderNodeMix": "CompositorNodeMixRGB", "ShaderNodeMath": "CompositorNodeMath"}.get(kind)
+        try:
+            node = nodes.new(kind)
+        except RuntimeError:
+            if old is None:
+                raise
+            node = nodes.new(old)                        # 4.2 to 4.4
+        node["rs_tree"] = self.name
+        return _Mix4(node) if old == "CompositorNodeMixRGB" and node.bl_idname == old else node
+
+    def remove(self, node):
+        self.scene.node_tree.nodes.remove(node)
+
+
+def has_compositor(scene):
+    return hasattr(scene, "compositing_node_group") or hasattr(scene, "node_tree")
+
+
+def compositor_of(scene):
+    """The compositor tree the scene uses, or None: what :func:`use_compositor` puts back."""
+    if hasattr(scene, "compositing_node_group"):
+        return scene.compositing_node_group
+    if not has_compositor(scene) or not scene.use_nodes or scene.node_tree is None:
+        return None
+    end = next((n for n in scene.node_tree.nodes if n.get("rs_shows")), None)
+    return _Tree4(scene, end["rs_shows"]) if end is not None else None
+
+
+def use_compositor(scene, tree):
+    """The scene's picture goes through ``tree`` (None: through none)."""
+    if hasattr(scene, "compositing_node_group"):
+        scene.compositing_node_group = tree
+        return
+    if not has_compositor(scene):
+        return
+    if scene.node_tree is not None:
+        for n in [n for n in scene.node_tree.nodes if n.get("rs_shows")]:
+            scene.node_tree.nodes.remove(n)
+        # A File Output node writes whatever tree is in use: only this tree's may, or the quick render of the depth would be written
+        # over the passes the picture left.
+        for n in scene.node_tree.nodes:
+            if n.bl_idname == "CompositorNodeOutputFile":
+                n.mute = tree is None or n.get("rs_tree") != tree.name
+    if tree is None:
+        scene.use_nodes = False
+        return
+    end = scene.node_tree.nodes.new("CompositorNodeComposite")
+    end["rs_shows"] = tree.name
+    out = next(n for n in tree.nodes if n.get("rs_out"))
+    scene.node_tree.links.new(out.outputs[0], end.inputs[0])
+    scene.use_nodes = True
+
+
+def new_compositor(scene, name):
+    """An empty compositor tree, not in use yet: ``(tree, out)``, ``out`` the node whose first input is the picture."""
+    if hasattr(scene, "compositing_node_group"):
+        ng = bpy.data.node_groups.new(name, "CompositorNodeTree")
+        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        return ng, ng.nodes.new("NodeGroupOutput")
+    used = scene.use_nodes
+    scene.use_nodes = True                               # the first time it makes the tree, with nodes nobody asked for
+    for n in [n for n in scene.node_tree.nodes if not n.get("rs_tree") and not n.get("rs_shows")]:
+        scene.node_tree.nodes.remove(n)
+    scene.use_nodes = used
+    tree = _Tree4(scene, name)
+    for n in list(tree):                                 # left by one of the same name
+        tree.remove(n)
+    out = tree.new("NodeReroute")
+    out["rs_out"] = True
+    return tree, out
+
+
+def remove_compositor(scene, tree):
+    if hasattr(scene, "compositing_node_group"):
+        bpy.data.node_groups.remove(tree)
+        return
+    now = compositor_of(scene)
+    if now is not None and now.name == tree.name:
+        use_compositor(scene, None)
+    for n in list(tree):
+        tree.remove(n)
+
+
+def write_sockets(scene, tree, folder, stem, outs):
+    """Has the render write each of ``outs`` (``[(key, socket)]``) as a 32-bit EXR in ``folder``: ``{key: path}``."""
+    fo = tree.nodes.new("CompositorNodeOutputFile")
+    files = {}
+    if hasattr(fo, "file_output_items"):
+        fo.directory, fo.file_name = folder, stem
+        fo.format.media_type, fo.format.file_format, fo.format.color_depth = "IMAGE", "OPEN_EXR", "32"
+        fo.format.color_mode = "RGBA"
+        while len(fo.file_output_items):
+            fo.file_output_items.remove(fo.file_output_items[0])
+        for key, _sock in outs:
+            fo.file_output_items.new("RGBA", key)
+            files[key] = os.path.join(folder, stem + key + ".exr")
+    else:                                                # 4.x: it always adds the frame's number to the name
+        fo.base_path = folder
+        fo.format.file_format, fo.format.color_depth, fo.format.color_mode = "OPEN_EXR", "32", "RGBA"
+        fo.file_slots.clear()
+        for key, _sock in outs:
+            fo.file_slots.new(stem + key)
+            files[key] = os.path.join(folder, f"{stem}{key}{scene.frame_current:04d}.exr")
+    for k, (_key, sock) in enumerate(outs):
+        tree.links.new(sock, fo.inputs[k])
+    for path in files.values():
+        if os.path.exists(path):
+            os.remove(path)
+    return files
+
+
+# ---- what was asked for and could not be made --------------------------------------------
+
+#: The effects the scene's compositor was asked for and this Blender could not do (said again with each final picture).
+_EFFECTS_LOST = []
+
+
+def lost(what, why=""):
+    """Tells the app that ``what`` was asked for and this picture came out without it: the panel says so when the render ends."""
+    say("not made", what, why)
+
+
+def say_effects_lost():
+    for what, why in _EFFECTS_LOST:
+        lost(what, why)
+
+
 def build_compositor(scene, saturation=1.0, bloom=0.0, vignette=0.0, exposure=0.0, fog=0.0, fog_start=30.0, fog_night=False,
                      ao=0.0, ao_distance=1.0, fog_drawing=None, highlights=0.0):
-    """Render layers → fog → saturation → bloom → vignette → output, in Blender 5's
-    compositor (a node group set as the scene's compositing group). The fog veils what is far with the sky's own light: the
+    """Render layers → fog → saturation → bloom → vignette → output, in the scene's compositor (see above). The fog veils what is far with the sky's own light: the
     mist pass (0 at ``fog_start`` metres, 1 a distance further on) times ``fog`` (0..1) mixes the picture into the fog's colour."""
+    _EFFECTS_LOST.clear()
     if saturation == 1.0 and bloom <= 0.0 and vignette <= 0.0 and fog <= 0.0 and ao <= 0.0 and not fog_drawing and highlights <= 0.0:
         return
-    if not hasattr(scene, "compositing_node_group"):
+    if not has_compositor(scene):
         say("compositor", "unavailable")
+        _EFFECTS_LOST.extend((k, "no compositor") for k, on in (
+            ("saturation", saturation != 1.0), ("bloom", bloom > 0.0), ("vignette", vignette > 0.0), ("fog", fog > 0.0 or fog_drawing),
+            ("occlusion", ao > 0.0), ("highlights", highlights > 0.0)) if on)
         return
-    ng = bpy.data.node_groups.new("IngeTrazo studio", "CompositorNodeTree")
-    ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    ng, out = new_compositor(scene, "IngeTrazo studio")
     nodes, links = ng.nodes, ng.links
+    vl = bpy.context.view_layer                           # the passes first: Blender 5.0's node only has those on when it is made
+    if ao > 0.0:
+        vl.use_pass_ambient_occlusion = vl.use_pass_normal = True
+    if fog > 0.0 or fog_drawing:
+        vl.use_pass_mist = True
     rl = nodes.new("CompositorNodeRLayers")
-    out = nodes.new("NodeGroupOutput")
     cur = rl.outputs["Image"]
     if ao > 0.0:                                          # the ambient occlusion pass darkens the picture where it is 0
-        vl = bpy.context.view_layer
-        vl.use_pass_ambient_occlusion = True
         w = scene.world
         if w is not None and hasattr(w, "light_settings"):
             w.light_settings.distance = max(0.05, float(ao_distance))
-        aop = rl.outputs.get("Ambient Occlusion")
+        aop = render_pass(rl, "Ambient Occlusion")
         if aop is not None:
             mx = nodes.new("ShaderNodeMix")
             mx.data_type = "RGBA"
@@ -2987,12 +3187,41 @@ def build_compositor(scene, saturation=1.0, bloom=0.0, vignette=0.0, exposure=0.
             mx.inputs["Factor"].default_value = max(0.0, min(1.0, float(ao)))
             links.new(cur, mx.inputs["A"])
             links.new(aop, mx.inputs["B"])
+            parts = nodes.new("CompositorNodeSeparateColor")          # the pass is 0 in the sky, which would come out black (nor has the
+            links.new(rl.outputs["Normal"], parts.inputs[0])          # sky a normal: the sum of its sides is 0)
+            solid = None
+            for side in parts.outputs[:3]:
+                size = nodes.new("ShaderNodeMath")
+                size.operation = "ABSOLUTE"
+                links.new(side, size.inputs[0])
+                if solid is None:
+                    solid = size
+                    continue
+                both = nodes.new("ShaderNodeMath")
+                both.operation = "ADD"
+                links.new(solid.outputs[0], both.inputs[0])
+                links.new(size.outputs[0], both.inputs[1])
+                solid = both
+            seen = nodes.new("ShaderNodeMath")
+            seen.operation = "GREATER_THAN"
+            seen.inputs[1].default_value = 0.1
+            links.new(solid.outputs[0], seen.inputs[0])
+            inner = nodes.new("CompositorNodeDilateErode")            # nor where a pixel is part sky: a dark line round the model
+            if inner.inputs.get("Size") is not None:
+                inner.inputs["Size"].default_value = -2
+            else:                                                     # before 4.5: a setting, not a socket
+                inner.distance = -2
+            links.new(seen.outputs[0], inner.inputs[0])
+            amount = nodes.new("ShaderNodeMath")
+            amount.operation = "MULTIPLY"
+            amount.inputs[1].default_value = max(0.0, min(1.0, float(ao)))
+            links.new(inner.outputs[0], amount.inputs[0])
+            links.new(amount.outputs[0], mx.inputs["Factor"])
             cur = mx.outputs["Result"]
         else:
             say("occlusion", "unavailable (no AO pass)")
+            _EFFECTS_LOST.append(("occlusion", "no AO pass"))
     if fog > 0.0:
-        vl = bpy.context.view_layer
-        vl.use_pass_mist = True
         w = scene.world
         if w is not None:
             w.mist_settings.start = max(0.0, float(fog_start))
@@ -3011,12 +3240,12 @@ def build_compositor(scene, saturation=1.0, bloom=0.0, vignette=0.0, exposure=0.
             links.new(amount.outputs[0], fx.inputs["Factor"])
             links.new(cur, fx.inputs["A"])
             cur = fx.outputs["Result"]
+        else:
+            _EFFECTS_LOST.append(("fog", "no mist pass"))
     if fog_drawing:
         # The drawing's fog (IngeTrazo's Styles): the same axial fade as its 3D view, smoothstep(start, start + thickness, depth) towards the fog's
         # colour (or the sky's light near the horizon when it is the background's). The mist pass is the depth along the camera's axis, 0 at
         # ``start``, 1 a ``thickness`` further on.
-        vl = bpy.context.view_layer
-        vl.use_pass_mist = True
         w = scene.world
         if w is not None:
             w.mist_settings.start = max(0.0, float(fog_drawing.get("start", 10.0)))
@@ -3046,6 +3275,8 @@ def build_compositor(scene, saturation=1.0, bloom=0.0, vignette=0.0, exposure=0.
             links.new(cur, fx.inputs["A"])
             cur = fx.outputs["Result"]
             say("drawing's fog", f"from {fog_drawing.get('start')} m, {fog_drawing.get('thickness')} m thick")
+        else:
+            _EFFECTS_LOST.append(("fog", "no mist pass"))
     if highlights > 0.0:
         cur = _compress_highlights(nodes, links, cur, float(highlights), float(exposure))
     if saturation != 1.0:
@@ -3069,25 +3300,16 @@ def build_compositor(scene, saturation=1.0, bloom=0.0, vignette=0.0, exposure=0.
                     sock.default_value = value
                 except (TypeError, ValueError):
                     pass
-        links.new(cur, gl.inputs["Image"])
-        cur = gl.outputs["Image"]
+        if gl.inputs.get("Type") is None and not _glare_4(gl, threshold, float(bloom)):
+            nodes.remove(gl)
+            _EFFECTS_LOST.append(("bloom", "no such glare in this Blender"))
+        else:
+            links.new(cur, gl.inputs["Image"])
+            cur = gl.outputs["Image"]
     if vignette > 0.0:
         el = nodes.new("CompositorNodeEllipseMask")
-        for name, value in (("Size", (1.35, 1.35)), ("Width", 1.35), ("Height", 1.35)):
-            sock = el.inputs.get(name)
-            if sock is not None:
-                try:
-                    sock.default_value = value
-                except (TypeError, ValueError):
-                    pass
         bl = nodes.new("CompositorNodeBlur")
-        for name, value in (("Size", (300.0, 300.0)), ("Size X", 300), ("Size Y", 300)):
-            sock = bl.inputs.get(name)
-            if sock is not None:
-                try:
-                    sock.default_value = value
-                except (TypeError, ValueError):
-                    pass
+        el["rs_vignette"] = bl["rs_vignette"] = True      # (sized for the picture's shape by fit_vignette)
         links.new(el.outputs[0], bl.inputs["Image"])
         # Image × blurred ellipse, by ``vignette``: darker towards the corners.
         mix = nodes.new("ShaderNodeMix")
@@ -3098,10 +3320,58 @@ def build_compositor(scene, saturation=1.0, bloom=0.0, vignette=0.0, exposure=0.
         links.new(bl.outputs["Image"], mix.inputs["B"])
         cur = mix.outputs["Result"]
     links.new(cur, out.inputs[0])
-    scene.compositing_node_group = ng
+    use_compositor(scene, ng)
     if hasattr(scene.render, "use_compositing"):
         scene.render.use_compositing = True
     say("compositor", f"saturation {saturation} bloom {bloom} vignette {vignette} highlights {highlights:g}", f"fog {fog:g} from {fog_start:g} m" if fog > 0 else "", f"occlusion {ao:g} reach {ao_distance:g} m" if ao > 0 else "")
+
+
+def vignette_sizes(width, height, panorama=False):
+    """The vignette's ellipse (both sides in picture widths) and its blur (pixels) for a picture: ``((w, h), (x, y))``. Lying or square
+    it follows the picture's shape, so only the corners darken and the middle stays as it is. A panorama has no corners to darken."""
+    if height > width or panorama:
+        return (1.35, 1.35), (300.0, 300.0)
+    return (1.25, 1.25 * height / width), (0.45 * width, 0.45 * height)
+
+
+def fit_vignette(scene):
+    """The vignette of the compositor in use made to fit the picture about to be rendered (the live view changes its shape)."""
+    tree = compositor_of(scene)
+    mine = [n for n in tree.nodes if n.get("rs_vignette")] if tree is not None else []
+    if not mine:
+        return
+    r = scene.render
+    k = r.resolution_percentage / 100.0
+    cam = scene.camera
+    (ew, eh), (bx, by) = vignette_sizes(max(1.0, r.resolution_x * k), max(1.0, r.resolution_y * k),
+                                        cam is not None and cam.type == "CAMERA" and cam.data.type == "PANO")
+    for n in mine:
+        mask = n.bl_idname == "CompositorNodeEllipseMask"
+        x, y = (ew, eh) if mask else (bx, by)
+        size = n.inputs.get("Size")
+        if size is not None and size.type == "VECTOR":
+            size.default_value = (x, y)
+        elif mask:                                       # before 4.5: settings, not sockets
+            n.mask_width, n.mask_height = x, y
+        else:                                            # before 4.5 the blur's «Size» socket is a factor
+            if size is not None:
+                size.default_value = 1.0
+            n.size_x, n.size_y = int(x), int(y)
+
+
+def _glare_4(gl, threshold, strength):
+    """The glare node of 4.x as a bloom: its kind and quality are settings there (in 5 they are sockets), and before 4.4 so is the rest.
+    False when that Blender has no bloom."""
+    try:
+        gl.glare_type = "BLOOM"
+        gl.quality = "HIGH"
+    except (AttributeError, TypeError):
+        return False
+    if gl.inputs.get("Strength") is None:
+        gl.threshold = threshold
+        gl.mix = strength - 1.0                          # -1: the picture alone; 0: with all the glare added
+        gl.size = 8                                      # 2 ** (size - 9) of the picture: the nearest to 0.55
+    return True
 
 
 #: «Highlights»: where the compression starts and how far it reaches, in the light as the view shows it (after its exposure;
@@ -3961,8 +4231,7 @@ def _expose(scene, job):
         core["set_samples"](scene, int(job.get("samples", 64)))
     else:
         scene.view_settings.exposure = float(job.get("exposure", -0.6)) + float(st.get("exposure_bias", 0.0))
-    if hasattr(scene, "compositing_node_group"):          # the one made before goes (build_compositor makes it anew)
-        scene.compositing_node_group = None
+    use_compositor(scene, None)                           # the one made before goes (build_compositor makes it anew)
     for g in [g for g in bpy.data.node_groups if g.name.startswith("IngeTrazo studio")]:
         bpy.data.node_groups.remove(g)
     build_compositor(scene, float(st.get("saturation", 1.0)), float(st.get("bloom", 0.0)),
@@ -4507,6 +4776,8 @@ def serve(scene, figures):
         say("rendering", w, "x", h)
         held = capture_light(scene, req["output"], req.get("psd_parts") or ("light",)) if req.get("final") and req.get("psd_layers") else None
         render_styled(scene, _STATE.get("style"), req["output"], req.get("lines"))
+        if req.get("final"):
+            say_effects_lost()
         want_depth = bool(req.get("depth")) and not is_xray(_STATE.get("style"))        # (in the X-ray everything is glass: no depth to retouch)
         if req.get("final") and (want_depth or req.get("keep_materials") or req.get("keep_light")):
             save_depth(scene, req["output"], want_depth, bool(req.get("keep_materials")), bool(req.get("keep_light")), held)
@@ -4598,8 +4869,8 @@ def _calibrate_lux(scene):
                 for link in list(n.inputs["Strength"].links):     # IngeTrazo's day sky drives it
                     scene.world.node_tree.links.remove(link)
                 n.inputs["Strength"].default_value = sun_w / 1000.0 * 1.0
-    if hasattr(scene, "compositing_node_group"):
-        scene.compositing_node_group = None
+    use_compositor(scene, None)
+    _EFFECTS_LOST.clear()
     scene.view_settings.view_transform = "Standard"
     try:
         scene.view_settings.look = "None"
@@ -4934,8 +5205,7 @@ def shadow_mask(scene, path):
     keep_view = (vs.view_transform, vs.exposure)
     keep_look = vs.look
     keep_world = scene.world
-    has_comp = hasattr(scene, "compositing_node_group")
-    keep_comp = scene.compositing_node_group if has_comp else None
+    keep_comp = compositor_of(scene)
     hidden = [ob for ob in bpy.data.objects if ob.type == "LIGHT" and ob not in suns and not ob.hide_render]
     tmp = path + ".shadows.png"
     swapped = None
@@ -4954,8 +5224,7 @@ def shadow_mask(scene, path):
         for ob in hidden:
             ob.hide_render = True
         scene.world = None
-        if has_comp:
-            scene.compositing_node_group = None
+        use_compositor(scene, None)
         vs.view_transform = "Standard"
         try:
             vs.look = "None"
@@ -4993,8 +5262,7 @@ def shadow_mask(scene, path):
             cycles.samples = keep_samples
             cycles.max_bounces = keep_bounces
         scene.world = keep_world
-        if has_comp:
-            scene.compositing_node_group = keep_comp
+        use_compositor(scene, keep_comp)
         vs.view_transform, vs.exposure = keep_view
         try:
             vs.look = keep_look
@@ -5355,6 +5623,7 @@ def render_styled(scene, style, path, lines=None):
     """Render the scene to ``path`` (a PNG) and make the style's picture of it: the lux colours, the paper behind, the
     watercolour, the shadows painted. ``lines``: the line layer to lay over it (see overlay_lines). With none of these it is the
     plain render."""
+    fit_vignette(scene)
     parts = style_parts(style)
     lux = parts["surface"] == "lux"
     paper = parts["paper_sky"] and not lux
@@ -5462,6 +5731,7 @@ def expert_open(scene, job):
     """Expert mode: the scene is built and left open for the person to work in (Blender runs with its window):
     the model, materials, sky, lights, camera and engine of the final render, no picture made. Its pictures are
     packed in the file, which is saved first (job «blend») so it can be opened again."""
+    fit_vignette(scene)
     try:
         bpy.ops.file.pack_all()
     except Exception as exc:  # noqa: BLE001 - a picture that cannot be packed stays a link
@@ -5628,18 +5898,17 @@ def _render_depth(scene):
     r = scene.render
     vl = bpy.context.view_layer
     keep = (r.filepath, r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode,
-            getattr(r, "use_compositing", None), getattr(scene, "compositing_node_group", None), vl.use_pass_z,
+            getattr(r, "use_compositing", None), compositor_of(scene), vl.use_pass_z,
             scene.view_settings.view_transform)
     tmp = os.path.join(os.path.dirname(r.filepath) or HERE, "_depth.exr")
     samples = (getattr(scene.eevee, "taa_render_samples", None), getattr(getattr(scene, "cycles", None), "samples", None))
     denoise = getattr(getattr(scene, "cycles", None), "use_denoising", None)      # one sample is not worth denoising (15 s at 4000 px)
-    ng = bpy.data.node_groups.new("IngeTrazo depth", "CompositorNodeTree")
+    ng, out = new_compositor(scene, "IngeTrazo depth")
     try:
-        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-        rl, out = ng.nodes.new("CompositorNodeRLayers"), ng.nodes.new("NodeGroupOutput")
+        rl = ng.nodes.new("CompositorNodeRLayers")
         vl.use_pass_z = True
         ng.links.new(rl.outputs["Depth"], out.inputs[0])
-        scene.compositing_node_group = ng
+        use_compositor(scene, ng)
         r.use_compositing = True
         r.image_settings.file_format = "OPEN_EXR"
         r.image_settings.color_depth = "32"
@@ -5657,14 +5926,15 @@ def _render_depth(scene):
         return arr
     finally:
         (r.filepath, r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode, r.use_compositing,
-         scene.compositing_node_group, vl.use_pass_z, scene.view_settings.view_transform) = keep
+         comp, vl.use_pass_z, scene.view_settings.view_transform) = keep
+        use_compositor(scene, comp)
         if samples[0] is not None:
             scene.eevee.taa_render_samples = samples[0]
         if samples[1] is not None:
             scene.cycles.samples = samples[1]
         if denoise is not None:
             scene.cycles.use_denoising = denoise
-        bpy.data.node_groups.remove(ng)
+        remove_compositor(scene, ng)
 
 
 def _material_order():
@@ -5688,22 +5958,21 @@ def _render_depth_ids(scene):
     r = scene.render
     vl = bpy.context.view_layer
     keep = (r.filepath, r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode,
-            getattr(r, "use_compositing", None), getattr(scene, "compositing_node_group", None), vl.use_pass_z,
+            getattr(r, "use_compositing", None), compositor_of(scene), vl.use_pass_z,
             vl.use_pass_material_index, scene.view_settings.view_transform, scene.cycles.samples, scene.cycles.use_denoising)
     indexes = [(m, m.pass_index) for m in order]
     tmp = os.path.join(os.path.dirname(r.filepath) or HERE, "_depth.exr")
-    ng = bpy.data.node_groups.new("IngeTrazo depth", "CompositorNodeTree")
+    ng, out = new_compositor(scene, "IngeTrazo depth")
     try:
-        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-        rl, out, comb = ng.nodes.new("CompositorNodeRLayers"), ng.nodes.new("NodeGroupOutput"), ng.nodes.new("CompositorNodeCombineColor")
+        rl, comb = ng.nodes.new("CompositorNodeRLayers"), ng.nodes.new("CompositorNodeCombineColor")
         vl.use_pass_z = True
         vl.use_pass_material_index = True
         for number, mat in enumerate(order, 1):
             mat.pass_index = number
         ng.links.new(rl.outputs["Depth"], comb.inputs["Red"])
-        ng.links.new(rl.outputs["Material Index"], comb.inputs["Green"])
+        ng.links.new(render_pass(rl, "Material Index"), comb.inputs["Green"])
         ng.links.new(comb.outputs[0], out.inputs[0])
-        scene.compositing_node_group = ng
+        use_compositor(scene, ng)
         r.use_compositing = True
         r.image_settings.file_format = "OPEN_EXR"
         r.image_settings.color_depth = "32"
@@ -5725,9 +5994,10 @@ def _render_depth_ids(scene):
         for m, i in indexes:
             m.pass_index = i
         (r.filepath, r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode, r.use_compositing,
-         scene.compositing_node_group, vl.use_pass_z, vl.use_pass_material_index, scene.view_settings.view_transform,
+         comp, vl.use_pass_z, vl.use_pass_material_index, scene.view_settings.view_transform,
          scene.cycles.samples, scene.cycles.use_denoising) = keep
-        bpy.data.node_groups.remove(ng)
+        use_compositor(scene, comp)
+        remove_compositor(scene, ng)
 
 
 #: …and for the layers of a PSD: the glass, the ambient occlusion and the depth besides.
@@ -5744,7 +6014,7 @@ def _light_shares(nodes, links, rl, more=False):
     apart (its diffuse light is all red). ``more``: also the shares of glass (red, Cycles only) and of emission (green), taken from the same
     total (which then has the glass in it), returned as a second socket: ``(shares, more_shares)``."""
     def pas(name):
-        return rl.outputs.get(name)
+        return render_pass(rl, name)
 
     def mix(a, b, op):
         m = nodes.new("ShaderNodeMix")
@@ -5807,7 +6077,7 @@ def capture_light(scene, png, parts=("light",)):
     :func:`save_layers` needs no second render. The shares' nodes go into the scene's compositor (a plain one is made when it has none) with
     a File Output node. Returns what :func:`release_light` needs, or None (an older Blender, a failure): the layers then have a render of
     their own."""
-    if not hasattr(scene, "compositing_node_group"):
+    if not has_compositor(scene):
         return None
     parts = tuple(parts or ())
     if not {"light", "occlusion", "depth"} & set(parts):
@@ -5815,14 +6085,14 @@ def capture_light(scene, png, parts=("light",)):
     r = scene.render
     vl = bpy.context.view_layer
     held = {"scene": scene, "dir": os.path.dirname(os.path.abspath(png)), "name": "_light_", "added": [], "own": None,
-            "use": getattr(r, "use_compositing", None), "group": scene.compositing_node_group, "files": {},
+            "use": getattr(r, "use_compositing", None), "group": compositor_of(scene), "files": {},
             "passes": {a: getattr(vl, "use_pass_" + a, None) for a in LIGHT_PASSES + LAYER_PASSES_MORE}}
     try:
-        ng = scene.compositing_node_group
+        ng = held["group"]
         if ng is None:
-            ng = held["own"] = bpy.data.node_groups.new("IngeTrazo layers", "CompositorNodeTree")
-            ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-            rl0, out0 = ng.nodes.new("CompositorNodeRLayers"), ng.nodes.new("NodeGroupOutput")
+            ng, out0 = new_compositor(scene, "IngeTrazo layers")
+            held["own"] = ng
+            rl0 = ng.nodes.new("CompositorNodeRLayers")
             ng.links.new(rl0.outputs["Image"], out0.inputs[0])
         before = set(ng.nodes)
         for a in LIGHT_PASSES + LAYER_PASSES_MORE:
@@ -5834,22 +6104,11 @@ def capture_light(scene, png, parts=("light",)):
             share, more = _light_shares(ng.nodes, ng.links, rl, more=True)
             outs += [("share", share), ("more", more)]
         for key, name, part in (("ao", "Ambient Occlusion", "occlusion"), ("depth", "Depth", "depth")):
-            if part in parts and rl.outputs.get(name) is not None:
-                outs.append((key, rl.outputs[name]))
-        fo = ng.nodes.new("CompositorNodeOutputFile")
-        fo.directory, fo.file_name = held["dir"], held["name"]
-        fo.format.media_type, fo.format.file_format, fo.format.color_depth = "IMAGE", "OPEN_EXR", "32"
-        fo.format.color_mode = "RGBA"
-        while len(fo.file_output_items):
-            fo.file_output_items.remove(fo.file_output_items[0])
-        for k, (key, sock) in enumerate(outs):
-            fo.file_output_items.new("RGBA", key)
-            ng.links.new(sock, fo.inputs[k])
-            held["files"][key] = os.path.join(held["dir"], held["name"] + key + ".exr")
-            if os.path.exists(held["files"][key]):
-                os.remove(held["files"][key])
+            if part in parts and render_pass(rl, name) is not None:
+                outs.append((key, render_pass(rl, name)))
+        held["files"] = write_sockets(scene, ng, held["dir"], held["name"], outs)
         held["ng"], held["added"] = ng, [n for n in ng.nodes if n not in before]
-        scene.compositing_node_group = ng
+        use_compositor(scene, ng)
         if hasattr(r, "use_compositing"):
             r.use_compositing = True
         return held
@@ -5873,11 +6132,11 @@ def release_light(held):
                     ng.nodes.remove(n)
                 except (ReferenceError, RuntimeError):
                     pass
-        scene.compositing_node_group = held["group"]
+        use_compositor(scene, held["group"])
         if held["use"] is not None:
             r.use_compositing = held["use"]
         if held["own"] is not None:
-            bpy.data.node_groups.remove(held["own"])
+            remove_compositor(scene, held["own"])
         for a, v in held["passes"].items():
             if v is not None:
                 setattr(vl, "use_pass_" + a, v)
@@ -5902,24 +6161,23 @@ def _render_light(scene, full=False):
     r = scene.render
     vl = bpy.context.view_layer
     keep = (r.filepath, r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode,
-            getattr(r, "use_compositing", None), getattr(scene, "compositing_node_group", None), r.resolution_percentage,
+            getattr(r, "use_compositing", None), compositor_of(scene), r.resolution_percentage,
             {a: getattr(vl, "use_pass_" + a, None) for a in LIGHT_PASSES})
     tmp = os.path.join(os.path.dirname(r.filepath) or HERE, "_light.exr")
     samples = (getattr(scene.eevee, "taa_render_samples", None), getattr(getattr(scene, "cycles", None), "samples", None))
     denoise = getattr(getattr(scene, "cycles", None), "use_denoising", None)      # a few samples are noisy: the shares are denoised
-    ng = bpy.data.node_groups.new("IngeTrazo light", "CompositorNodeTree")
+    ng, out = new_compositor(scene, "IngeTrazo light")
     try:
         if denoise is not None:
             scene.cycles.use_denoising = True
         for a in LIGHT_PASSES:
             if getattr(vl, "use_pass_" + a, None) is not None:
                 setattr(vl, "use_pass_" + a, True)
-        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
         nodes, links = ng.nodes, ng.links
-        rl, out = nodes.new("CompositorNodeRLayers"), nodes.new("NodeGroupOutput")
+        rl = nodes.new("CompositorNodeRLayers")
 
         links.new(_light_shares(nodes, links, rl), out.inputs[0])
-        scene.compositing_node_group = ng
+        use_compositor(scene, ng)
         r.use_compositing = True
         r.resolution_percentage = 100 if full else 50
         r.image_settings.file_format = "OPEN_EXR"
@@ -5940,7 +6198,8 @@ def _render_light(scene, full=False):
         return arr
     finally:
         (r.filepath, r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode, r.use_compositing,
-         scene.compositing_node_group, r.resolution_percentage, passes) = keep
+         comp, r.resolution_percentage, passes) = keep
+        use_compositor(scene, comp)
         for a, v in passes.items():
             if v is not None:
                 setattr(vl, "use_pass_" + a, v)
@@ -5950,7 +6209,7 @@ def _render_light(scene, full=False):
             scene.cycles.samples = samples[1]
         if denoise is not None:
             scene.cycles.use_denoising = denoise
-        bpy.data.node_groups.remove(ng)
+        remove_compositor(scene, ng)
 
 
 def _render_ids(scene):
@@ -6167,7 +6426,11 @@ def save_layers(scene, png, names=None, held=None, parts=("light",)):
             shares = _render_light(scene, full=True)
             if shares.shape[:2] != pic.shape[:2]:
                 say("layers failed: size", shares.shape[:2], pic.shape[:2])
+                lost("psd")
                 return
+        for part, key, got in (("occlusion", "occlusion", ao), ("depth", "distances", depth)):
+            if part in parts and got is None:
+                lost(key, "no layer of it in the PSD")
         H, W = pic.shape[:2]
         rgb = np.clip(pic[..., :3], 0.0, 1.0)
         has_alpha = pic.shape[2] == 4 and float(pic[..., 3].min()) < 0.999
@@ -6218,6 +6481,7 @@ def save_layers(scene, png, names=None, held=None, parts=("light",)):
                 got = _render_ids(scene)
             except Exception as exc:  # noqa: BLE001 - no masks
                 say("layers: materials failed", exc)
+                lost("materials", "no masks of them in the PSD")
         if got is not None and got[0].shape == (H, W):
             ids, mats = got
             counts = np.bincount(np.clip(ids, 0, len(mats)).ravel(), minlength=len(mats) + 1)
@@ -6233,6 +6497,7 @@ def save_layers(scene, png, names=None, held=None, parts=("light",)):
         say("layers", os.path.splitext(png)[0] + ".psd", len(layers), "layers")
     except Exception as exc:  # noqa: BLE001 - the picture is done; only the layers are lost
         say("layers failed", exc)
+        lost("psd")
     finally:
         r.resolution_percentage = keep
         release_light(held)
@@ -6333,6 +6598,7 @@ def save_depth(scene, png, distances=True, materials=True, light=False, held=Non
                 got = _render_ids(scene)
             except Exception as exc:  # noqa: BLE001 - the distances are kept without the materials
                 say("materials failed", exc)
+                lost("materials")
                 got = None
         if got is not None:
             arrays["ids"], arrays["names"] = got[0], np.array(got[1])
@@ -6353,12 +6619,16 @@ def save_depth(scene, png, distances=True, materials=True, light=False, held=Non
                 arrays["light"] = mine if mine is not None else (_render_light(scene) * 255.0 + 0.5).astype(np.uint8)
             except Exception as exc:  # noqa: BLE001 - the rest is kept without the light
                 say("light failed", exc)
+                lost("light")
         if not arrays:
             return
         np.savez_compressed(depth_file(png), **arrays)
         say("depth", depth_file(png), "with glass" if "solid" in arrays else "", "materials %d" % len(arrays["names"]) if "names" in arrays else "")
     except Exception as exc:  # noqa: BLE001 - the picture is done; only its distance retouches are lost
         say("depth failed", exc)
+        for what, asked in (("distances", distances), ("materials", materials), ("light", light)):
+            if asked:
+                lost(what)
     finally:
         r.resolution_percentage = keep
 
@@ -6398,6 +6668,7 @@ def main():
             set_panorama(scene, out["projection"], float(out.get("angle", 180.0)), w / max(1.0, float(h)))
         except Exception as exc:                   # never lose the render over it
             say("panorama failed", exc)
+            lost("panorama")
     if out.get("transparent"):
         # The sky left transparent — only now: the exposure was measured with it.
         scene.render.film_transparent = True
@@ -6411,6 +6682,7 @@ def main():
               or (made["surface"] != "lux" and (textured(fine_of(scene)) or outline_of(scene) is not None)))
     held = capture_light(scene, job["output"], st_main.get("psd_parts") or ("light",)) if st_main.get("psd_layers") else None
     render_styled(scene, st_main.get("style"), job["output"], lines)
+    say_effects_lost()
     want_depth = bool(st_main.get("depth")) and not is_xray(st_main.get("style"))      # (in the X-ray everything is glass: no depth to retouch)
     if want_depth or st_main.get("keep_materials") or st_main.get("keep_light"):
         save_depth(scene, job["output"], want_depth, bool(st_main.get("keep_materials")), bool(st_main.get("keep_light")), held)

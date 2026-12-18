@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "{frames} إطارًا للتصيير بدقة {width} × {height}، {engine}، الجودة: {quality}.",
 "Quicker with: {ways}.": "أسرع مع: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "إذا ألغيت، تُحفظ الإطارات المُصيَّرة ويُعاد استخدامها إن لم يتغير شيء.",
-"Measuring how long it will take: frame {i} of {total}…": "جارٍ قياس المدة: الإطار {i} من {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "جارٍ قياس المدة: الإطار {i} من {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "بدون: {what}. لم يتمكن Blender من إنشائه (التفاصيل في السجل).",
+"Download Blender (about {mb} MB)": "تنزيل Blender (حوالي {mb} ميغابايت)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "ينزّل Blender الرسمي من blender.org إلى مجلد IngeTrazo الخاص. لا يُثبَّت أي شيء على نظامك.",
+"Connecting to blender.org…": "جارٍ الاتصال بـ blender.org…",
+"Unpacking Blender…": "جارٍ فك ضغط Blender…",
+"Downloading Blender…": "جارٍ تنزيل Blender…",
+"Blender is ready.": "Blender جاهز.",
+"Download cancelled.": "أُلغي التنزيل.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Blender (مجاني) يصنع الصور. اضغط تنزيل وسيجلبه IngeTrazo لك، أو إن كان لديك Blender 4.2 أو أحدث فاختر برنامجه.",
+"Download Blender from blender.org": "تنزيل Blender من blender.org",
+"No Blender found": "لم يُعثر على Blender",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "برنامج Blender الذي يصنع الصور. يستخدم تبويب العرض في IngeTrazo البرنامج نفسه. اكتب مسارًا واضغط Enter، أو استخدم زر المجلد."
 }

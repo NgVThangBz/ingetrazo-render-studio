@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "ຕ້ອງເຣນເດີ {frames} ເຟຣມ ທີ່ {width} × {height}, {engine}, ຄຸນນະພາບ: {quality}.",
 "Quicker with: {ways}.": "ໄວຂຶ້ນດ້ວຍ: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "ຖ້າຍົກເລີກ, ເຟຣມທີ່ເຣນເດີແລ້ວຈະຖືກເກັບໄວ້ ແລະ ໃຊ້ອີກຖ້າບໍ່ມີຫຍັງປ່ຽນ.",
-"Measuring how long it will take: frame {i} of {total}…": "ກຳລັງວັດເວລາ: ເຟຣມ {i} ຈາກ {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "ກຳລັງວັດເວລາ: ເຟຣມ {i} ຈາກ {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "ບໍ່ມີ: {what}. Blender ສ້າງບໍ່ໄດ້ (ລາຍລະອຽດໃນບັນທຶກ).",
+"Download Blender (about {mb} MB)": "ດາວໂຫຼດ Blender (ປະມານ {mb} MB)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "ດາວໂຫຼດ Blender ທາງການຈາກ blender.org ໄປໃສ່ໂຟນເດີຂອງ IngeTrazo. ບໍ່ມີຫຍັງຖືກຕິດຕັ້ງໃນລະບົບຂອງທ່ານ.",
+"Connecting to blender.org…": "ກຳລັງເຊື່ອມຕໍ່ກັບ blender.org…",
+"Unpacking Blender…": "ກຳລັງແຕກໄຟລ໌ Blender…",
+"Downloading Blender…": "ກຳລັງດາວໂຫຼດ Blender…",
+"Blender is ready.": "Blender ພ້ອມແລ້ວ.",
+"Download cancelled.": "ຍົກເລີກການດາວໂຫຼດແລ້ວ.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Blender (ຟຣີ) ເຮັດຮູບພາບ. ກົດ ດາວໂຫຼດ ແລ້ວ IngeTrazo ຈະເອົາມາໃຫ້, ຫຼື ຖ້າທ່ານມີ Blender 4.2 ຫຼື ໃໝ່ກວ່າແລ້ວ, ເລືອກໂປຣແກຣມຂອງມັນ.",
+"Download Blender from blender.org": "ດາວໂຫຼດ Blender ຈາກ blender.org",
+"No Blender found": "ບໍ່ພົບ Blender",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "ໂປຣແກຣມ Blender ທີ່ເຮັດຮູບພາບ. ແຖບ Render ຂອງ IngeTrazo ໃຊ້ອັນດຽວກັນ. ພິມເສັ້ນທາງແລ້ວກົດ Enter, ຫຼື ໃຊ້ປຸ່ມໂຟນເດີ."
 }

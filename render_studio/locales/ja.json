@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "レンダリングするフレーム: {frames}、{width} × {height}、{engine}、品質: {quality}。",
 "Quicker with: {ways}.": "速くする方法: {ways}。",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "キャンセルしても、レンダリング済みのフレームは保持され、何も変えなければ再利用されます。",
-"Measuring how long it will take: frame {i} of {total}…": "所要時間を計測中: フレーム {i}/{total}…"
+"Measuring how long it will take: frame {i} of {total}…": "所要時間を計測中: フレーム {i}/{total}…",
+"Without: {what}. Blender could not make it (details in the log).": "次のものはありません: {what}。Blender で作成できませんでした(詳細はログ)。",
+"Download Blender (about {mb} MB)": "Blender をダウンロード（約 {mb} MB）",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "blender.org から公式の Blender を IngeTrazo 専用のフォルダーにダウンロードします。システムには何もインストールされません。",
+"Connecting to blender.org…": "blender.org に接続しています…",
+"Unpacking Blender…": "Blender を展開しています…",
+"Downloading Blender…": "Blender をダウンロードしています…",
+"Blender is ready.": "Blender の準備ができました。",
+"Download cancelled.": "ダウンロードを取り消しました。",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "画像は Blender（無料）で作ります。「ダウンロード」を押すと IngeTrazo が入手します。Blender 4.2 以降をお持ちなら、そのプログラムを選んでください。",
+"Download Blender from blender.org": "blender.org から Blender をダウンロード",
+"No Blender found": "Blender が見つかりません",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "画像を作る Blender のプログラム。IngeTrazo のレンダータブも同じものを使います。パスを入力して Enter を押すか、フォルダーボタンを使ってください。"
 }

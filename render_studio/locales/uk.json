@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "Кадрів для рендеру: {frames}, {width} × {height}, {engine}, якість: {quality}.",
 "Quicker with: {ways}.": "Швидше буде так: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "Якщо скасувати, готові кадри зберігаються й використовуються знову, якщо нічого не змінювати.",
-"Measuring how long it will take: frame {i} of {total}…": "Вимірювання часу: кадр {i} з {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "Вимірювання часу: кадр {i} з {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "Без: {what}. Blender не зміг це зробити (подробиці в журналі).",
+"Download Blender (about {mb} MB)": "Завантажити Blender (близько {mb} МБ)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "Завантажує офіційний Blender з blender.org у власну теку IngeTrazo. У систему нічого не встановлюється.",
+"Connecting to blender.org…": "З'єднання з blender.org…",
+"Unpacking Blender…": "Розпакування Blender…",
+"Downloading Blender…": "Завантаження Blender…",
+"Blender is ready.": "Blender готовий.",
+"Download cancelled.": "Завантаження скасовано.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Зображення робить Blender (безкоштовний). Натисніть «Завантажити», і IngeTrazo отримає його, або, якщо у вас уже є Blender 4.2 чи новіший, виберіть його програму.",
+"Download Blender from blender.org": "Завантажити Blender з blender.org",
+"No Blender found": "Blender не знайдено",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Програма Blender, яка робить зображення. Вкладка «Рендер» IngeTrazo використовує ту саму. Введіть шлях і натисніть Enter або скористайтеся кнопкою теки."
 }

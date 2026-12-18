@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "{frames} bingkai untuk dirender pada {width} × {height}, {engine}, kualitas: {quality}.",
 "Quicker with: {ways}.": "Lebih cepat dengan: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "Jika dibatalkan, bingkai yang sudah dirender disimpan dan dipakai lagi bila tidak ada yang diubah.",
-"Measuring how long it will take: frame {i} of {total}…": "Mengukur lamanya: bingkai {i} dari {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "Mengukur lamanya: bingkai {i} dari {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "Tanpa: {what}. Blender tidak dapat membuatnya (rincian di log).",
+"Download Blender (about {mb} MB)": "Unduh Blender (sekitar {mb} MB)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "Mengunduh Blender resmi dari blender.org ke folder IngeTrazo sendiri. Tidak ada yang dipasang di sistem Anda.",
+"Connecting to blender.org…": "Menghubungkan ke blender.org…",
+"Unpacking Blender…": "Mengekstrak Blender…",
+"Downloading Blender…": "Mengunduh Blender…",
+"Blender is ready.": "Blender siap.",
+"Download cancelled.": "Unduhan dibatalkan.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Blender (gratis) membuat gambarnya. Tekan Unduh dan IngeTrazo mengambilkannya untuk Anda, atau jika sudah punya Blender 4.2 atau lebih baru, pilih programnya.",
+"Download Blender from blender.org": "Unduh Blender dari blender.org",
+"No Blender found": "Blender tidak ditemukan",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Program Blender yang membuat gambar. Tab Render IngeTrazo memakai yang sama. Ketik jalur lalu tekan Enter, atau gunakan tombol folder."
 }

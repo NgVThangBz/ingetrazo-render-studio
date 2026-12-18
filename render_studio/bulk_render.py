@@ -91,6 +91,7 @@ class BulkRun(QObject):
         self.done = self.failed = 0
         self.cancelled = False
         self.files = []
+        self.lost = []                        # what some picture came out without (panel.lost_extras)
         self._pending = False
         self._snap = None
         self._base = None
@@ -167,6 +168,7 @@ class BulkRun(QObject):
         else:
             self.done += 1
             self.files.append(self._current)
+            self.lost += [k for k in getattr(self.panel, "last_lost", ()) if k not in self.lost]
         QTimer.singleShot(0, self._next)
 
     def _end(self) -> None:
@@ -242,9 +244,13 @@ class BulkDialog(QDialog):
         self.bar.setValue(self.bar.maximum() if not cancelled else self.bar.value())
         self.close_btn.setText(tr("Close"))
         folder = self.run.folder if self.run is not None else ""
+        lost = ""
+        if self.run is not None and self.run.lost:
+            from .panel import lost_text
+            lost = chr(10) + lost_text(self.run.lost)
         self.status.setText((tr("Cancelled. ") if cancelled else "") +
                             tr("{done} scenes rendered, {failed} failed. Saved in {folder}", done=done, failed=failed,
-                               folder=folder))
+                               folder=folder) + lost)
         self.run = None
 
     def _close_or_cancel(self) -> None:

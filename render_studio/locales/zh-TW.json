@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "需算繪 {frames} 個影格，{width} × {height}，{engine}，品質：{quality}。",
 "Quicker with: {ways}.": "可加快的做法：{ways}。",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "若取消，已算繪的影格會保留，如果沒有任何變更會再次使用。",
-"Measuring how long it will take: frame {i} of {total}…": "正在估算所需時間：第 {i}/{total} 個影格…"
+"Measuring how long it will take: frame {i} of {total}…": "正在估算所需時間：第 {i}/{total} 個影格…",
+"Without: {what}. Blender could not make it (details in the log).": "缺少:{what}。Blender 無法產生(詳情見記錄)。",
+"Download Blender (about {mb} MB)": "下載 Blender（約 {mb} MB）",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "從 blender.org 下載官方 Blender 到 IngeTrazo 自己的資料夾。不會在系統中安裝任何東西。",
+"Connecting to blender.org…": "正在連線至 blender.org…",
+"Unpacking Blender…": "正在解壓縮 Blender…",
+"Downloading Blender…": "正在下載 Blender…",
+"Blender is ready.": "Blender 已就緒。",
+"Download cancelled.": "已取消下載。",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "影像由 Blender（免費）產生。按「下載」，IngeTrazo 會為你取得；如果你已有 Blender 4.2 或更新版本，請選擇它的程式。",
+"Download Blender from blender.org": "從 blender.org 下載 Blender",
+"No Blender found": "找不到 Blender",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "產生影像的 Blender 程式。IngeTrazo 的算圖分頁也使用同一個。輸入路徑並按 Enter，或使用資料夾按鈕。"
 }

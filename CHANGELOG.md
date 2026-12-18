@@ -2,6 +2,16 @@
 
 The newest first. Versions before 0.29.0 are told in the git history and in the release notes on GitHub.
 
+## 0.36.1
+
+- **Blender 4.2 to 4.5** again: the PSD with layers, the retouches by distance, material and light, and the picture effects come out
+  (they only knew Blender 5's compositor). Anything asked for that a picture came out without is said when the render ends, also in a
+  batch render: «Without: PSD, Fog…».
+- **Picture effects:** ambient occlusion no longer turns the sky black; occlusion and fog work with Blender 5.0 too; the vignette follows
+  the picture's shape, so it darkens the corners of landscape pictures, where it barely showed (portrait and 360° are as before).
+- The Blender download link, «No Blender found» and the Expert page are translated.
+- These fixes were made by Marco Sumari in IngeTrazo's included copy (ingelibre/ingetrazo aba2f65c and b8e730b3) and are now in the release.
+
 ## 0.36.0
 
 - **Video** (Output tab): the camera glides from one ticked scene to the next, with the times of IngeTrazo's animation, and Blender renders an MP4. A cancelled video goes on where it was.

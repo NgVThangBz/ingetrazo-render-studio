@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "렌더링할 프레임 {frames}개, {width} × {height}, {engine}, 품질: {quality}.",
 "Quicker with: {ways}.": "더 빠르게 하려면: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "취소해도 렌더링한 프레임은 보관되며, 아무것도 바꾸지 않으면 다시 사용됩니다.",
-"Measuring how long it will take: frame {i} of {total}…": "걸리는 시간 측정 중: 프레임 {i}/{total}…"
+"Measuring how long it will take: frame {i} of {total}…": "걸리는 시간 측정 중: 프레임 {i}/{total}…",
+"Without: {what}. Blender could not make it (details in the log).": "다음 없이 완료: {what}. Blender에서 만들 수 없었습니다(자세한 내용은 로그).",
+"Download Blender (about {mb} MB)": "Blender 다운로드 (약 {mb} MB)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "blender.org에서 공식 Blender를 IngeTrazo 전용 폴더로 내려받습니다. 시스템에는 아무것도 설치되지 않습니다.",
+"Connecting to blender.org…": "blender.org에 연결하는 중…",
+"Unpacking Blender…": "Blender 압축을 푸는 중…",
+"Downloading Blender…": "Blender를 내려받는 중…",
+"Blender is ready.": "Blender가 준비되었습니다.",
+"Download cancelled.": "다운로드를 취소했습니다.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "이미지는 Blender(무료)가 만듭니다. 다운로드를 누르면 IngeTrazo가 받아 오고, 이미 Blender 4.2 이상이 있다면 그 프로그램을 선택하세요.",
+"Download Blender from blender.org": "blender.org에서 Blender 다운로드",
+"No Blender found": "Blender를 찾을 수 없음",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "이미지를 만드는 Blender 프로그램입니다. IngeTrazo의 렌더 탭도 같은 것을 사용합니다. 경로를 입력하고 Enter를 누르거나 폴더 버튼을 사용하세요."
 }

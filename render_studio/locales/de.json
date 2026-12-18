@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "{frames} Bilder zu rendern in {width} × {height}, {engine}, Qualität: {quality}.",
 "Quicker with: {ways}.": "Schneller mit: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "Beim Abbrechen bleiben die gerenderten Bilder erhalten und werden wiederverwendet, wenn nichts geändert wird.",
-"Measuring how long it will take: frame {i} of {total}…": "Dauer wird gemessen: Bild {i} von {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "Dauer wird gemessen: Bild {i} von {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "Ohne: {what}. Blender konnte es nicht erstellen (Details im Protokoll).",
+"Download Blender (about {mb} MB)": "Blender herunterladen (etwa {mb} MB)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "Lädt das offizielle Blender von blender.org in den eigenen Ordner von IngeTrazo. Auf Ihrem System wird nichts installiert.",
+"Connecting to blender.org…": "Verbindung zu blender.org…",
+"Unpacking Blender…": "Blender wird entpackt…",
+"Downloading Blender…": "Blender wird heruntergeladen…",
+"Blender is ready.": "Blender ist bereit.",
+"Download cancelled.": "Download abgebrochen.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Blender (kostenlos) erstellt die Bilder. Klicken Sie auf Herunterladen, und IngeTrazo holt es für Sie, oder wählen Sie das Programm, wenn Sie Blender 4.2 oder neuer schon haben.",
+"Download Blender from blender.org": "Blender von blender.org herunterladen",
+"No Blender found": "Blender nicht gefunden",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Das Blender-Programm, das die Bilder erstellt. Die Registerkarte Render von IngeTrazo verwendet dasselbe. Geben Sie einen Pfad ein und drücken Sie die Eingabetaste, oder benutzen Sie die Ordner-Schaltfläche."
 }

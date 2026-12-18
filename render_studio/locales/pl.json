@@ -1297,5 +1297,17 @@
 "{frames} frames to render at {width} × {height}, {engine}, quality: {quality}.": "Klatek do wyrenderowania: {frames}, {width} × {height}, {engine}, jakość: {quality}.",
 "Quicker with: {ways}.": "Szybciej będzie, gdy: {ways}.",
 "If you cancel, the frames already rendered are kept and used again if nothing is changed.": "Po anulowaniu wyrenderowane klatki są zachowane i użyte ponownie, jeśli nic się nie zmieni.",
-"Measuring how long it will take: frame {i} of {total}…": "Mierzenie czasu: klatka {i} z {total}…"
+"Measuring how long it will take: frame {i} of {total}…": "Mierzenie czasu: klatka {i} z {total}…",
+"Without: {what}. Blender could not make it (details in the log).": "Bez: {what}. Blender nie mógł tego wykonać (szczegóły w dzienniku).",
+"Download Blender (about {mb} MB)": "Pobierz Blendera (około {mb} MB)",
+"Downloads the official Blender from blender.org into IngeTrazo's own folder. Nothing is installed on your system.": "Pobiera oficjalnego Blendera z blender.org do własnego folderu IngeTrazo. Nic nie jest instalowane w systemie.",
+"Connecting to blender.org…": "Łączenie z blender.org…",
+"Unpacking Blender…": "Rozpakowywanie Blendera…",
+"Downloading Blender…": "Pobieranie Blendera…",
+"Blender is ready.": "Blender jest gotowy.",
+"Download cancelled.": "Pobieranie anulowane.",
+"Blender (free) makes the images. Press Download and IngeTrazo gets it for you, or, if you already have Blender 4.2 or newer, choose its program.": "Obrazy tworzy Blender (darmowy). Naciśnij Pobierz, a IngeTrazo go pobierze, albo jeśli masz już Blendera 4.2 lub nowszego, wskaż jego program.",
+"Download Blender from blender.org": "Pobierz Blendera z blender.org",
+"No Blender found": "Nie znaleziono Blendera",
+"The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Program Blender, który tworzy obrazy. Karta Render w IngeTrazo używa tego samego. Wpisz ścieżkę i naciśnij Enter albo użyj przycisku folderu."
 }
