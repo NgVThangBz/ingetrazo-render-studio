@@ -2,6 +2,17 @@
 
 The newest first. Versions before 0.29.0 are told in the git history and in the release notes on GitHub.
 
+## 0.37.0
+
+- **Right-click menu in the material editor's list:** **Select all** selects in the model everything painted with that material, in what is being
+  edited (inside an open group, that group's); a material that is only inside groups or components selects those groups. Hidden or locked things
+  are left out, and the message line says how many. The menu also has **Paint**, **Duplicate**, **Save…**, **Delete** (only when nothing wears it)
+  and a new **Rename…**, which carries Render Studio's settings to the new name in a single undo step.
+- **Live preview:** face-me figures keep showing their face after a change to part of the model (each change turned them further away).
+- Reminder: without Render Studio Library installed (`asset_manager`), the toolbar's **Library** button offers to open IngeTrazo's extension
+  manager with the search already typed.
+- The new texts are in the 20 languages.
+
 ## 0.36.1
 
 - **Blender 4.2 to 4.5** again: the PSD with layers, the retouches by distance, material and light, and the picture effects come out
