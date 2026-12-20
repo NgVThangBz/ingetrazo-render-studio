@@ -1310,7 +1310,7 @@
 "Download Blender from blender.org": "Tải Blender từ blender.org",
 "No Blender found": "Không tìm thấy Blender",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Chương trình Blender tạo ra hình ảnh. Thẻ Render của IngeTrazo cũng dùng chính nó. Nhập đường dẫn rồi nhấn Enter, hoặc dùng nút thư mục.",
-"Select all with this material": "Chọn tất cả có vật liệu này",
+"Select all": "Chọn tất cả",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "Chọn trong mô hình mọi thứ được sơn bằng vật liệu này (phần đang chỉnh sửa: bên trong một nhóm đang mở là nội dung của nhóm đó).",
 "{n} selected with {name}.": "Đã chọn {n} có {name}.",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name} nằm bên trong {n} nhóm hoặc thành phần: chúng đã được chọn. Mở một cái để chọn các mặt của nó.",

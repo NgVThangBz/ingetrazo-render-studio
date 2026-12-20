@@ -1388,7 +1388,7 @@ class MaterialEditor(QDialog):
         known = name in (getattr(self.app.scene, "materials", None) or {})
         menu = QMenu(self)
         menu.setToolTipsVisible(True)
-        sel = menu.addAction(icons.icon("mat_selection"), tr("Select all with this material"))
+        sel = menu.addAction(icons.icon("mat_selection"), tr("Select all"))
         sel.setToolTip(tr("Select in the model everything painted with it (what is being edited: inside an open "
                           "group, that group's)."))
         sel.triggered.connect(lambda _c=False: self.select_wearers(name))

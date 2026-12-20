@@ -1310,7 +1310,7 @@
 "Download Blender from blender.org": "blender.org에서 Blender 다운로드",
 "No Blender found": "Blender를 찾을 수 없음",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "이미지를 만드는 Blender 프로그램입니다. IngeTrazo의 렌더 탭도 같은 것을 사용합니다. 경로를 입력하고 Enter를 누르거나 폴더 버튼을 사용하세요.",
-"Select all with this material": "이 재질을 가진 모든 것 선택",
+"Select all": "모두 선택",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "모델에서 이 재질로 칠해진 모든 것을 선택합니다(편집 중인 범위: 열린 그룹 안에서는 그 그룹의 것).",
 "{n} selected with {name}.": "{name}(으)로 {n}개를 선택했습니다.",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name}은(는) {n}개의 그룹 또는 컴포넌트 안에 있습니다. 그것들을 선택했습니다. 면을 선택하려면 하나를 여세요.",

@@ -1309,7 +1309,7 @@
 "Download Blender from blender.org": "Baixa el Blender de blender.org",
 "No Blender found": "No s'ha trobat el Blender",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "El programa Blender que fa les imatges. La pestanya Render d'IngeTrazo fa servir el mateix. Escriu un camí i prem Retorn, o fes servir el botó de la carpeta.",
-"Select all with this material": "Selecciona tot el que té aquest material",
+"Select all": "Selecciona-ho tot",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "Selecciona al model tot el que està pintat amb aquest material (el que s'edita: dins un grup obert, el d'aquell grup).",
 "{n} selected with {name}.": "Seleccionats amb {name}: {n}.",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name} és dins {n} grups o components: s'han seleccionat. Obriu-ne un per seleccionar-ne les cares.",

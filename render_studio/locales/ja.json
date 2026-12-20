@@ -1310,7 +1310,7 @@
 "Download Blender from blender.org": "blender.org から Blender をダウンロード",
 "No Blender found": "Blender が見つかりません",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "画像を作る Blender のプログラム。IngeTrazo のレンダータブも同じものを使います。パスを入力して Enter を押すか、フォルダーボタンを使ってください。",
-"Select all with this material": "このマテリアルのものをすべて選択",
+"Select all": "すべて選択",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "このマテリアルで塗られたものをモデル内ですべて選択します（編集中の範囲：開いたグループ内ではそのグループのもの）。",
 "{n} selected with {name}.": "{name} のものを {n} 個選択しました。",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name} は {n} 個のグループまたはコンポーネントの中にあります：それらを選択しました。面を選択するには、どれかを開いてください。",

@@ -1310,7 +1310,7 @@
 "Download Blender from blender.org": "Pobierz Blendera z blender.org",
 "No Blender found": "Nie znaleziono Blendera",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Program Blender, który tworzy obrazy. Karta Render w IngeTrazo używa tego samego. Wpisz ścieżkę i naciśnij Enter albo użyj przycisku folderu.",
-"Select all with this material": "Zaznacz wszystko z tym materiałem",
+"Select all": "Zaznacz wszystko",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "Zaznacza w modelu wszystko, co jest pomalowane tym materiałem (to, co jest edytowane: w otwartej grupie – zawartość tej grupy).",
 "{n} selected with {name}.": "Zaznaczono {n} z {name}.",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name} jest wewnątrz {n} grup lub komponentów: zostały zaznaczone. Otwórz jedną, aby zaznaczyć jej ściany.",

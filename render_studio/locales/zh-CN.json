@@ -1310,7 +1310,7 @@
 "Download Blender from blender.org": "从 blender.org 下载 Blender",
 "No Blender found": "未找到 Blender",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "生成图像的 Blender 程序。IngeTrazo 的渲染选项卡也使用同一个。输入路径并按 Enter，或使用文件夹按钮。",
-"Select all with this material": "选择所有使用此材质的对象",
+"Select all": "全选",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "在模型中选择所有用此材质绘制的对象（正在编辑的范围：在打开的组内为该组的内容）。",
 "{n} selected with {name}.": "已选择 {n} 个使用 {name} 的对象。",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name} 位于 {n} 个组或组件内：已选择它们。打开其中一个以选择其面。",

@@ -1310,7 +1310,7 @@
 "Download Blender from blender.org": "ดาวน์โหลด Blender จาก blender.org",
 "No Blender found": "ไม่พบ Blender",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "โปรแกรม Blender ที่สร้างภาพ แท็บ Render ของ IngeTrazo ใช้ตัวเดียวกัน พิมพ์พาธแล้วกด Enter หรือใช้ปุ่มโฟลเดอร์",
-"Select all with this material": "เลือกทุกอย่างที่ใช้วัสดุนี้",
+"Select all": "เลือกทั้งหมด",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "เลือกทุกอย่างในโมเดลที่ทาด้วยวัสดุนี้ (ส่วนที่กำลังแก้ไข: ภายในกลุ่มที่เปิดอยู่ คือของกลุ่มนั้น)",
 "{n} selected with {name}.": "เลือก {n} รายการที่ใช้ {name} แล้ว",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name} อยู่ภายใน {n} กลุ่มหรือคอมโพเนนต์: เลือกสิ่งเหล่านั้นแล้ว เปิดหนึ่งรายการเพื่อเลือกหน้าของมัน",

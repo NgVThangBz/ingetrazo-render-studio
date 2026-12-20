@@ -1310,7 +1310,7 @@
 "Download Blender from blender.org": "تنزيل Blender من blender.org",
 "No Blender found": "لم يُعثر على Blender",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "برنامج Blender الذي يصنع الصور. يستخدم تبويب العرض في IngeTrazo البرنامج نفسه. اكتب مسارًا واضغط Enter، أو استخدم زر المجلد.",
-"Select all with this material": "تحديد كل ما يحمل هذه المادة",
+"Select all": "تحديد الكل",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "يحدد في النموذج كل ما طُلي بهذه المادة (ما يجري تحريره: داخل مجموعة مفتوحة، محتوى تلك المجموعة).",
 "{n} selected with {name}.": "تم تحديد {n} بالمادة {name}.",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name} موجودة داخل {n} من المجموعات أو المكوّنات: تم تحديدها. افتح إحداها لتحديد أوجهها.",

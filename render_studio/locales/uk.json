@@ -1310,7 +1310,7 @@
 "Download Blender from blender.org": "Завантажити Blender з blender.org",
 "No Blender found": "Blender не знайдено",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Програма Blender, яка робить зображення. Вкладка «Рендер» IngeTrazo використовує ту саму. Введіть шлях і натисніть Enter або скористайтеся кнопкою теки.",
-"Select all with this material": "Виділити все з цим матеріалом",
+"Select all": "Виділити все",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "Виділяє в моделі все, що пофарбовано цим матеріалом (те, що редагується: усередині відкритої групи — вміст цієї групи).",
 "{n} selected with {name}.": "Виділено {n} з {name}.",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name} є всередині {n} груп або компонентів: їх виділено. Відкрийте одну, щоб виділити її грані.",

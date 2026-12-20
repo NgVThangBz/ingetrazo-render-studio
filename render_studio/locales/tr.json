@@ -1310,7 +1310,7 @@
 "Download Blender from blender.org": "Blender'ı blender.org'dan indir",
 "No Blender found": "Blender bulunamadı",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "Görüntüleri yapan Blender programı. IngeTrazo'nun Render sekmesi de aynısını kullanır. Bir yol yazıp Enter'a basın ya da klasör düğmesini kullanın.",
-"Select all with this material": "Bu malzemeye sahip her şeyi seç",
+"Select all": "Tümünü seç",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "Modelde bu malzemeyle boyanmış her şeyi seçer (düzenlenen kısım: açık bir grubun içindeyken o grubunkiler).",
 "{n} selected with {name}.": "{name} ile {n} öğe seçildi.",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name}, {n} grup veya bileşenin içinde: bunlar seçildi. Yüzlerini seçmek için birini açın.",

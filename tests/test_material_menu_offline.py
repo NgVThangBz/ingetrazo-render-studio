@@ -1,4 +1,4 @@
-"""The right click on a material of the editor's list: «Select all with this material» (in the current
+"""The right click on a material of the editor's list: «Select all» (what wears this material) (in the current
 editing context, as IngeTrazo's own Select ▸ All with Same Material), paint, rename (settings with it, one
 undo step), duplicate, save and delete. Offscreen, with IngeTrazo's own commands and history.
 argv: <ingetrazo-src> <render-studio repo>"""
@@ -99,13 +99,13 @@ ok(ed.list.contextMenuPolicy() == Qt.CustomContextMenu, "the list has a right-cl
 ed.select("Oak"); item = ed.list.currentItem()
 menu = ed.list_menu(item)
 acts = {a.text(): a for a in menu.actions() if not a.isSeparator()}
-want = ["Select all with this material", "Paint", "Rename…", "Duplicate", "Save…", "Delete"]
+want = ["Select all", "Paint", "Rename…", "Duplicate", "Save…", "Delete"]
 ok(list(acts) == want, f"the menu's entries: {list(acts)}")
 ok(all(not a.icon().isNull() for a in acts.values()), "every entry has its icon")
 ok(not acts["Delete"].isEnabled(), "Delete is off for a material that is worn")
 ok(acts["Rename…"].isEnabled() == MT.can_rename(), "Rename is there when IngeTrazo can rename")
 scene.clear_selection()
-acts["Select all with this material"].trigger(); qa.processEvents()
+acts["Select all"].trigger(); qa.processEvents()
 ok(scene.selection == {f1, f3, table} and "3" in ed.hint.text(), f"«Select all» selects them and says how many ({ed.hint.text()!r})")
 ed.select("Spare")
 spare = {a.text(): a for a in ed.list_menu(ed.list.currentItem()).actions()}

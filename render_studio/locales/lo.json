@@ -1310,7 +1310,7 @@
 "Download Blender from blender.org": "ດາວໂຫຼດ Blender ຈາກ blender.org",
 "No Blender found": "ບໍ່ພົບ Blender",
 "The Blender program that makes the images. IngeTrazo's Render tab uses the same one. Type a path and press Enter, or use the folder button.": "ໂປຣແກຣມ Blender ທີ່ເຮັດຮູບພາບ. ແຖບ Render ຂອງ IngeTrazo ໃຊ້ອັນດຽວກັນ. ພິມເສັ້ນທາງແລ້ວກົດ Enter, ຫຼື ໃຊ້ປຸ່ມໂຟນເດີ.",
-"Select all with this material": "ເລືອກທຸກຢ່າງທີ່ໃຊ້ວັດສະດຸນີ້",
+"Select all": "ເລືອກທັງໝົດ",
 "Select in the model everything painted with it (what is being edited: inside an open group, that group's).": "ເລືອກທຸກຢ່າງໃນແບບຈຳລອງທີ່ທາດ້ວຍວັດສະດຸນີ້ (ສ່ວນທີ່ກຳລັງແກ້ໄຂ: ພາຍໃນກຸ່ມທີ່ເປີດຢູ່ ແມ່ນຂອງກຸ່ມນັ້ນ).",
 "{n} selected with {name}.": "ເລືອກ {n} ລາຍການທີ່ໃຊ້ {name} ແລ້ວ.",
 "{name} is inside {n} groups or components: they are selected. Open one to select its faces.": "{name} ຢູ່ພາຍໃນ {n} ກຸ່ມ ຫຼື ອົງປະກອບ: ເລືອກພວກມັນແລ້ວ. ເປີດອັນໜຶ່ງເພື່ອເລືອກໜ້າຂອງມັນ.",
