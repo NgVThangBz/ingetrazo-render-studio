@@ -1,0 +1,148 @@
+"""The right click on a material of the editor's list: «Select all» (what wears this material) (in the current
+editing context, as IngeTrazo's own Select ▸ All with Same Material), paint, rename (settings with it, one
+undo step), duplicate, save and delete. Offscreen, with IngeTrazo's own commands and history.
+argv: <ingetrazo-src> <render-studio repo>"""
+import json, os, sys
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+SRC, REPO = [os.path.abspath(a) for a in sys.argv[1:3]]
+sys.path[:0] = [SRC, REPO]
+from PySide6.QtCore import QPoint, Qt, QTimer
+from PySide6.QtGui import QAction, QVector3D
+from PySide6.QtWidgets import QApplication, QInputDialog
+qa = QApplication.instance() or QApplication([])
+from core.group import Group
+from core.history import History
+from core.materials import Material
+from core.mesh import Mesh
+from core.scene import Scene
+from render_studio import material_editor as ME, material_tools as MT
+
+fails = []
+def ok(c, w):
+    print(("PASS " if c else "FAIL ") + w, flush=True)
+    if not c: fails.append(w)
+
+class VP:
+    def __init__(self, scene):
+        self.scene = scene; self.history = History(scene); self.changes = 0
+    def notify_scene_changed(self): self.changes += 1
+    def update(self): pass
+class Win:
+    def __init__(self):
+        self._act_eyedropper = QAction("eyedropper"); self._act_eyedropper.setCheckable(True)
+    def _activate_tool(self, key): pass
+class App:
+    def __init__(self):
+        self.scene = Scene(); self.viewport = VP(self.scene); self.key = "render_studio"; self.window = Win()
+    def document_data(self, default=None):
+        d = (self.scene.plugin_data or {}).get(self.key)
+        return json.loads(json.dumps(d)) if d is not None else default
+    def set_document_data(self, v): raise AssertionError("the plain call is its own, separate undo step")
+
+def square(mesh, x):
+    return mesh.add_face([QVector3D(x, 0, 0), QVector3D(x + 1, 0, 0), QVector3D(x + 1, 1, 0), QVector3D(x, 1, 0)])
+
+app = App(); scene = app.scene; hist = app.viewport.history
+for n, c in (("Oak", (0.5, 0.3, 0.1)), ("Steel", (0.6, 0.6, 0.6)), ("Glass", (0.8, 0.9, 1.0)), ("Spare", (0.1, 0.1, 0.1))):
+    scene.materials[n] = Material(n, color=c)
+f1, f2, f3 = square(scene.mesh, 0), square(scene.mesh, 2), square(scene.mesh, 4)
+f1.attrs["mat"] = f3.attrs["mat"] = "Oak"
+f2.attrs["mat"] = "Steel"
+m = Mesh(); g_face = square(m, 0); g_face.attrs["mat"] = "Glass"
+box = Group(m, name="box"); scene.groups.append(box)                # Glass only inside
+table = Group(Mesh(), name="table"); table.material = {"mat": "Oak"}; scene.groups.append(table)  # painted whole
+scene.plugin_data["render_studio"] = {"materials": {"Oak": {"type": "generic", "roughness": 0.4}}}
+
+# -- the tools ------------------------------------------------------------------------------------------
+w, h = MT.with_material(scene, "Oak")
+ok(set(map(id, w)) == {id(f1), id(f3), id(table)} and not h, "Oak: its two faces and the object painted whole with it")
+scene.select([f2])
+ok(MT.select_with_material(app, "Oak") == (3, 0) and scene.selection == {f1, f3, table},
+   "selecting Oak replaces the selection with the three")
+ok(app.viewport.changes >= 1, "…and the view is told")
+ok(MT.select_with_material(app, "Glass") == (0, 1) and scene.selection == {box},
+   "Glass is only inside a group: the group is selected")
+ok(MT.select_with_material(app, "Spare") == (0, 0) and scene.selection == {box}, "nothing wears Spare: the selection stays")
+scene.begin_group_edit(box)
+ok(MT.with_material(scene, "Glass")[0] == [g_face] and MT.with_material(scene, "Oak") == ([], []),
+   "inside the open group: its own face wears Glass, and the Oak outside is not looked at")
+scene.end_group_edit()
+ok(MT.with_material(scene, "Oak")[0], "…closed again, the model's Oak is back")
+hidden = getattr(scene, "entity_selectable", None)
+if callable(hidden):
+    scene.entity_selectable = lambda e: e is not f3
+    ok(f3 not in MT.with_material(scene, "Oak")[0], "what cannot be selected (hidden, locked) is left out")
+    del scene.entity_selectable
+
+# -- rename --------------------------------------------------------------------------------------------
+if MT.can_rename():
+    steps = len(hist.undo_stack) if hasattr(hist, "undo_stack") else None
+    ok(MT.rename_material(app, "Oak", "Steel") is None, "a name already taken is refused")
+    ok(MT.rename_material(app, "Oak", "  ") is None, "an empty name is refused")
+    ok(MT.rename_material(app, "Oak", "Walnut") == "Walnut", "Oak renamed to Walnut")
+    specs = app.document_data({})["materials"]
+    ok("Walnut" in scene.materials and "Oak" not in scene.materials and f1.attrs.get("mat") == "Walnut"
+       and f3.attrs.get("mat") == "Walnut", "…the faces wear the new name")
+    ok(specs.get("Walnut", {}).get("roughness") == 0.4 and "Oak" not in specs, "…its Render Studio settings follow it")
+    if steps is not None:
+        ok(len(hist.undo_stack) == steps + 1, "…in one undo step")
+    hist.undo()
+    ok("Oak" in scene.materials and f1.attrs.get("mat") == "Oak"
+       and app.document_data({})["materials"].get("Oak", {}).get("roughness") == 0.4
+       and "Walnut" not in app.document_data({})["materials"], "ONE undo gives back the name and its settings")
+else:
+    print("SKIP rename: this IngeTrazo has no RenameMaterialCommand")
+
+# -- the editor's right click ---------------------------------------------------------------------------
+ed = ME.MaterialEditor(app, "en"); ed.resize(900, 650); ed.show(); qa.processEvents()
+ok(ed.list.contextMenuPolicy() == Qt.CustomContextMenu, "the list has a right-click menu")
+ed.select("Oak"); item = ed.list.currentItem()
+menu = ed.list_menu(item)
+acts = {a.text(): a for a in menu.actions() if not a.isSeparator()}
+want = ["Select all", "Paint", "Rename…", "Duplicate", "Save…", "Delete"]
+ok(list(acts) == want, f"the menu's entries: {list(acts)}")
+ok(all(not a.icon().isNull() for a in acts.values()), "every entry has its icon")
+ok(not acts["Delete"].isEnabled(), "Delete is off for a material that is worn")
+ok(acts["Rename…"].isEnabled() == MT.can_rename(), "Rename is there when IngeTrazo can rename")
+scene.clear_selection()
+acts["Select all"].trigger(); qa.processEvents()
+ok(scene.selection == {f1, f3, table} and "3" in ed.hint.text(), f"«Select all» selects them and says how many ({ed.hint.text()!r})")
+ed.select("Spare")
+spare = {a.text(): a for a in ed.list_menu(ed.list.currentItem()).actions()}
+ok(spare["Delete"].isEnabled(), "Delete is on for a material nothing wears")
+ed.select_wearers("Spare")
+ok("Nothing" in ed.hint.text(), "nothing wears it: the line says so")
+
+# the right click itself makes its row the chosen one
+ed.select("Steel")
+oak_row = next(i for i in range(ed.list.count()) if ed.list.item(i).data(Qt.UserRole) == "Oak")
+pos = ed.list.visualItemRect(ed.list.item(oak_row)).center()
+QTimer.singleShot(50, lambda: QApplication.activePopupWidget() and QApplication.activePopupWidget().close())
+ed._list_menu(pos)
+ok(ed.current_name() == "Oak", "the right click chooses the row it is on")
+
+if MT.can_rename():
+    orig = QInputDialog.getText
+    QInputDialog.getText = staticmethod(lambda *a, **k: ("Maple", True))
+    try:
+        ok(ed.rename_current("Oak") == "Maple" and ed.current_name() == "Maple", "Rename… from the editor: the row follows")
+    finally:
+        QInputDialog.getText = orig
+    hist.undo()
+
+shot = os.environ.get("MENU_SHOT")
+if shot:
+    ed.select("Oak")
+    menu = ed.list_menu(ed.list.currentItem())
+    menu.popup(ed.list.viewport().mapToGlobal(ed.list.visualItemRect(ed.list.currentItem()).center()))
+    qa.processEvents()
+    from PySide6.QtGui import QPainter, QPixmap
+    a, b = ed.grab(), menu.grab()
+    out = QPixmap(a.width(), a.height()); out.fill(Qt.white)
+    p = QPainter(out); p.drawPixmap(0, 0, a)
+    at = ed.mapFromGlobal(menu.pos()); p.drawPixmap(at, b); p.end()
+    out.save(shot)
+    menu.close()
+
+print("FAILED:" if fails else "ALL PASS", fails if fails else "")
+sys.exit(1 if fails else 0)
