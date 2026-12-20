@@ -36,6 +36,7 @@ from . import icons, wheel_guard, widgets
 from . import blender_edit as BlenderEdit
 from . import material_view as MV
 from .material_preview import MaterialPreview
+from . import library_link
 from . import light_ops as ops, light_view, lights as L
 
 _SETTINGS = "render_studio/lights_"
@@ -351,6 +352,10 @@ class LightsTab(QWidget):
         brow.setSpacing(3)
         brow.addWidget(self.dup_btn)
         brow.addWidget(self.del_btn)
+        self.keep_btn = MV.tool_button("Library", "comp_manager", "Keep the chosen light in the Library, to have it in "
+                                       "every drawing.", under=True)
+        self.keep_btn.clicked.connect(self.keep_in_library)
+        brow.insertWidget(1, self.keep_btn)
         self.buttons = QWidget()                # only what the chosen light can do is there
         self.buttons.setLayout(brow)
         self.buttons.setStyleSheet(widgets.flat_style())
@@ -1147,9 +1152,9 @@ class LightsTab(QWidget):
         else:
             self.begin_pick("new", kind)
 
-    def _place_sun(self, light):
+    def _place_sun(self, light, aim: bool = True):
         """A sun needs no place (its light comes from far away): it is drawn
-        over the model, coming from the south-east at 45°."""
+        over the model, coming from the south-east at 45° (``aim`` False: from where it says)."""
         pos = [0.0, 0.0, 5.0]
         try:
             lo, hi = self.app.scene.bounds()
@@ -1157,7 +1162,9 @@ class LightsTab(QWidget):
                 pos = [(lo.x() + hi.x()) / 2, (lo.y() + hi.y()) / 2, hi.z() + 2.0]
         except Exception:  # noqa: BLE001
             pass
-        light = dict(light, pos=pos, dir=L.aim_from_angles(315.0, 45.0))
+        light = dict(light, pos=pos)
+        if aim:
+            light["dir"] = L.aim_from_angles(315.0, 45.0)
         self._flush()
         self.refresh(select=ops.add_free(self.app, light))
 
@@ -1196,7 +1203,8 @@ class LightsTab(QWidget):
         purpose, what = self._picking or (None, None)
         try:
             if purpose == "new":
-                base = (L.from_preset(what) if what in L.PRESET_BY_KEY else L.new_light(what))
+                base = (what if isinstance(what, dict) else              # one of the Library's
+                        L.from_preset(what) if what in L.PRESET_BY_KEY else L.new_light(what))
                 light = self.place(base, point, normal)
                 if self.on_object.isChecked() and owner is not None:
                     key = ops.add_to_object(self.app, owner, light)
@@ -1242,6 +1250,18 @@ class LightsTab(QWidget):
         else:
             key = ops.add_free(self.app, copy_)
         self.refresh(select=key)
+
+    def keep_in_library(self):
+        """The chosen light, as it is, into the Library's catalog."""
+        self._flush()
+        e = ops.entry(self.app.scene, self._key)
+        if e is None:
+            return
+        light = dict(e["world"])
+        item = self.tree.currentItem()
+        said = library_link.keep_light(self, light, light.get("name") or (item.text(0).strip() if item else "") or "Light")
+        if said:
+            self.blender_note.setText(said)
 
     def delete(self):
         if self._key is None:

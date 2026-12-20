@@ -1319,5 +1319,9 @@
 "New name:": "新名称：",
 "{new} is already a material of the drawing: choose another name.": "{new} 已是图纸中的材质：请另选名称。",
 "{name} cannot be renamed here.": "此处无法重命名 {name}。",
-"{name} renamed to {new}.": "已将 {name} 重命名为 {new}。"
+"{name} renamed to {new}.": "已将 {name} 重命名为 {new}。",
+"Models, materials, backgrounds and lights (Render Studio Library).": "模型、材质、背景和灯光 (Render Studio Library)。",
+"This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "这需要更新版本的资源库：请在“扩展 ▸ 扩展管理器”中更新。",
+"Keep the chosen light in the Library, to have it in every drawing.": "将所选灯光保留在资源库中，以便在每个图形中使用。",
+"Keep this material in the Library, settings included, to have it in every drawing.": "将此材质连同设置保留在资源库中，以便在每个图形中使用。"
 }

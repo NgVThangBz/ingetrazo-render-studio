@@ -1319,5 +1319,9 @@
 "New name:": "Nama baru:",
 "{new} is already a material of the drawing: choose another name.": "{new} sudah menjadi material gambar: pilih nama lain.",
 "{name} cannot be renamed here.": "{name} tidak dapat diganti namanya di sini.",
-"{name} renamed to {new}.": "{name} diganti namanya menjadi {new}."
+"{name} renamed to {new}.": "{name} diganti namanya menjadi {new}.",
+"Models, materials, backgrounds and lights (Render Studio Library).": "Model, material, latar belakang, dan lampu (Render Studio Library).",
+"This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Ini memerlukan versi Pustaka yang lebih baru: perbarui di Ekstensi ▸ Pengelola ekstensi.",
+"Keep the chosen light in the Library, to have it in every drawing.": "Menyimpan lampu yang dipilih di Pustaka, agar ada di setiap gambar.",
+"Keep this material in the Library, settings included, to have it in every drawing.": "Menyimpan material ini di Pustaka, termasuk pengaturannya, agar ada di setiap gambar."
 }

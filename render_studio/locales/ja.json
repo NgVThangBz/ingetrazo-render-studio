@@ -1319,5 +1319,9 @@
 "New name:": "新しい名前：",
 "{new} is already a material of the drawing: choose another name.": "{new} は既に図面のマテリアルです。別の名前を選んでください。",
 "{name} cannot be renamed here.": "ここでは {name} の名前を変更できません。",
-"{name} renamed to {new}.": "{name} の名前を {new} に変更しました。"
+"{name} renamed to {new}.": "{name} の名前を {new} に変更しました。",
+"Models, materials, backgrounds and lights (Render Studio Library).": "モデル、マテリアル、背景、ライト (Render Studio Library)。",
+"This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "新しいバージョンのライブラリが必要です。「拡張機能 ▸ 拡張機能マネージャー」で更新してください。",
+"Keep the chosen light in the Library, to have it in every drawing.": "選んだライトをライブラリに保管し、すべての図面で使えるようにします。",
+"Keep this material in the Library, settings included, to have it in every drawing.": "このマテリアルを設定ごとライブラリに保管し、すべての図面で使えるようにします。"
 }

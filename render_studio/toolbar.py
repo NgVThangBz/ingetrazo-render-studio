@@ -71,7 +71,7 @@ class Commands:
                                       lambda: panel.open_materials())
         self.lights = self._action("lights", "Lights", "Point, spot, area and sun lights for the render, placed in the model.",
                                    lambda: panel.open_lights())
-        self.library = self._action("comp_manager", "Library", "Models, materials and backgrounds (Render Studio Library).",
+        self.library = self._action("comp_manager", "Library", "Models, materials, backgrounds and lights (Render Studio Library).",
                                     lambda: open_library(panel))
         self._blender = True
         self._update_enable()                       # always there; usable when changes do not arrive by themselves
@@ -123,7 +123,7 @@ class Commands:
 def library_panel():
     """The Library extension's panel, or None when it is not installed (or not loaded)."""
     return next((w for w in QApplication.allWidgets() if type(w).__name__ == "AssetPanel"
-                 and type(w).__module__.startswith("asset_manager")), None)
+                 and type(w).__module__.startswith(("asset_manager", "ingetrazo_plugin_asset_manager"))), None)
 
 
 def show_dock(panel, widget) -> bool:

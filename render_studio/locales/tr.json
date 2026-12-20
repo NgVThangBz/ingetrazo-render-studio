@@ -1319,5 +1319,9 @@
 "New name:": "Yeni ad:",
 "{new} is already a material of the drawing: choose another name.": "{new} zaten çizimin bir malzemesi: başka bir ad seçin.",
 "{name} cannot be renamed here.": "{name} burada yeniden adlandırılamaz.",
-"{name} renamed to {new}.": "{name} adı {new} olarak değiştirildi."
+"{name} renamed to {new}.": "{name} adı {new} olarak değiştirildi.",
+"Models, materials, backgrounds and lights (Render Studio Library).": "Modeller, malzemeler, arka planlar ve ışıklar (Render Studio Library).",
+"This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Kitaplığın daha yeni bir sürümü gerekiyor: Uzantılar ▸ Uzantı yöneticisi içinden güncelleyin.",
+"Keep the chosen light in the Library, to have it in every drawing.": "Seçilen ışığı her çizimde bulunması için Kitaplıkta saklar.",
+"Keep this material in the Library, settings included, to have it in every drawing.": "Bu malzemeyi ayarlarıyla birlikte, her çizimde bulunması için Kitaplıkta saklar."
 }

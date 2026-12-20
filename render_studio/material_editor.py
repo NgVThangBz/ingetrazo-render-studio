@@ -442,13 +442,17 @@ class MaterialEditor(QDialog):
         self.load_btn = MV.tool_button("Load…", "folder", "Bring a saved material into this drawing (it is added; "
                                        "nothing is painted).", under=True)
         self.load_btn.clicked.connect(self.load_from_file)
+        self.keep_btn = MV.tool_button("Library", "comp_manager", "Keep this material in the Library, settings included, "
+                                       "to have it in every drawing.", under=True)
+        self.keep_btn.clicked.connect(self.keep_in_library)
         tools = QGridLayout()
         tools.setContentsMargins(0, 0, 0, 0)
         tools.setSpacing(3)
         for i, b in enumerate((self.pipette_btn, self.paint_btn, self.new_btn, self.dup_btn, self.save_btn,
                                self.load_btn)):
             tools.addWidget(b, i // 2, i % 2)
-        tools.addWidget(self.del_btn, 3, 0, 1, 2)        # only there when the chosen material can be deleted
+        tools.addWidget(self.keep_btn, 3, 0, 1, 2)
+        tools.addWidget(self.del_btn, 4, 0, 1, 2)        # only there when the chosen material can be deleted
         self.del_btn.setVisible(False)
         left.addLayout(tools)
         self._pick_timer = QTimer(self)
@@ -1522,6 +1526,21 @@ class MaterialEditor(QDialog):
         else:
             self.title.setText(tr("{name} is painted on the model: paint those faces with another material first.", name=name))
 
+    def keep_in_library(self):
+        """The chosen material into the Library's catalog."""
+        from . import library_link
+        name = self.current_name()
+        if name is None:
+            return
+        self._flush()
+        if name not in (getattr(self.app.scene, "materials", None) or {}):
+            self.hint.setText(tr("{name} is not in the document's materials yet, so it cannot be saved "
+                                 "(paint a face with it first).", name=name))
+            return
+        said = library_link.keep_material(self, name)
+        if said:
+            self.hint.setText(said)
+
     def save_current(self):
         """The chosen material to a file of its own (``.igmat``) with its pictures, to use in another drawing."""
         from . import material_tools
@@ -1647,7 +1666,7 @@ class MaterialEditor(QDialog):
         self._flush()
         name = item.data(Qt.UserRole) if item is not None else None
         enabled = name is not None
-        for w in (self.paint_btn, self.dup_btn, self.save_btn, self.edit_btn):
+        for w in (self.paint_btn, self.dup_btn, self.save_btn, self.keep_btn, self.edit_btn):
             w.setEnabled(name is not None)
         unused = name is not None and not M.used_materials(self.app.scene).get(name, 0)
         self.del_btn.setEnabled(bool(unused))

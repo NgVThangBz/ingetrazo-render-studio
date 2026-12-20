@@ -279,6 +279,9 @@ class CentredButton(QToolButton):
     ARROW = 24                                  # what the menu's arrow takes at the right
 
     def paintEvent(self, _ev) -> None:  # noqa: N802 (Qt)
+        if self.toolButtonStyle() == Qt.ToolButtonTextUnderIcon:      # (one over the other, Qt does centre them)
+            super().paintEvent(_ev)
+            return
         painter = QStylePainter(self)
         option = QStyleOptionToolButton()
         self.initStyleOption(option)

@@ -1319,5 +1319,9 @@
 "New name:": "Tên mới:",
 "{new} is already a material of the drawing: choose another name.": "{new} đã là một vật liệu của bản vẽ: hãy chọn tên khác.",
 "{name} cannot be renamed here.": "Không thể đổi tên {name} ở đây.",
-"{name} renamed to {new}.": "Đã đổi tên {name} thành {new}."
+"{name} renamed to {new}.": "Đã đổi tên {name} thành {new}.",
+"Models, materials, backgrounds and lights (Render Studio Library).": "Mô hình, vật liệu, nền và đèn (Render Studio Library).",
+"This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Cần phiên bản Thư viện mới hơn: hãy cập nhật trong Tiện ích mở rộng ▸ Trình quản lý tiện ích.",
+"Keep the chosen light in the Library, to have it in every drawing.": "Giữ đèn đã chọn trong Thư viện để có trong mọi bản vẽ.",
+"Keep this material in the Library, settings included, to have it in every drawing.": "Giữ vật liệu này trong Thư viện, kèm thiết lập, để có trong mọi bản vẽ."
 }

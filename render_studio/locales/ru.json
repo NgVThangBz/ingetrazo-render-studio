@@ -1319,5 +1319,9 @@
 "New name:": "Новое имя:",
 "{new} is already a material of the drawing: choose another name.": "{new} уже есть среди материалов чертежа: выберите другое имя.",
 "{name} cannot be renamed here.": "{name} нельзя переименовать здесь.",
-"{name} renamed to {new}.": "{name} переименован в {new}."
+"{name} renamed to {new}.": "{name} переименован в {new}.",
+"Models, materials, backgrounds and lights (Render Studio Library).": "Модели, материалы, фоны и источники света (Render Studio Library).",
+"This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Нужна более новая версия Библиотеки: обновите её в меню Расширения ▸ Менеджер расширений.",
+"Keep the chosen light in the Library, to have it in every drawing.": "Сохраняет выбранный источник света в Библиотеке, чтобы он был в каждом чертеже.",
+"Keep this material in the Library, settings included, to have it in every drawing.": "Сохраняет этот материал вместе с настройками в Библиотеке, чтобы он был в каждом чертеже."
 }

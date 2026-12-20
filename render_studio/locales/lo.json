@@ -1319,5 +1319,9 @@
 "New name:": "ຊື່ໃໝ່:",
 "{new} is already a material of the drawing: choose another name.": "{new} ເປັນວັດສະດຸຂອງແບບແລ້ວ: ເລືອກຊື່ອື່ນ.",
 "{name} cannot be renamed here.": "ບໍ່ສາມາດປ່ຽນຊື່ {name} ຢູ່ນີ້ໄດ້.",
-"{name} renamed to {new}.": "ປ່ຽນຊື່ {name} ເປັນ {new} ແລ້ວ."
+"{name} renamed to {new}.": "ປ່ຽນຊື່ {name} ເປັນ {new} ແລ້ວ.",
+"Models, materials, backgrounds and lights (Render Studio Library).": "ໂມເດວ, ວັດສະດຸ, ພື້ນຫຼັງ ແລະ ແສງໄຟ (Render Studio Library).",
+"This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "ຕ້ອງການຄັງເວີຊັນໃໝ່ກວ່າ: ອັບເດດຢູ່ ສ່ວນເສີມ ▸ ຕົວຈັດການສ່ວນເສີມ.",
+"Keep the chosen light in the Library, to have it in every drawing.": "ເກັບໄຟທີ່ເລືອກໄວ້ໃນຄັງ ເພື່ອໃຫ້ມີໃນທຸກແບບ.",
+"Keep this material in the Library, settings included, to have it in every drawing.": "ເກັບວັດສະດຸນີ້ພ້ອມການຕັ້ງຄ່າໄວ້ໃນຄັງ ເພື່ອໃຫ້ມີໃນທຸກແບບ."
 }

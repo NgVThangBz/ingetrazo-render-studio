@@ -41,6 +41,7 @@ from .blender_download_box import BlenderDownloadBox
 from .expert import ExpertTab
 from .fine_controls import FineControls
 from .header_tools import HeaderTools
+from .library_link import LibraryLink
 from .live import LiveSession
 from .preview import ImageWindow  # noqa: F401 - re-exported: panel.ImageWindow
 from .widgets import SliderRow
@@ -1120,6 +1121,7 @@ class StudioPanel(QWidget):
         # The lights have a window of their own, like the materials (see open_lights).
         from .lights_panel import LightEditor
         self.lights_tab = LightsTab(app)
+        self.library_link = LibraryLink(self)         # what the Library asks of Render Studio (library_link.py)
         self.lights_window = LightEditor(self.lights_tab, self)
         self.lights_tab.find_blender = self.blender_or_none
         self.lights_tab.edit_scene = lambda: self.open_in_blender(lights=True)      # the whole model in the Blender
@@ -1193,10 +1195,17 @@ class StudioPanel(QWidget):
         self._save_to = None
         self._cancelled = False
         mrow = QHBoxLayout()
-        self.materials_btn, self.lights_btn = self._command_button(self.commands.materials), \
-            self._command_button(self.commands.lights)
-        mrow.addWidget(self.materials_btn, 1)
-        mrow.addWidget(self.lights_btn, 1)
+        mrow.setSpacing(4)
+        self.materials_btn, self.lights_btn, self.library_btn = (
+            self._command_button(c) for c in (self.commands.materials, self.commands.lights, self.commands.library))
+        for button in (self.materials_btn, self.lights_btn, self.library_btn):      # icon over the name: three in a narrow tray
+            button.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+            button.setIconSize(QSize(20, 20))
+            button.setMinimumHeight(48)
+            font = button.font()
+            font.setPixelSize(10)
+            button.setFont(font)
+            mrow.addWidget(button, 1)
         outer.addLayout(mrow)
         # Render, and under its arrow «Render and save…», the scenes and «Open in Blender…».
         self.render_save_btn = QAction("Render and save…", self)
@@ -1258,7 +1267,8 @@ class StudioPanel(QWidget):
         translate_tree(self.expert_page)             # (until its tab is shown it is not the panel's, whose words are translated later)
         self.expert_mode.setChecked(str(QSettings().value(_SETTINGS + "expert_mode", "false")).lower() == "true")
         self.expert_page.setStyleSheet(flat)
-        for button in (self.materials_btn, self.lights_btn, self.preview_btn, self.expert_mode, self.help_btn):
+        for button in (self.materials_btn, self.lights_btn, self.library_btn, self.preview_btn, self.expert_mode,
+                       self.help_btn):
             button.setStyleSheet(flat if button not in (self.expert_mode, self.help_btn) else flat + widgets.SMALL_BUTTON)
         self.set_expert_mode(self.expert_mode.isChecked())
         self._add_more_buttons()

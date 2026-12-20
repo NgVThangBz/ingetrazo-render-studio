@@ -77,21 +77,23 @@ c.need_blender(False)
 ok(c.studio.isEnabled(), "…also without Blender")
 c.need_blender(True)
 
-# the panel's own buttons: the same commands, their icon before their name
+# the panel's own buttons: the same commands; the icon before the name, or over it for the three that share a row
 buttons = [panel.materials_btn, panel.lights_btn, panel.preview_btn]
+tools_row = [panel.materials_btn, panel.lights_btn, panel.library_btn]
 ok([b.defaultAction() for b in buttons] == [c.materials, c.lights, c.preview] and [b.text() for b in buttons] == ["Materials", "Lights", "Preview"],
    "the panel has Materials, Lights and Preview")
 ok(c.preview.text() == "Open preview" and c.preview.toolTip().startswith("Open preview"), "…and the toolbar's command keeps its whole name")
-ok(all(not b.icon().isNull() and b.toolButtonStyle() == Qt.ToolButtonTextBesideIcon for b in buttons), "…with the toolbar's icon before the text")
+ok([b.defaultAction() for b in tools_row] == [c.materials, c.lights, c.library] and panel.library_btn.text() == "Library", "…and the Library beside Materials and Lights")
+ok(all(not b.icon().isNull() for b in (*buttons, *tools_row)) and panel.preview_btn.toolButtonStyle() == Qt.ToolButtonTextBesideIcon
+   and all(b.toolButtonStyle() == Qt.ToolButtonTextUnderIcon for b in tools_row), "…with the toolbar's icon by the text")
 ok(all(panel.isAncestorOf(b) for b in buttons), "…inside the panel")
-ok(panel.preview_btn.minimumHeight() == panel.render_btn.minimumHeight() > panel.materials_btn.minimumHeight(),
-   "…both taller than the others")
+ok(panel.preview_btn.minimumHeight() == panel.render_btn.minimumHeight() > 28, "…both the tall ones of the foot")
 def drawn(button):
     """Where in a button, 300 wide, the pixels with colour (its icon's accent) are, left to right."""
     button.setFixedSize(300, 30)
     picture = button.grab().toImage()
     return [x for x in range(8, 270) for y in range(4, 26) if picture.pixelColor(x, y).hsvSaturation() > 40]
-for b in (*buttons, panel.render_btn):
+for b in (panel.preview_btn, panel.render_btn):
     was = b.isEnabled()
     b.setEnabled(True)
     xs = drawn(b)
@@ -122,7 +124,7 @@ ok(manager._pages["browse"]["search"].text() == "asset_manager" and manager._tab
 T.ask_install = lambda p, can: False
 c.library.trigger()
 ok(asked == ["manager"], "…and not when the person closes the message")
-AssetPanel = type("AssetPanel", (QWidget,), {"__module__": "asset_manager.panel"})
+AssetPanel = type("AssetPanel", (QWidget,), {"__module__": "ingetrazo_plugin_asset_manager.panel"})       # (as IngeTrazo loads it)
 dock = QDockWidget(win); dock.setWidget(AssetPanel())
 c.library.trigger()
 ok(shown == [dock] and asked == ["manager"], "with the Library: its tab is shown")

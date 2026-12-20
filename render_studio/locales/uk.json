@@ -1319,5 +1319,9 @@
 "New name:": "Нова назва:",
 "{new} is already a material of the drawing: choose another name.": "{new} вже є матеріалом креслення: виберіть іншу назву.",
 "{name} cannot be renamed here.": "{name} не можна перейменувати тут.",
-"{name} renamed to {new}.": "{name} перейменовано на {new}."
+"{name} renamed to {new}.": "{name} перейменовано на {new}.",
+"Models, materials, backgrounds and lights (Render Studio Library).": "Моделі, матеріали, фони та джерела світла (Render Studio Library).",
+"This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Потрібна новіша версія Бібліотеки: оновіть її в меню Розширення ▸ Менеджер розширень.",
+"Keep the chosen light in the Library, to have it in every drawing.": "Зберігає вибране джерело світла в Бібліотеці, щоб воно було в кожному кресленні.",
+"Keep this material in the Library, settings included, to have it in every drawing.": "Зберігає цей матеріал разом із налаштуваннями в Бібліотеці, щоб він був у кожному кресленні."
 }

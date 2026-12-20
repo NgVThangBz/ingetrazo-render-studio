@@ -1319,5 +1319,9 @@
 "New name:": "ชื่อใหม่:",
 "{new} is already a material of the drawing: choose another name.": "{new} เป็นวัสดุของแบบอยู่แล้ว: เลือกชื่ออื่น",
 "{name} cannot be renamed here.": "ไม่สามารถเปลี่ยนชื่อ {name} ที่นี่ได้",
-"{name} renamed to {new}.": "เปลี่ยนชื่อ {name} เป็น {new} แล้ว"
+"{name} renamed to {new}.": "เปลี่ยนชื่อ {name} เป็น {new} แล้ว",
+"Models, materials, backgrounds and lights (Render Studio Library).": "โมเดล วัสดุ พื้นหลัง และแสงไฟ (Render Studio Library)",
+"This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "ต้องใช้ไลบรารีเวอร์ชันใหม่กว่า: อัปเดตที่ ส่วนขยาย ▸ ตัวจัดการส่วนขยาย",
+"Keep the chosen light in the Library, to have it in every drawing.": "เก็บไฟที่เลือกไว้ในไลบรารี เพื่อให้มีในทุกแบบ",
+"Keep this material in the Library, settings included, to have it in every drawing.": "เก็บวัสดุนี้พร้อมการตั้งค่าไว้ในไลบรารี เพื่อให้มีในทุกแบบ"
 }

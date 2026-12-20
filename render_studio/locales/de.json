@@ -1319,5 +1319,9 @@
 "New name:": "Neuer Name:",
 "{new} is already a material of the drawing: choose another name.": "{new} ist bereits ein Material der Zeichnung: Wählen Sie einen anderen Namen.",
 "{name} cannot be renamed here.": "{name} kann hier nicht umbenannt werden.",
-"{name} renamed to {new}.": "{name} in {new} umbenannt."
+"{name} renamed to {new}.": "{name} in {new} umbenannt.",
+"Models, materials, backgrounds and lights (Render Studio Library).": "Modelle, Materialien, Hintergründe und Lichter (Render Studio Library).",
+"This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Dafür ist eine neuere Version der Bibliothek nötig: Aktualisieren Sie sie unter Erweiterungen ▸ Erweiterungsverwaltung.",
+"Keep the chosen light in the Library, to have it in every drawing.": "Behält das gewählte Licht in der Bibliothek, damit es in jeder Zeichnung verfügbar ist.",
+"Keep this material in the Library, settings included, to have it in every drawing.": "Behält dieses Material samt Einstellungen in der Bibliothek, damit es in jeder Zeichnung verfügbar ist."
 }

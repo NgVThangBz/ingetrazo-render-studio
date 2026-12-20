@@ -7,11 +7,15 @@ Actualitzat el 14-12-2026 (Render Studio 0.31.1 publicada). Aquest és el docume
 | Extensió | Carpeta | Repositori | Versió publicada |
 |---|---|---|---|
 | Render Studio | `render_studio/` | `moominot/ingetrazo-render-studio` | 0.31.1 (14-12-2026) |
-| Render Studio Library | `asset_manager/` | `moominot/ingetrazo-skp-dc-import` | 0.8.0 |
+| Render Studio Library | `asset_manager/` | `moominot/ingetrazo-skp-dc-import` | 0.9.0 (20-12-2026) |
 | Components dinàmics | `dc_tools/` | el mateix | 0.3.9 |
 | Fitxers .skp | `skp_dc_import/` | el mateix | 0.8.1 |
 
 Als dos repositoris, `main` és la branca bona.
+
+## Enllaç amb la Biblioteca (a `main`, sense publicar)
+
+El botó **Biblioteca** al costat de Materials i Llums, i desar-hi llums i materials (`library_link.py`). La pestanya Llums de la Biblioteca 0.9.0 el necessita: funcionarà quan es publiqui una versió de Render Studio posterior a la 0.37.0.
 
 ## Render Studio dins IngeTrazo
 
