@@ -3901,8 +3901,12 @@ def bounced_light(scene, st):
             setattr(data, attr, value)
     if hasattr(scene.eevee, "gi_irradiance_pool_size"):
         scene.eevee.gi_irradiance_pool_size = "256"
-    resting, water = [], []
+    resting, water, walking = [], [], []
     try:
+        for w in _STATE.get("walkers") or ():         # nor who walks in a video: their shade would stay where they started
+            for ob in w["holder"].children_recursive:
+                walking.append((ob, ob.hide_viewport, ob.hide_render))
+                ob.hide_viewport = ob.hide_render = True
         for ob in scene.objects:                       # the blades of the lawns are not measured: the ground under them is
             for mod in ob.modifiers:
                 if mod.name.startswith("Studio grass"):
@@ -3923,6 +3927,8 @@ def bounced_light(scene, st):
             bpy.data.materials.remove(pale)
         for mod, seen, rendered in resting:
             mod.show_viewport, mod.show_render = seen, rendered
+        for ob, seen, rendered in walking:
+            ob.hide_viewport, ob.hide_render = seen, rendered
     say("bounced light", "x".join(map(str, grid)), "points,", f"{time.perf_counter() - t0:.2f} s")
     return True
 
