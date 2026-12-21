@@ -1322,5 +1322,12 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "Models, materials, fons i llums (Render Studio Library).",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Cal una versió més nova de la Biblioteca: actualitza-la a Extensions ▸ Gestor d'extensions.",
 "Keep the chosen light in the Library, to have it in every drawing.": "Desa el llum triat a la Biblioteca, per tenir-lo a tots els dibuixos.",
-"Keep this material in the Library, settings included, to have it in every drawing.": "Desa aquest material a la Biblioteca, amb els ajustaments, per tenir-lo a tots els dibuixos."
+"Keep this material in the Library, settings included, to have it in every drawing.": "Desa aquest material a la Biblioteca, amb els ajustaments, per tenir-lo a tots els dibuixos.",
+"Replace with": "Substitueix per",
+"Paint everything that wears it with another material, over the whole model; this one leaves the drawing. One undo step.": "Pinta amb un altre material tot el que en porta, a tot el model; aquest surt del dibuix. Un sol pas de desfer.",
+"Nothing is painted with it.": "Res no està pintat amb aquest material.",
+"From a file…": "Des d'un fitxer…",
+"A saved material, brought into the drawing, takes its place.": "Un material desat, que entra al dibuix, ocupa el seu lloc.",
+"{name} cannot be replaced here.": "Aquí no es pot substituir {name}.",
+"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} substituït per {new} ({n} llocs). Amb Desfés torna com era."
 }

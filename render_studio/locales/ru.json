@@ -1323,5 +1323,12 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "Модели, материалы, фоны и источники света (Render Studio Library).",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Нужна более новая версия Библиотеки: обновите её в меню Расширения ▸ Менеджер расширений.",
 "Keep the chosen light in the Library, to have it in every drawing.": "Сохраняет выбранный источник света в Библиотеке, чтобы он был в каждом чертеже.",
-"Keep this material in the Library, settings included, to have it in every drawing.": "Сохраняет этот материал вместе с настройками в Библиотеке, чтобы он был в каждом чертеже."
+"Keep this material in the Library, settings included, to have it in every drawing.": "Сохраняет этот материал вместе с настройками в Библиотеке, чтобы он был в каждом чертеже.",
+"Replace with": "Заменить на",
+"Paint everything that wears it with another material, over the whole model; this one leaves the drawing. One undo step.": "Окрашивает другим материалом всё, что его носит, во всей модели; этот уходит из чертежа. Один шаг отмены.",
+"Nothing is painted with it.": "Ничто не окрашено этим материалом.",
+"From a file…": "Из файла…",
+"A saved material, brought into the drawing, takes its place.": "Сохранённый материал, добавленный в чертёж, занимает его место.",
+"{name} cannot be replaced here.": "{name} нельзя заменить здесь.",
+"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} заменён на {new} ({n} мест). Отмена возвращает."
 }

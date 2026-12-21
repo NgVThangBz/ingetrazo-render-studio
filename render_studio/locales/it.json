@@ -1323,5 +1323,12 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "Modelli, materiali, sfondi e luci (Render Studio Library).",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Serve una versione più recente della Libreria: aggiornala in Estensioni ▸ Gestore estensioni.",
 "Keep the chosen light in the Library, to have it in every drawing.": "Conserva la luce scelta nella Libreria, per averla in tutti i disegni.",
-"Keep this material in the Library, settings included, to have it in every drawing.": "Conserva questo materiale nella Libreria, impostazioni comprese, per averlo in tutti i disegni."
+"Keep this material in the Library, settings included, to have it in every drawing.": "Conserva questo materiale nella Libreria, impostazioni comprese, per averlo in tutti i disegni.",
+"Replace with": "Sostituisci con",
+"Paint everything that wears it with another material, over the whole model; this one leaves the drawing. One undo step.": "Dipinge con un altro materiale tutto ciò che lo porta, in tutto il modello; questo esce dal disegno. Un solo passo di annullamento.",
+"Nothing is painted with it.": "Niente è dipinto con questo materiale.",
+"From a file…": "Da un file…",
+"A saved material, brought into the drawing, takes its place.": "Un materiale salvato, portato nel disegno, prende il suo posto.",
+"{name} cannot be replaced here.": "{name} non può essere sostituito qui.",
+"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} sostituito con {new} ({n} punti). Annulla lo ripristina."
 }

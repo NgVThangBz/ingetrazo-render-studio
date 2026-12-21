@@ -590,6 +590,48 @@ def read_materials(path) -> list | None:
     return None
 
 
+def _replace_by(app, name, mat, spec=None) -> int | None:
+    """Every face, group, component and edge that wears ``name`` wears ``mat`` instead (the whole model, nested
+    ones included), and ``name`` leaves the document: one undo step, which gives it all back. ``mat`` is a
+    material of the document, or a new one that this step brings in with its Render Studio settings ``spec``.
+    Returns how many wore it, or None when there is no such material."""
+    from core.history import RestampMaterialCommand
+    from . import materials as M
+    scene = app.scene
+    if name not in (getattr(scene, "materials", None) or {}) or mat is None or mat.name == name:
+        return None
+    worn = M.used_materials(scene).get(name, 0)
+    cmds = [RestampMaterialCommand(name, mat)]
+    if spec:
+        spec_cmd = _spec_command(app, mat.name, spec)
+        if spec_cmd is not None:
+            cmds.insert(0, spec_cmd)              # first: the restamp's own bump stays a change of the model
+            spec = None
+    _run(app, cmds, mat.name, spec)
+    return worn
+
+
+def replace_material(app, name, by) -> int | None:
+    """Replace the material ``name`` by the document's material ``by`` everywhere (see :func:`_replace_by`)."""
+    mat = (getattr(app.scene, "materials", None) or {}).get(by)
+    return _replace_by(app, name, mat) if mat is not None else None
+
+
+def replace_from_file(app, name, path) -> tuple:
+    """Replace the material ``name`` everywhere by the first material of the file ``path``, brought in under a
+    name of its own with its settings: one undo step. Returns ``(new name, how many wore it)``, ``(None, 0)``
+    when it is not a material file or there is no such material."""
+    found = read_materials(path)
+    if not found or name not in (getattr(app.scene, "materials", None) or {}):
+        return None, 0
+    src, spec = found[0]
+    new = unique_name(app.scene, src.name or "Material", _specs(app))
+    mat = Material(new, color=src.color, texture=copy.deepcopy(src.texture), opacity=src.opacity,
+                   finish=getattr(src, "finish", None))
+    worn = _replace_by(app, name, mat, spec)
+    return (new, worn) if worn is not None else (None, 0)
+
+
 def load_materials(app, path) -> list:
     """Bring every material of the file ``path`` into the document, each under a name of its own (one undo step
     each; the selection is not painted). Returns the names, ``[]`` when it is not a material file."""

@@ -1323,5 +1323,12 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "モデル、マテリアル、背景、ライト (Render Studio Library)。",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "新しいバージョンのライブラリが必要です。「拡張機能 ▸ 拡張機能マネージャー」で更新してください。",
 "Keep the chosen light in the Library, to have it in every drawing.": "選んだライトをライブラリに保管し、すべての図面で使えるようにします。",
-"Keep this material in the Library, settings included, to have it in every drawing.": "このマテリアルを設定ごとライブラリに保管し、すべての図面で使えるようにします。"
+"Keep this material in the Library, settings included, to have it in every drawing.": "このマテリアルを設定ごとライブラリに保管し、すべての図面で使えるようにします。",
+"Replace with": "置き換え",
+"Paint everything that wears it with another material, over the whole model; this one leaves the drawing. One undo step.": "このマテリアルを使うものをモデル全体で別のマテリアルで塗ります。このマテリアルは図面から外れます。元に戻すは1回です。",
+"Nothing is painted with it.": "このマテリアルで塗られたものはありません。",
+"From a file…": "ファイルから…",
+"A saved material, brought into the drawing, takes its place.": "保存したマテリアルを図面に読み込み、置き換えます。",
+"{name} cannot be replaced here.": "ここでは {name} を置き換えられません。",
+"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} を {new} に置き換えました（{n} 箇所）。元に戻すで戻ります。"
 }
