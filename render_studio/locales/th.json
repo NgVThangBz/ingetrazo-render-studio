@@ -1323,5 +1323,12 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "โมเดล วัสดุ พื้นหลัง และแสงไฟ (Render Studio Library)",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "ต้องใช้ไลบรารีเวอร์ชันใหม่กว่า: อัปเดตที่ ส่วนขยาย ▸ ตัวจัดการส่วนขยาย",
 "Keep the chosen light in the Library, to have it in every drawing.": "เก็บไฟที่เลือกไว้ในไลบรารี เพื่อให้มีในทุกแบบ",
-"Keep this material in the Library, settings included, to have it in every drawing.": "เก็บวัสดุนี้พร้อมการตั้งค่าไว้ในไลบรารี เพื่อให้มีในทุกแบบ"
+"Keep this material in the Library, settings included, to have it in every drawing.": "เก็บวัสดุนี้พร้อมการตั้งค่าไว้ในไลบรารี เพื่อให้มีในทุกแบบ",
+"Replace with": "แทนที่ด้วย",
+"Paint everything that wears it with another material, over the whole model; this one leaves the drawing. One undo step.": "ทาทุกสิ่งที่ใช้วัสดุนี้ด้วยวัสดุอื่นทั่วทั้งโมเดล วัสดุนี้จะออกจากแบบ เลิกทำได้ในขั้นเดียว",
+"Nothing is painted with it.": "ไม่มีสิ่งใดทาด้วยวัสดุนี้",
+"From a file…": "จากไฟล์…",
+"A saved material, brought into the drawing, takes its place.": "วัสดุที่บันทึกไว้ถูกนำเข้าแบบและเข้าแทนที่",
+"{name} cannot be replaced here.": "ไม่สามารถแทนที่ {name} ที่นี่ได้",
+"{name} replaced by {new} ({n} places). Undo brings it back.": "แทนที่ {name} ด้วย {new} แล้ว ({n} ตำแหน่ง) เลิกทำเพื่อนำกลับมา"
 }

@@ -1410,6 +1410,23 @@ class MaterialEditor(QDialog):
         for a in (paint, dup, save):
             a.setEnabled(known)
         menu.addSeparator()
+        rep = menu.addMenu(icons.icon("swap"), tr("Replace with"))
+        rep.setToolTipsVisible(True)
+        worn = M.used_materials(self.app.scene).get(name, 0)
+        rep.setEnabled(known and bool(worn))
+        rep.menuAction().setToolTip(tr("Paint everything that wears it with another material, over the whole "
+                                       "model; this one leaves the drawing. One undo step.") if worn else
+                                    tr("Nothing is painted with it."))
+        others = sorted((n for n in (getattr(self.app.scene, "materials", None) or {}) if n != name), key=str.lower)
+        for other in others:
+            act = rep.addAction(_swatch(self.app.scene.materials.get(other)), other)
+            act.triggered.connect(lambda _c=False, o=other: self.replace_current(name, o))
+        if others:
+            rep.addSeparator()
+        from_file = rep.addAction(icons.icon("folder"), tr("From a file…"))
+        from_file.setToolTip(tr("A saved material, brought into the drawing, takes its place."))
+        from_file.triggered.connect(lambda _c=False: QTimer.singleShot(0, lambda: self.replace_from_file(name)))
+        menu.addSeparator()
         delete = menu.addAction(icons.icon("trash"), tr("Delete"))
         delete.setEnabled(known and not M.used_materials(self.app.scene).get(name, 0))
         delete.setToolTip(tr("Take this material out of the drawing. Only one that nothing is painted with."))
@@ -1440,6 +1457,41 @@ class MaterialEditor(QDialog):
             return holders
         self.hint.setText(tr("Nothing in what is being edited wears {name}.", name=name))
         return 0
+
+    def replace_current(self, name, by) -> int | None:
+        """Paint everything that wears ``name`` with the material ``by`` (the whole model, one undo step)."""
+        from . import material_tools
+        self._flush()
+        worn = material_tools.replace_material(self.app, name, by)
+        if worn is None:
+            self.hint.setText(tr("{name} cannot be replaced here.", name=name))
+            return None
+        self._replaced(name, by, worn)
+        return worn
+
+    def replace_from_file(self, name=None):
+        """Replace ``name`` by a saved material (a file), brought into the drawing (one undo step)."""
+        from . import material_tools
+        name = name or self.current_name()
+        if name is None:
+            return None
+        self._flush()
+        start = str(QSettings().value(_SETTINGS + "materials_dir", "") or Path.home())
+        path, _f = QFileDialog.getOpenFileName(self, tr("Load a material"), start, material_tools.open_filter())
+        if not path:
+            return None
+        new, worn = material_tools.replace_from_file(self.app, name, path)
+        if new is None:
+            self.hint.setText(tr("That file is not a material file."))
+            return None
+        QSettings().setValue(_SETTINGS + "materials_dir", str(Path(path).parent))
+        self._replaced(name, new, worn)
+        return new
+
+    def _replaced(self, name, by, worn):
+        self.refresh(force=True)
+        self.select(by)
+        self.hint.setText(tr("{name} replaced by {new} ({n} places). Undo brings it back.", name=name, new=by, n=worn))
 
     def rename_current(self, name=None) -> str | None:
         """Ask for a new name and rename the material everywhere, its settings with it (one undo step)."""

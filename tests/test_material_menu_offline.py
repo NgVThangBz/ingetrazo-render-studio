@@ -99,7 +99,7 @@ ok(ed.list.contextMenuPolicy() == Qt.CustomContextMenu, "the list has a right-cl
 ed.select("Oak"); item = ed.list.currentItem()
 menu = ed.list_menu(item)
 acts = {a.text(): a for a in menu.actions() if not a.isSeparator()}
-want = ["Select all", "Paint", "Rename…", "Duplicate", "Save…", "Delete"]
+want = ["Select all", "Paint", "Rename…", "Duplicate", "Save…", "Replace with", "Delete"]
 ok(list(acts) == want, f"the menu's entries: {list(acts)}")
 ok(all(not a.icon().isNull() for a in acts.values()), "every entry has its icon")
 ok(not acts["Delete"].isEnabled(), "Delete is off for a material that is worn")
@@ -129,6 +129,46 @@ if MT.can_rename():
     finally:
         QInputDialog.getText = orig
     hist.undo()
+
+# -- replace ----------------------------------------------------------------------------------------------
+import tempfile
+ed.refresh(force=True); ed.select("Oak")
+rep = next(a.menu() for a in ed.list_menu(ed.list.currentItem()).actions() if a.menu() is not None)
+items = [a.text() for a in rep.actions() if not a.isSeparator()]
+ok(items == ["Glass", "Spare", "Steel", "From a file…"] and rep.isEnabled(),
+   f"«Replace with» lists the other materials and «From a file…» ({items})")
+ed.select("Spare")
+ok(not next(a for a in ed.list_menu(ed.list.currentItem()).actions() if a.menu() is not None).isEnabled(),
+   "…and is off for a material nothing wears")
+steps = len(hist.undo_stack)
+ok(ed.replace_current("Oak", "Steel") == 3, "Oak replaced by Steel: the three that wore it")
+ok(f1.attrs.get("mat") == f3.attrs.get("mat") == "Steel" and table.material.get("mat") == "Steel"
+   and tuple(f1.attrs["color"]) == (0.6, 0.6, 0.6), "…the faces and the object painted whole wear Steel, its colour too")
+ok("Oak" not in scene.materials and ed.current_name() == "Steel" and "Oak" in ed.hint.text(),
+   f"…Oak leaves the drawing, Steel is chosen and the line says so ({ed.hint.text()!r})")
+ok(len(hist.undo_stack) == steps + 1, "…in one undo step")
+hist.undo()
+ok("Oak" in scene.materials and f1.attrs.get("mat") == "Oak" and "color" not in f1.attrs
+   and table.material.get("mat") == "Oak", "ONE undo gives Oak back, everywhere")
+# nested: Glass inside the group is replaced too (the whole model)
+ok(MT.replace_material(app, "Glass", "Spare") == 1 and g_face.attrs.get("mat") == "Spare",
+   "a material inside a group is replaced too")
+hist.undo()
+# from a file: a saved material comes in under a name of its own, with its settings
+folder = tempfile.mkdtemp()
+scene.plugin_data["render_studio"]["materials"]["Steel"] = {"type": "generic", "metallic": 1.0}
+saved = MT.save_material(app, "Steel", os.path.join(folder, "steel" + MT.extension()))
+ok(bool(saved), "a material saved to a file (to bring back)")
+steps = len(hist.undo_stack)
+new, worn = MT.replace_from_file(app, "Oak", saved)
+ok(new == "Steel (2)" and worn == 3 and f1.attrs.get("mat") == new and "Oak" not in scene.materials,
+   f"Oak replaced by the file's material, under a name of its own ({new}, {worn})")
+ok(app.document_data({})["materials"].get(new, {}).get("metallic") == 1.0, "…its settings come with it")
+ok(len(hist.undo_stack) == steps + 1, "…in one undo step")
+hist.undo()
+ok("Oak" in scene.materials and new not in scene.materials and f1.attrs.get("mat") == "Oak"
+   and new not in app.document_data({})["materials"], "…and one undo takes it all back")
+ok(MT.replace_from_file(app, "Oak", os.path.join(folder, "nothing.txt")) == (None, 0), "a file that is not a material: nothing")
 
 shot = os.environ.get("MENU_SHOT")
 if shot:

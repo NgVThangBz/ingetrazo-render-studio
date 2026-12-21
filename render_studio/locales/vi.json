@@ -1323,5 +1323,12 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "Mô hình, vật liệu, nền và đèn (Render Studio Library).",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Cần phiên bản Thư viện mới hơn: hãy cập nhật trong Tiện ích mở rộng ▸ Trình quản lý tiện ích.",
 "Keep the chosen light in the Library, to have it in every drawing.": "Giữ đèn đã chọn trong Thư viện để có trong mọi bản vẽ.",
-"Keep this material in the Library, settings included, to have it in every drawing.": "Giữ vật liệu này trong Thư viện, kèm thiết lập, để có trong mọi bản vẽ."
+"Keep this material in the Library, settings included, to have it in every drawing.": "Giữ vật liệu này trong Thư viện, kèm thiết lập, để có trong mọi bản vẽ.",
+"Replace with": "Thay bằng",
+"Paint everything that wears it with another material, over the whole model; this one leaves the drawing. One undo step.": "Sơn mọi thứ mang vật liệu này bằng vật liệu khác, trên toàn mô hình; vật liệu này rời khỏi bản vẽ. Một bước hoàn tác.",
+"Nothing is painted with it.": "Không có gì được sơn bằng vật liệu này.",
+"From a file…": "Từ tệp…",
+"A saved material, brought into the drawing, takes its place.": "Một vật liệu đã lưu, được đưa vào bản vẽ, thế chỗ nó.",
+"{name} cannot be replaced here.": "Không thể thay {name} ở đây.",
+"{name} replaced by {new} ({n} places). Undo brings it back.": "Đã thay {name} bằng {new} ({n} chỗ). Hoàn tác sẽ trả lại."
 }

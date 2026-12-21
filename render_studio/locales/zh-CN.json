@@ -1323,5 +1323,12 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "模型、材质、背景和灯光 (Render Studio Library)。",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "这需要更新版本的资源库：请在“扩展 ▸ 扩展管理器”中更新。",
 "Keep the chosen light in the Library, to have it in every drawing.": "将所选灯光保留在资源库中，以便在每个图形中使用。",
-"Keep this material in the Library, settings included, to have it in every drawing.": "将此材质连同设置保留在资源库中，以便在每个图形中使用。"
+"Keep this material in the Library, settings included, to have it in every drawing.": "将此材质连同设置保留在资源库中，以便在每个图形中使用。",
+"Replace with": "替换为",
+"Paint everything that wears it with another material, over the whole model; this one leaves the drawing. One undo step.": "在整个模型中用另一种材质绘制所有使用它的对象；此材质将移出图纸。一步撤销。",
+"Nothing is painted with it.": "没有对象使用此材质。",
+"From a file…": "从文件…",
+"A saved material, brought into the drawing, takes its place.": "将已保存的材质带入图纸，取代它。",
+"{name} cannot be replaced here.": "此处无法替换 {name}。",
+"{name} replaced by {new} ({n} places). Undo brings it back.": "已将 {name} 替换为 {new}（{n} 处）。撤销可恢复。"
 }
