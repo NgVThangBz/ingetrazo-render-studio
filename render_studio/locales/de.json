@@ -1336,5 +1336,8 @@
 "Thread size": "Fadenstärke",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "Die Breite eines Fadens des Gewebes im Modell: feine Baumwolle 0,5 bis 1 mm, Leinen 1 bis 2, grobe Wolle 4 oder mehr. Das Muster oben zeigt ihn vergrößert.",
 "like velvet: very matte with a soft edge sheen": "wie Samt: sehr matt mit weichem Randschimmer",
-"matte, with its woven threads showing: linen, cotton, wool": "matt, mit sichtbaren gewebten Fäden: Leinen, Baumwolle, Wolle"
+"matte, with its woven threads showing: linen, cotton, wool": "matt, mit sichtbaren gewebten Fäden: Leinen, Baumwolle, Wolle",
+"People walking": "Gehende Personen",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "Die gehenden Personen der Bibliothek gehen geradeaus in Blickrichtung, von ihrem Standort aus. Sie weichen Wänden und Möbeln nicht aus. Dann wird jedes Bild gerendert, auch in den Pausen, und es dauert länger.",
+"no people walking": "ohne gehende Personen"
 }

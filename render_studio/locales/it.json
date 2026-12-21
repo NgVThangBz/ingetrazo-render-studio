@@ -1336,5 +1336,8 @@
 "Thread size": "Spessore del filo",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "La larghezza di un filo della trama nel modello: un cotone fine da 0,5 a 1 mm, il lino da 1 a 2, una lana grossa 4 o più. Il campione qui sopra lo mostra ingrandito.",
 "like velvet: very matte with a soft edge sheen": "come il velluto: molto opaco con una lieve lucentezza al bordo",
-"matte, with its woven threads showing: linen, cotton, wool": "opaco, con i fili della trama in vista: lino, cotone, lana"
+"matte, with its woven threads showing: linen, cotton, wool": "opaco, con i fili della trama in vista: lino, cotone, lana",
+"People walking": "Persone che camminano",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "Le persone che camminano della Libreria avanzano dritte dove guardano, da dove si trovano. Non evitano muri né mobili. Allora si renderizzano tutti i fotogrammi, anche quelli delle pause, e ci vuole di più.",
+"no people walking": "senza persone che camminano"
 }

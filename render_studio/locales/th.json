@@ -1336,5 +1336,8 @@
 "Thread size": "ความหนาเส้นด้าย",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "ความกว้างของเส้นด้ายหนึ่งเส้นบนโมเดล: ฝ้ายละเอียด 0.5 ถึง 1 มม. ลินิน 1 ถึง 2 ขนสัตว์หยาบ 4 ขึ้นไป ตัวอย่างด้านบนแสดงแบบขยาย",
 "like velvet: very matte with a soft edge sheen": "เหมือนกำมะหยี่: ด้านมากและมีประกายนุ่มที่ขอบ",
-"matte, with its woven threads showing: linen, cotton, wool": "ด้าน เห็นเส้นด้ายทอ: ลินิน ฝ้าย ขนสัตว์"
+"matte, with its woven threads showing: linen, cotton, wool": "ด้าน เห็นเส้นด้ายทอ: ลินิน ฝ้าย ขนสัตว์",
+"People walking": "คนเดิน",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "คนเดินจากคลังจะเดินตรงไปทางที่หันหน้า จากจุดที่ยืนอยู่ ไม่หลบผนังหรือเฟอร์นิเจอร์ ทุกเฟรมจะถูกเรนเดอร์ รวมถึงช่วงหยุด จึงใช้เวลานานขึ้น",
+"no people walking": "ไม่มีคนเดิน"
 }

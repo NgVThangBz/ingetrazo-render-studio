@@ -228,8 +228,10 @@ class VideoRun(QObject):
             skyline=panel.skyline_settings(), style=panel.style_settings(), lines=None,
             ground_shadow=panel.ground_shadow.isChecked(), materials=panel.material_specs(), output=out,
             doc_path=panel.doc_path(), section_opts=panel.section_tab.settings(),
-            viewport=getattr(app, "viewport", None))
+            viewport=getattr(app, "viewport", None), walkers=panel.output_tab.walking())
         self.job, self.script = job, script
+        from . import walkers as _walk
+        walk = panel.output_tab.walking() and bool(_walk.shown_walkers(app.scene))
 
         from . import outlines
         self.cameras = cameras
@@ -243,12 +245,14 @@ class VideoRun(QObject):
             self.requests.append(req)
         self.camera_of = list(range(len(cameras)))           # of each request
         water = panel.output_tab.water_motion() and has_water(app.scene, panel.material_specs())
-        if water:
+        if water or walk:
             # moving water: no two frames are alike, the pauses' neither; each has its own instant
             self.camera_of = list(self.order)
-            self.requests = [dict(self.requests[c], water_time=i / self.fps) for i, c in enumerate(self.order)]
+            self.requests = [dict(self.requests[c], **({"water_time": i / self.fps} if water else {}),
+                                  **({"people_time": i / self.fps} if walk else {})) for i, c in enumerate(self.order)]
             self.order = list(range(len(self.requests)))
         self.water = bool(water)
+        self.walk = bool(walk)
         self.quality_name, self.quality = panel.quality.currentText(), quality
         self._keep_frames()
         self.queue = [i for i in range(len(self.requests)) if not self.frame_path(i).is_file()]
@@ -408,6 +412,8 @@ class VideoRun(QObject):
             ways.append(tr("a lower quality"))
         if self.water:
             ways.append(tr("no water movement"))
+        if getattr(self, "walk", False):
+            ways.append(tr("no people walking"))
         if self.fps > DEFAULT_FPS:
             ways.append(tr("fewer frames per second"))
         return "\n\n".join([

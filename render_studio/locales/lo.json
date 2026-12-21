@@ -1336,5 +1336,8 @@
 "Thread size": "ຄວາມໜາເສັ້ນດ້າຍ",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "ຄວາມກວ້າງຂອງເສັ້ນດ້າຍໜຶ່ງເສັ້ນໃນໂມເດລ: ຝ້າຍລະອຽດ 0.5 ຫາ 1 ມມ, ລິນິນ 1 ຫາ 2, ຂົນສັດຫຍາບ 4 ຂຶ້ນໄປ. ຕົວຢ່າງຂ້າງເທິງສະແດງແບບຂະຫຍາຍ.",
 "like velvet: very matte with a soft edge sheen": "ຄືກຳມະຫຍີ່: ດ້ານຫຼາຍ ມີແສງນຸ່ມທີ່ຂອບ",
-"matte, with its woven threads showing: linen, cotton, wool": "ດ້ານ, ເຫັນເສັ້ນດ້າຍທໍ: ລິນິນ, ຝ້າຍ, ຂົນສັດ"
+"matte, with its woven threads showing: linen, cotton, wool": "ດ້ານ, ເຫັນເສັ້ນດ້າຍທໍ: ລິນິນ, ຝ້າຍ, ຂົນສັດ",
+"People walking": "ຄົນຍ່າງ",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "ຄົນຍ່າງຈາກຫ້ອງສະໝຸດຈະຍ່າງຊື່ໄປທາງທີ່ຫັນໜ້າ ຈາກບ່ອນທີ່ຢືນ ບໍ່ຫຼົບກຳແພງ ຫຼື ເຟີນິເຈີ ທຸກເຟຣມຈະຖືກເຣນເດີ ລວມທັງຕອນຢຸດ ຈຶ່ງໃຊ້ເວລາດົນກວ່າ",
+"no people walking": "ບໍ່ມີຄົນຍ່າງ"
 }

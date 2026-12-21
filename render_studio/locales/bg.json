@@ -1336,5 +1336,8 @@
 "Thread size": "Дебелина на нишката",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "Ширината на една нишка от сплитката в модела: фин памук 0,5 до 1 мм, лен 1 до 2, груба вълна 4 или повече. Мострата горе я показва увеличена.",
 "like velvet: very matte with a soft edge sheen": "като кадифе: много матово с мек блясък по ръба",
-"matte, with its woven threads showing: linen, cotton, wool": "матово, с видими тъкани нишки: лен, памук, вълна"
+"matte, with its woven threads showing: linen, cotton, wool": "матово, с видими тъкани нишки: лен, памук, вълна",
+"People walking": "Вървящи хора",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "Вървящите хора от Библиотеката вървят право напред, накъдето гледат, от мястото си. Не заобикалят стени и мебели. Тогава се рендерира всеки кадър, и в паузите, затова отнема повече време.",
+"no people walking": "без вървящи хора"
 }

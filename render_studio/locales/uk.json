@@ -1336,5 +1336,8 @@
 "Thread size": "Товщина нитки",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "Ширина однієї нитки плетіння в моделі: тонка бавовна 0,5–1 мм, льон 1–2, груба вовна 4 і більше. Зразок вище показує її збільшеною.",
 "like velvet: very matte with a soft edge sheen": "як оксамит: дуже матовий з м'яким блиском по краю",
-"matte, with its woven threads showing: linen, cotton, wool": "матовий, з видимими нитками плетіння: льон, бавовна, вовна"
+"matte, with its woven threads showing: linen, cotton, wool": "матовий, з видимими нитками плетіння: льон, бавовна, вовна",
+"People walking": "Люди, що йдуть",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "Люди, що йдуть, з Бібліотеки йдуть прямо туди, куди дивляться, від місця, де стоять. Вони не оминають стін і меблів. Тоді рендериться кожен кадр, і в паузах теж, тож це довше.",
+"no people walking": "без людей, що йдуть"
 }

@@ -1336,5 +1336,8 @@
 "Thread size": "糸の太さ",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "モデル上での織り糸 1 本の幅：細い綿は 0.5～1 mm、麻は 1～2、粗いウールは 4 以上。上のサンプルでは拡大して表示します。",
 "like velvet: very matte with a soft edge sheen": "ベルベット風：とてもマットで縁に柔らかな光沢",
-"matte, with its woven threads showing: linen, cotton, wool": "マットで織り糸が見える：麻、綿、ウール"
+"matte, with its woven threads showing: linen, cotton, wool": "マットで織り糸が見える：麻、綿、ウール",
+"People walking": "歩く人",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "ライブラリの歩く人は、立っている場所から向いている方向へまっすぐ歩きます。壁や家具はよけません。その場合、停止中も含めすべてのフレームをレンダリングするため、時間がかかります。",
+"no people walking": "歩く人なし"
 }

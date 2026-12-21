@@ -1336,5 +1336,8 @@
 "Thread size": "紗線粗細",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "模型上一根編織紗線的寬度：細棉 0.5 至 1 公釐，亞麻 1 至 2，粗羊毛 4 或更多。上方的樣本為放大顯示。",
 "like velvet: very matte with a soft edge sheen": "像絨布：非常霧面，邊緣有柔和光澤",
-"matte, with its woven threads showing: linen, cotton, wool": "霧面，可見編織紗線：亞麻、棉、羊毛"
+"matte, with its woven threads showing: linen, cotton, wool": "霧面，可見編織紗線：亞麻、棉、羊毛",
+"People walking": "行走的人",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "資源庫中行走的人會從所在位置朝面對的方向直線行走，不會繞開牆壁或家具。此時會算繪每一格（包括停頓），因此耗時更長。",
+"no people walking": "不含行走的人"
 }

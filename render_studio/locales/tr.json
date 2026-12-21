@@ -1336,5 +1336,8 @@
 "Thread size": "İplik kalınlığı",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "Dokumadaki bir ipliğin modeldeki genişliği: ince pamuk 0,5–1 mm, keten 1–2, kalın yün 4 veya daha fazla. Yukarıdaki örnek onu büyütülmüş gösterir.",
 "like velvet: very matte with a soft edge sheen": "kadife gibi: çok mat, kenarda yumuşak bir parıltı",
-"matte, with its woven threads showing: linen, cotton, wool": "mat, dokuma iplikleri görünür: keten, pamuk, yün"
+"matte, with its woven threads showing: linen, cotton, wool": "mat, dokuma iplikleri görünür: keten, pamuk, yün",
+"People walking": "Yürüyen insanlar",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "Kitaplığın yürüyen insanları durdukları yerden baktıkları yöne dümdüz yürür. Duvarların ve mobilyaların etrafından dolaşmazlar. O zaman her kare, duraklamalar da dahil, işlenir ve daha uzun sürer.",
+"no people walking": "yürüyen insanlar olmadan"
 }

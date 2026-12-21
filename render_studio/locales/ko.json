@@ -1336,5 +1336,8 @@
 "Thread size": "실 굵기",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "모델에서 직조 실 한 올의 너비: 고운 면 0.5~1 mm, 리넨 1~2, 거친 울 4 이상. 위의 샘플은 확대해서 보여 줍니다.",
 "like velvet: very matte with a soft edge sheen": "벨벳처럼: 매우 무광이며 가장자리에 부드러운 광택",
-"matte, with its woven threads showing: linen, cotton, wool": "무광, 짜인 실이 보임: 리넨, 면, 울"
+"matte, with its woven threads showing: linen, cotton, wool": "무광, 짜인 실이 보임: 리넨, 면, 울",
+"People walking": "걷는 사람",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "라이브러리의 걷는 사람은 서 있는 곳에서 바라보는 방향으로 똑바로 걷습니다. 벽이나 가구를 피하지 않습니다. 이때 멈춤 구간을 포함한 모든 프레임을 렌더링하므로 더 오래 걸립니다.",
+"no people walking": "걷는 사람 없이"
 }

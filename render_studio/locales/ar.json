@@ -1336,5 +1336,8 @@
 "Thread size": "سماكة الخيط",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "عرض خيط واحد من النسيج في النموذج: القطن الناعم من 0.5 إلى 1 مم، والكتان من 1 إلى 2، والصوف الخشن 4 أو أكثر. العيّنة أعلاه تعرضه مكبّرًا.",
 "like velvet: very matte with a soft edge sheen": "مثل المخمل: مطفأ جدًا بلمعان ناعم عند الحواف",
-"matte, with its woven threads showing: linen, cotton, wool": "مطفأ، وخيوط النسيج ظاهرة: كتان، قطن، صوف"
+"matte, with its woven threads showing: linen, cotton, wool": "مطفأ، وخيوط النسيج ظاهرة: كتان، قطن، صوف",
+"People walking": "أشخاص يمشون",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "يمشي الأشخاص الذين يمشون من المكتبة إلى الأمام مباشرة نحو اتجاه نظرهم من مكان وقوفهم. لا يلتفّون حول الجدران أو الأثاث. عندها تُصيَّر كل الإطارات، حتى في التوقفات، فيستغرق الأمر وقتًا أطول.",
+"no people walking": "دون أشخاص يمشون"
 }

@@ -1336,5 +1336,8 @@
 "Thread size": "Grubość nitki",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "Szerokość jednej nitki splotu w modelu: cienka bawełna 0,5 do 1 mm, len 1 do 2, gruba wełna 4 lub więcej. Próbka powyżej pokazuje ją w powiększeniu.",
 "like velvet: very matte with a soft edge sheen": "jak aksamit: bardzo matowy z miękkim połyskiem na krawędzi",
-"matte, with its woven threads showing: linen, cotton, wool": "matowy, z widocznymi nitkami splotu: len, bawełna, wełna"
+"matte, with its woven threads showing: linen, cotton, wool": "matowy, z widocznymi nitkami splotu: len, bawełna, wełna",
+"People walking": "Idący ludzie",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "Idący ludzie z Biblioteki idą prosto przed siebie, tam gdzie patrzą, z miejsca, w którym stoją. Nie omijają ścian ani mebli. Wtedy renderowana jest każda klatka, także w przerwach, więc trwa to dłużej.",
+"no people walking": "bez idących ludzi"
 }

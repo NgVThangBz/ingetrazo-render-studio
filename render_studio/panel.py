@@ -349,7 +349,8 @@ def write_studio_job(scene, camera, work: Path, preset_key: str, sliders: dict, 
                      serve: bool = False, live: bool = False, reuse_model: bool = False,
                      output: dict | None = None, doc_path=None, section_opts: dict | None = None,
                      progress=None, viewport=None, flat: dict | None = None, shadows: dict | None = None,
-                     fine: dict | None = None, delta: dict | None = None, model_token: int | None = None):
+                     fine: dict | None = None, delta: dict | None = None, model_token: int | None = None,
+                     walkers: bool = False):
     """Export the model (IngeTrazo's own job writer) and add the look (and
     the 360° background, if any). ``serve``: Blender builds the scene and then
     waits for cameras on its input (the live view). ``live``: a draft scene
@@ -439,6 +440,14 @@ def write_studio_job(scene, camera, work: Path, preset_key: str, sliders: dict, 
     if missing:
         block["proxies_missing"] = sorted({g.name for g in missing})
     out_of_file = [g for g in proxies.shown_proxies(scene) if g not in missing] if placed else []
+    walking = []
+    if walkers:                               # a video: the people who walk go to Blender apart (walkers.py)
+        from . import walkers as _walk
+        try:
+            block["walkers"] = _walk.job_block(scene)
+            walking = _walk.shown_walkers(scene) if block["walkers"] else []
+        except Exception:  # noqa: BLE001 - never stops a video: they stand still
+            _log.exception("walkers not read")
     # The ground is sized and set at the model's foot with the proxies in it.
     ground_block = rb.ground_dict(scene) if (ground and out_of_file) else None
     if ground_shadow and not ground:
@@ -463,7 +472,7 @@ def write_studio_job(scene, camera, work: Path, preset_key: str, sliders: dict, 
             total = fast_export.unique_faces(scene) if shared.on else expanded_faces(scene)
         except Exception:  # noqa: BLE001 - no bar, nothing else
             _log.exception("faces not counted")
-    with _model_kept(work if reuse_model else None), proxies.left_out(out_of_file + symbols), \
+    with _model_kept(work if reuse_model else None), proxies.left_out(out_of_file + symbols + walking), \
             shared, visibility.hidden_left_out(scene), fast_export.fast_triangles(), \
             fast_export.gc_paused(), \
             fast_export.export_progress(total, progress if total else None):

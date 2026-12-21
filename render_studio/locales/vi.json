@@ -1336,5 +1336,8 @@
 "Thread size": "Độ dày sợi",
 "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "Bề rộng của một sợi dệt trên mô hình: bông mịn 0,5 đến 1 mm, vải lanh 1 đến 2, len thô 4 trở lên. Mẫu ở trên hiển thị sợi được phóng to.",
 "like velvet: very matte with a soft edge sheen": "như nhung: rất mờ với ánh nhẹ ở rìa",
-"matte, with its woven threads showing: linen, cotton, wool": "mờ, thấy rõ các sợi dệt: lanh, bông, len"
+"matte, with its woven threads showing: linen, cotton, wool": "mờ, thấy rõ các sợi dệt: lanh, bông, len",
+"People walking": "Người đi bộ",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "Người đi bộ của Thư viện đi thẳng theo hướng họ nhìn, từ chỗ họ đứng. Họ không đi vòng qua tường hay đồ đạc. Khi đó mọi khung hình đều được kết xuất, cả lúc dừng, nên lâu hơn.",
+"no people walking": "không có người đi bộ"
 }
