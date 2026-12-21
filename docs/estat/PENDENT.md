@@ -1,12 +1,13 @@
 # Estat i feina pendent (totes les extensions)
 
-Actualitzat el 14-12-2026 (Render Studio 0.31.1 publicada). Aquest és el document **mestre**; si tanqueu o obriu alguna cosa, poseu-ho aquí al dia.
+Actualitzat el 21-12-2026 (Render Studio 0.37.0 publicada el 20-12-2026; algunes seccions de més avall són d'abans i cal comprovar-les al codi). Aquest és el document **mestre**; si tanqueu o obriu alguna cosa, poseu-ho aquí al dia.
 
 ## Les extensions
 
 | Extensió | Carpeta | Repositori | Versió publicada |
 |---|---|---|---|
-| Render Studio | `render_studio/` | `moominot/ingetrazo-render-studio` | 0.31.1 (14-12-2026) |
+| Render Studio | `render_studio/` | `moominot/ingetrazo-render-studio` | 0.37.0 (20-12-2026) |
+| Render Studio 360 Tour | `visita_virtual/` | `moominot/ingetrazo-render-studio-tour` | 0.5.0 |
 | Render Studio Library | `asset_manager/` | `moominot/ingetrazo-skp-dc-import` | 0.9.0 (20-12-2026) |
 | Components dinàmics | `dc_tools/` | el mateix | 0.3.9 |
 | Fitxers .skp | `skp_dc_import/` | el mateix | 0.8.1 |
@@ -86,7 +87,7 @@ Són còpies de feina de l'ordinador local, **sense revisar ni provar**. No les 
 
 - Provar-ho a fons dins el programa (tema fosc, finestres estretes: les mostres tenen amplada fixa; Materials, Llums i vista prèvia oberts alhora).
 - Les mostres no s'han comparat amb el render final i encara tenen una llum pròpia per afinar. Decidir si es treu l'esbós de la llum.
-- Desar configuracions amb nom a les finestres (ara només hi ha «Vista per defecte»).
+- Desar configuracions amb nom a les finestres de **Materials i Llums** (només hi ha «Vista per defecte»). El panell principal (`user_presets.py`) i l'expert (`layouts.py`) ja en desen amb nom.
 - Les icones noves són només a Render Studio; `icons.py` hauria de ser igual a totes les extensions.
 - La detecció de l'acabat del nucli llegeix «Marès» com a aigua (li falten lletres accentuades): correcció preparada per proposar a IngeTrazo, encara no enviada.
 - Les captures del `README` de les finestres de Materials i Llums són les d'abans.
@@ -118,6 +119,10 @@ Pla complet: [pla-render-studio.md](pla-render-studio.md). Pla de la vista prèv
 - Els textos nous del pla de tall de `dc_tools` només són en català i castellà; traduïu-los quan #1612 s'accepti.
 - De l'altre programa d'origen: importar el sol (pla acordat, no fet) i la resta de dades dels objectes de biblioteca (vegeu les notes tècniques).
 - Proposta a openSKP (branca del *fork*, més amunt).
+
+## Render Studio 360 Tour
+
+- Ja fet a la 0.5.0 (comprovat al codi el 21-12-2026): arbre de zones amb punts reordenables arrossegant, etiquetes 3D amb editor, enllaços manuals i exclosos al diàleg del punt, i un mapa per zona o planta. L'apartat «Pendent (A)» de `docs/PETICIONS.md` d'aquell repositori és d'abans.
 
 ## Altres
 
