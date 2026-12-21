@@ -24,6 +24,7 @@ version lacks is skipped, not fatal.
 import json
 import math
 import os
+import subprocess
 import sys
 import time
 
@@ -2396,13 +2397,13 @@ def grass_footprint(density, height):
     return max(0.6 * spacing / GRASS_TUFT_RADIUS, 0.5 * float(height))
 
 
-def _grass_tuft_mesh(name, seed=0):
+def _grass_tuft_mesh(name, seed=0, segs=4):
     """One tuft, 1 m tall (scaled per instance): GRASS_BLADES tapered, bent blades
-    around the origin, with ``grass_h`` (0 root … 1 tip) on its points."""
+    around the origin, with ``grass_h`` (0 root … 1 tip) on its points. ``segs``: the pieces along
+    each blade (2 in the live view's solid lawn, see :func:`solid_lawn`)."""
     import random
     rng = random.Random(seed)
     verts, faces, hs = [], [], []
-    segs = 4
     for _b in range(GRASS_BLADES):
         a = rng.uniform(0, 2 * math.pi)
         r = GRASS_TUFT_RADIUS * math.sqrt(rng.random())
@@ -2441,13 +2442,14 @@ def _grass_tuft_mesh(name, seed=0):
     return me
 
 
-def _grass_material(mat, uv_name):
+def _grass_material(mat, uv_name, solid=False):
     """The blades' material: ``mat``'s picture read at each tuft's place (the UVs
-    the tuft carries from the face), else its colour; root to tip, tuft to tuft."""
+    the tuft carries from the face), else its colour; root to tip, tuft to tuft.
+    ``solid``: for the lawn made one mesh, whose blades carry both as attributes."""
     nodes_src = mat.node_tree.nodes
     bsdf_src = next((n for n in nodes_src if n.type == "BSDF_PRINCIPLED"), None)
     _sock, pic = _colour_source(nodes_src, bsdf_src) if bsdf_src is not None else (None, None)
-    gm = bpy.data.materials.new("studio grass " + mat.name)
+    gm = bpy.data.materials.new(("studio lawn " if solid else "studio grass ") + mat.name)
     if gm.node_tree is None:                     # Blender before 5: nodes are switched on
         gm.use_nodes = True
     nt = gm.node_tree
@@ -2456,8 +2458,8 @@ def _grass_material(mat, uv_name):
     bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
     if pic is not None:
         uv = nodes.new("ShaderNodeAttribute")
-        uv.attribute_type = "INSTANCER"
-        uv.attribute_name = uv_name
+        uv.attribute_type = "GEOMETRY" if solid else "INSTANCER"
+        uv.attribute_name = GRASS_UV if solid else uv_name
         tex = nodes.new("ShaderNodeTexImage")
         tex.image = pic.image
         tex.extension = getattr(pic, "extension", "REPEAT")
@@ -2468,10 +2470,16 @@ def _grass_material(mat, uv_name):
         rgb.outputs[0].default_value = tuple(bsdf_src.inputs["Base Color"].default_value) if bsdf_src else (0.2, 0.4, 0.1, 1)
         colour = rgb.outputs[0]
     # each tuft a little lighter or darker; the root in shade, the tip in the light
-    info = nodes.new("ShaderNodeObjectInfo")
     vary = nodes.new("ShaderNodeMapRange")
     vary.inputs["To Min"].default_value, vary.inputs["To Max"].default_value = 0.75, 1.15
-    links.new(info.outputs["Random"], vary.inputs["Value"])
+    if solid:
+        info = nodes.new("ShaderNodeAttribute")
+        info.attribute_type = "GEOMETRY"
+        info.attribute_name = GRASS_RANDOM
+        links.new(info.outputs["Fac"], vary.inputs["Value"])
+    else:
+        info = nodes.new("ShaderNodeObjectInfo")
+        links.new(info.outputs["Random"], vary.inputs["Value"])
     h = nodes.new("ShaderNodeAttribute")
     h.attribute_type = "GEOMETRY"
     h.attribute_name = "grass_h"
@@ -2513,10 +2521,21 @@ def _grass_area(obj, mat_indices):
     return area
 
 
-def _grass_node_group(name, branches):
+def _keep_on_tufts(nodes, links, geometry, kind, name, value):
+    """``value`` kept on each tuft under ``name``, so that its blades still have it once the lawn is one mesh."""
+    keep = nodes.new("GeometryNodeStoreNamedAttribute")
+    keep.data_type, keep.domain = kind, "INSTANCE"
+    links.new(geometry, keep.inputs["Geometry"])
+    keep.inputs["Name"].default_value = name
+    links.new(value, next(i for i in keep.inputs if i.name == "Value" and i.enabled))
+    return keep.outputs["Geometry"]
+
+
+def _grass_node_group(name, branches, solid_uv=None):
     """Geometry nodes: the mesh, plus for each (material, tuft object, density,
     height, seed) tufts scattered on the faces wearing it, upright, turned and sized
-    at random."""
+    at random. ``solid_uv``: the tufts become one mesh (see :func:`solid_lawn`); it is the name of the
+    coordinates the lawn's picture is read with."""
     ng = bpy.data.node_groups.new(name, "GeometryNodeTree")
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
@@ -2566,16 +2585,72 @@ def _grass_node_group(name, branches):
         links.new(wide.outputs[0], scale.inputs["Y"])
         links.new(tall.outputs[0], scale.inputs["Z"])
         links.new(scale.outputs["Vector"], inst.inputs["Scale"])
-        links.new(inst.outputs["Instances"], join.inputs[0])
+        grown = inst.outputs["Instances"]
+        if solid_uv is not None:
+            place = nodes.new("GeometryNodeInputNamedAttribute")
+            place.data_type = "FLOAT_VECTOR"
+            place.inputs["Name"].default_value = solid_uv
+            grown = _keep_on_tufts(nodes, links, grown, "FLOAT_VECTOR", GRASS_UV,
+                                   next(o for o in place.outputs if o.name == "Attribute" and o.enabled))
+            shade = nodes.new("FunctionNodeRandomValue")
+            shade.data_type = "FLOAT"
+            shade.inputs["Seed"].default_value = int(seed) + 3
+            grown = _keep_on_tufts(nodes, links, grown, "FLOAT", GRASS_RANDOM, next(o for o in shade.outputs if o.enabled))
+            solid = nodes.new("GeometryNodeRealizeInstances")
+            links.new(grown, solid.inputs[0])
+            grown = solid.outputs[0]
+        links.new(grown, join.inputs[0])
     links.new(join.outputs[0], gout.inputs[0])
     return ng
 
 
-def build_grass(specs, factor=1.0, only=None):
+#: What the blades of a solid lawn carry: where their tuft stands in the lawn's picture, and its own shade.
+GRASS_UV, GRASS_RANDOM = "rs_grass_uv", "rs_grass_random"
+#: The pieces along a blade of the solid lawn: 3 triangles a blade, not 7 (it is seen while the camera moves).
+SOLID_SEGS = 2
+#: Graphics memory a triangle of the solid lawn takes in Cycles (bytes; measured: 6.3 GB for 38 million), what has to be left
+#: free besides, and the most it may take when the card does not say how much it has.
+SOLID_BYTES, SOLID_SPARE, SOLID_BLIND = 170, 3 * 1024 ** 3, 1024 ** 3
+
+
+def free_gpu_memory():
+    """The free memory of the graphics card (bytes), or None when it cannot be known (only NVIDIA's own tool is asked)."""
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"], capture_output=True,
+                             text=True, timeout=5, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+        return min(int(v) for v in out.split()) * 1024 ** 2
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def solid_lawn(tufts):
+    """Whether the live view of Cycles makes its lawn one mesh. As loose tufts Blender goes through every one of them for
+    each picture (2 s for 600 000, whatever the picture's size); as a mesh it is loaded once and a picture takes hundredths of a
+    second. It takes memory of the graphics card, so only when there is room."""
+    need = tufts * GRASS_BLADES * (2 * SOLID_SEGS - 1) * SOLID_BYTES
+    free = free_gpu_memory()
+    fits = need <= SOLID_BLIND if free is None else need + SOLID_SPARE <= free
+    say("lawn", "one mesh" if fits else "loose tufts", f"needs {need / 1024 ** 3:.1f} GB,",
+        "free memory unknown" if free is None else f"{free / 1024 ** 3:.1f} GB free")
+    return fits
+
+
+def lawn_as(solid):
+    """The lawns made one mesh put back as loose tufts, as the final picture has them (``solid`` False), or made one mesh again."""
+    for obj in bpy.context.scene.objects:
+        for mod in obj.modifiers:
+            if mod.type == "NODES" and mod.node_group is not None and mod.node_group.get("rs_other"):
+                other = bpy.data.node_groups.get(mod.node_group["rs_other"])
+                if other is not None and bool(mod.node_group.get("rs_solid")) != solid:
+                    mod.node_group = other
+
+
+def build_grass(specs, factor=1.0, only=None, solid=False):
     """Grow the grass of every material of type «grass» (see above), at its own
     ``grass_density`` (tufts per m²; the height's automatic one when it has none),
-    ``factor`` times as dense. ``only``: grow it on those objects alone. Returns the number of
-    tufts asked for."""
+    ``factor`` times as dense. ``only``: grow it on those objects alone. ``solid``: as one mesh if it
+    fits in the graphics card (the live view of Cycles, see :func:`solid_lawn`). Returns the number of tufts
+    asked for."""
     kinds, dens = {}, {}
     for mat in _live_materials():
         spec = _spec_for(mat, specs)
@@ -2608,7 +2683,8 @@ def build_grass(specs, factor=1.0, only=None):
     if not plan:
         return 0
     thin = min(1.0, GRASS_MAX_TUFTS / max(total, 1.0))
-    tufts = {}
+    solid = solid and solid_lawn(total * thin)
+    tufts, light = {}, {}
     per_obj = {}
     for n, (obj, mat, d, area) in enumerate(plan):
         if mat.name not in tufts:
@@ -2618,11 +2694,22 @@ def build_grass(specs, factor=1.0, only=None):
             tob = bpy.data.objects.new("studio grass " + mat.name, me)
             hidden.objects.link(tob)
             tufts[mat.name] = tob
+            if solid:
+                me = _grass_tuft_mesh("studio lawn " + mat.name, seed=len(light), segs=SOLID_SEGS)
+                me.materials.append(_grass_material(mat, uv, solid=True))
+                light[mat.name] = bpy.data.objects.new("studio lawn " + mat.name, me)
+                hidden.objects.link(light[mat.name])
         per_obj.setdefault(obj.name, (obj, []))[1].append(
             (mat, tufts[mat.name], d * thin, kinds[mat.name], 17 * n + 3))
     for obj, branches in per_obj.values():
         mod = obj.modifiers.new("Studio grass", "NODES")
-        mod.node_group = _grass_node_group("studio grass " + obj.name, branches)
+        mod.node_group = loose = _grass_node_group("studio grass " + obj.name, branches)
+        if solid:
+            uv = obj.data.uv_layers.active.name if obj.data.uv_layers.active else "UVMap"
+            one = _grass_node_group("studio lawn " + obj.name, [(m, light[m.name], *rest) for m, _t, *rest in branches], uv)
+            one["rs_solid"], one["rs_other"], loose["rs_other"] = True, loose.name, one.name
+            loose.use_fake_user = one.use_fake_user = True     # (each is kept while the other one is in use)
+            mod.node_group = one
     count = int(total * thin)
     say("grass", ", ".join(f"{m} {h * 100:.0f} cm {dens.get(m) or grass_density(h):.0f}/m2"
                            for m, h in kinds.items()),
@@ -3705,6 +3792,141 @@ LIVE_EEVEE = (("use_raytracing", False), ("use_fast_gi", False), ("shadow_resolu
               ("use_volumetric_shadows", False))
 
 
+
+def live_cycles(job):
+    """The job is the live view's, in Cycles."""
+    return bool((job.get("studio") or {}).get("live")) and job.get("engine") == "cycles"
+
+
+# ---- the bounced light of EEVEE ---------------------------------------
+#
+# EEVEE lights what the sun does not reach with the sky alone, as if nothing stood in between, and its rays only find what the
+# picture shows: under a roof or in a patio the shadows came out pale and blue and the water shone with a sky it cannot see. The
+# light that goes from surface to surface is measured once, in a grid of points over the model (a light probe volume, baked: 1 or
+# 2 s). A sphere at the camera for the reflections that leave the picture gained nothing outdoors and put false ones indoors.
+
+#: The grid: metres between its points, the most of them along a side and in all.
+BOUNCE_CELL, BOUNCE_SIDE, BOUNCE_POINTS = 1.0, 128, 250_000
+#: The biggest stretch of model the grid covers (m): of a bigger one, what lies around the camera.
+BOUNCE_REACH = 300.0
+BOUNCE_NAME = "Render Studio bounced light"
+#: How much of the water's colour the light that bounces off it keeps (its colour is the depth's, not a paint's).
+BOUNCE_WATER = 0.4
+
+
+def _bounce_box(scene):
+    """The corners of what the grid covers: the model (not the ground, nor what is as big as a landscape), or None."""
+    lo, hi = Vector((1e18,) * 3), Vector((-1e18,) * 3)
+    for ob in scene.objects:
+        if ob.type != "MESH" or ob.hide_render or ob.name.startswith("IngeTrazo ground") or ob.name.startswith("IngeTrazo shadow floor"):
+            continue
+        for corner in ob.bound_box:
+            p = ob.matrix_world @ Vector(corner)
+            lo, hi = Vector(map(min, lo, p)), Vector(map(max, hi, p))
+    if lo.x > hi.x:
+        return None
+    lo, hi = lo - Vector((1.0, 1.0, 0.3)), hi + Vector((1.0, 1.0, 1.0))
+    eye = scene.camera.matrix_world.translation
+    for i in range(3):
+        if hi[i] - lo[i] > BOUNCE_REACH:
+            mid = max(lo[i] + BOUNCE_REACH / 2, min(hi[i] - BOUNCE_REACH / 2, eye[i]))
+            lo[i], hi[i] = mid - BOUNCE_REACH / 2, mid + BOUNCE_REACH / 2
+    return lo, hi
+
+
+def _bounce_grid(size):
+    """The points of the grid along each side of a box of ``size``."""
+    cell = BOUNCE_CELL
+    while True:
+        n = [max(3, min(BOUNCE_SIDE, int(round(v / cell)))) for v in size]
+        if n[0] * n[1] * n[2] <= BOUNCE_POINTS:
+            return n
+        cell *= 1.25
+
+
+def _pale_water(scene):
+    """The model's water worn, while the light is measured, as a paler matt surface. Returns what to put back."""
+    kept = []
+    for ob in scene.objects:
+        for slot in ob.material_slots:
+            mat = slot.material
+            if mat is None or mat.get("ingetrazo_finish") != "water" or not mat.node_tree:
+                continue
+            bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bsdf is None or bsdf.inputs["Base Color"].links:
+                continue
+            colour = tuple(bsdf.inputs["Base Color"].default_value)[:3]
+            grey = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2]
+            pale = bpy.data.materials.new("Render Studio water of the bounced light")
+            if pale.node_tree is None:
+                pale.use_nodes = True
+            node = next(n for n in pale.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            node.inputs["Base Color"].default_value = (*(grey + (c - grey) * BOUNCE_WATER for c in colour), 1.0)
+            kept.append((slot, mat, pale))
+            slot.material = pale
+    return kept
+
+
+def bounced_light(scene, st):
+    """Measures the light that bounces around the model (EEVEE only; see above). Called again when the model or the lights
+    change. Never stops a render: without it the picture is as EEVEE alone makes it."""
+    _STATE["bounce_old"] = False
+    if scene.render.engine == "CYCLES" or is_xray(st.get("style")):
+        return False
+    t0 = time.perf_counter()
+    old = bpy.data.objects.get(BOUNCE_NAME)
+    if old is not None:
+        data = old.data
+        bpy.data.objects.remove(old, do_unlink=True)
+        bpy.data.lightprobes.remove(data)
+    box = _bounce_box(scene)
+    if box is None:
+        return False
+    lo, hi = box
+    data = bpy.data.lightprobes.new(BOUNCE_NAME, "VOLUME")
+    probe = bpy.data.objects.new(BOUNCE_NAME, data)
+    scene.collection.objects.link(probe)
+    probe.location, probe.scale = (lo + hi) / 2, (hi - lo) / 2
+    grid = _bounce_grid(hi - lo)
+    for attr, value in (("resolution_x", grid[0]), ("resolution_y", grid[1]), ("resolution_z", grid[2]),
+                        ("grid_resolution_x", grid[0]), ("grid_resolution_y", grid[1]), ("grid_resolution_z", grid[2]),
+                        ("bake_samples", 1024), ("grid_bake_samples", 1024),
+                        # (more surfels, 20, leave the rooms dark and stained; the biases keep the points under a floor or
+                        # inside a wall from darkening it)
+                        ("surfel_density", 10), ("grid_surfel_density", 10),
+                        ("normal_bias", 1.0), ("grid_normal_bias", 1.0), ("view_bias", 1.0), ("grid_view_bias", 1.0),
+                        ("capture_world", True), ("grid_capture_world", True),
+                        ("capture_indirect", True), ("grid_capture_indirect", True)):      # («grid_…» before Blender 5)
+        if hasattr(data, attr):
+            setattr(data, attr, value)
+    if hasattr(scene.eevee, "gi_irradiance_pool_size"):
+        scene.eevee.gi_irradiance_pool_size = "256"
+    resting, water = [], []
+    try:
+        for ob in scene.objects:                       # the blades of the lawns are not measured: the ground under them is
+            for mod in ob.modifiers:
+                if mod.name.startswith("Studio grass"):
+                    resting.append((mod, mod.show_viewport, mod.show_render))
+                    mod.show_viewport = mod.show_render = False
+        water = _pale_water(scene)
+        layer = bpy.context.view_layer
+        layer.update()                                 # (or it still lists, empty, the lights just taken away)
+        layer.objects.active = probe
+        bpy.ops.object.lightprobe_cache_bake(subset="ACTIVE")
+    except Exception as exc:                           # never lose the render over it
+        say("bounced light failed", exc)
+        bpy.data.objects.remove(probe, do_unlink=True)
+        return False
+    finally:
+        for slot, mat, pale in water:
+            slot.material = mat
+            bpy.data.materials.remove(pale)
+        for mod, seen, rendered in resting:
+            mod.show_viewport, mod.show_render = seen, rendered
+    say("bounced light", "x".join(map(str, grid)), "points,", f"{time.perf_counter() - t0:.2f} s")
+    return True
+
+
 # ---- proxies -------------------------------------------------------------------------------
 
 def _srgb_to_linear(c):
@@ -4378,10 +4600,13 @@ def update(job):
             remake_ground(bpy.context.scene, job["ground"], st)       # the ground wears a copy of that material
         except Exception as exc:                                      # never lose the preview over it
             say("ground remake failed", exc)
+    if names:
+        _STATE["bounce_old"] = True                      # (measured again for the final picture; a slider does not wait for it)
     lights = st.get("lights")
     if isinstance(lights, list) and not _same(_STATE.get("lights") or [], lights):
         replace_studio_lights(bpy.context.scene, lights)     # the lights, in place: the model stays
         _STATE["lights"] = json.loads(json.dumps(lights))
+        bounced_light(bpy.context.scene, st)
         _expose(bpy.context.scene, job)                      # what they add moves the exposure
         say("patch", f"{len(lights)} lights in place")
     say("patch", f"{len(names)} materials in place, {time.perf_counter() - t0:.2f} s")
@@ -4505,7 +4730,7 @@ def update_model(job):
         core["part_two_sided_faces"]({o.data for o in objs})
         added = len(objs)
         if specs and st.get("grass", True):
-            build_grass(specs, LIVE_GRASS if st.get("live") else 1.0, only=objs)      # grown on the new objects alone
+            build_grass(specs, LIVE_GRASS if st.get("live") else 1.0, only=objs, solid=live_cycles(job))      # grown on the new objects alone
         if specs:
             try:
                 build_water_waves(specs, objs=objs)
@@ -4515,6 +4740,7 @@ def update_model(job):
     core["face_figures"](figures, job["camera"])
     _STATE["figures"] = figures
     _STATE["model_token"] = st.get("model_token")
+    bounced_light(scene, st)
     _expose(scene, job)                              # a model that changed meters differently
     say("patch", f"model: {len(drop)} pieces replaced ({len(doomed)} objects out, {added} in), "
         f"{time.perf_counter() - t0:.2f} s")
@@ -4562,7 +4788,7 @@ def build(job):
     if job.get("engine") != "cycles" and not st.get("white_model"):
         glass_see_through(specs)
     if specs and st.get("grass", True):
-        build_grass(specs, LIVE_GRASS if st.get("live") else 1.0)
+        build_grass(specs, LIVE_GRASS if st.get("live") else 1.0, solid=live_cycles(job))
     if specs and not st.get("white_model"):
         try:
             build_water_waves(specs)
@@ -4614,7 +4840,7 @@ def build(job):
             sun = core["add_sun"](scene, sun_dir, strength)
             if st.get("sun_angle"):
                 sun.data.angle = math.radians(float(st["sun_angle"]))
-            if st.get("sun_jitter") and hasattr(sun.data, "use_shadow_jitter"):
+            if hasattr(sun.data, "use_shadow_jitter"):         # (EEVEE's sun shadow has the soft edge of the real one)
                 sun.data.use_shadow_jitter = True
             kelvin = float(st.get("sun_kelvin") or sun_kelvin(sun_dir))
             sun.data.color = kelvin_rgb(kelvin)
@@ -4687,11 +4913,15 @@ def build(job):
     if job.get("engine") != "cycles":
         ev = scene.eevee
         for attr, value in (("use_fast_gi", True), ("fast_gi_method", "GLOBAL_ILLUMINATION"),
-                            ("fast_gi_resolution", "2"), ("fast_gi_distance", 1.5),
+                            ("fast_gi_resolution", "2"), ("fast_gi_distance", 0.0), ("ray_tracing_options.resolution_scale", "1"),
                             ("shadow_resolution_scale", 1.0), ("use_shadow_jitter_viewport", True)):
-            if hasattr(ev, attr):
+            owner = ev
+            if "." in attr:
+                part, attr = attr.split(".")
+                owner = getattr(ev, part, None)
+            if hasattr(owner, attr):
                 try:
-                    setattr(ev, attr, value)
+                    setattr(owner, attr, value)
                 except (TypeError, ValueError):
                     pass
     _STATE["final_settings"] = None
@@ -4742,6 +4972,7 @@ def build(job):
     scene["rs_shadow_ink"] = json.dumps(st.get("shadow_ink"))
     set_look(scene, st.get("looks") or ["AgX - Medium High Contrast", "Medium High Contrast"],
              st.get("white_balance"), st.get("tint"))
+    bounced_light(scene, st)                             # (before the exposure: the shadows it darkens are metered)
     _expose(scene, job)
     if is_xray(st.get("style")) and not st.get("live"):
         xray_samples(scene)
@@ -4789,6 +5020,9 @@ def as_final(scene):
             pass
     if "persistent" in kept:
         scene.render.use_persistent_data = kept["persistent"]
+    lawn_as(solid=False)
+    if _STATE.get("bounce_old") and bpy.data.objects.get(BOUNCE_NAME) is not None:
+        bounced_light(scene, {})                       # (the materials changed since: other colours bounce)
     return True
 
 
@@ -4808,6 +5042,7 @@ def as_draft(scene):
             pass
     if "persistent" in draft:
         scene.render.use_persistent_data = draft["persistent"]
+    lawn_as(solid=True)
 
 
 def serve(scene, figures):
