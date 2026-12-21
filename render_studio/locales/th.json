@@ -1330,5 +1330,11 @@
 "From a file…": "จากไฟล์…",
 "A saved material, brought into the drawing, takes its place.": "วัสดุที่บันทึกไว้ถูกนำเข้าแบบและเข้าแทนที่",
 "{name} cannot be replaced here.": "ไม่สามารถแทนที่ {name} ที่นี่ได้",
-"{name} replaced by {new} ({n} places). Undo brings it back.": "แทนที่ {name} ด้วย {new} แล้ว ({n} ตำแหน่ง) เลิกทำเพื่อนำกลับมา"
+"{name} replaced by {new} ({n} places). Undo brings it back.": "แทนที่ {name} ด้วย {new} แล้ว ({n} ตำแหน่ง) เลิกทำเพื่อนำกลับมา",
+"Weave": "ลายทอ",
+"Woven threads": "เส้นด้ายทอ",
+"Thread size": "ความหนาเส้นด้าย",
+"How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "ความกว้างของเส้นด้ายหนึ่งเส้นบนโมเดล: ฝ้ายละเอียด 0.5 ถึง 1 มม. ลินิน 1 ถึง 2 ขนสัตว์หยาบ 4 ขึ้นไป ตัวอย่างด้านบนแสดงแบบขยาย",
+"like velvet: very matte with a soft edge sheen": "เหมือนกำมะหยี่: ด้านมากและมีประกายนุ่มที่ขอบ",
+"matte, with its woven threads showing: linen, cotton, wool": "ด้าน เห็นเส้นด้ายทอ: ลินิน ฝ้าย ขนสัตว์"
 }

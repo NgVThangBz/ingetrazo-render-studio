@@ -1330,5 +1330,11 @@
 "From a file…": "Z pliku…",
 "A saved material, brought into the drawing, takes its place.": "Zapisany materiał, dodany do rysunku, zajmuje jego miejsce.",
 "{name} cannot be replaced here.": "Nie można tu zastąpić {name}.",
-"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} zastąpiono przez {new} ({n} miejsc). Cofnij przywraca."
+"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} zastąpiono przez {new} ({n} miejsc). Cofnij przywraca.",
+"Weave": "Splot",
+"Woven threads": "Tkane nitki",
+"Thread size": "Grubość nitki",
+"How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "Szerokość jednej nitki splotu w modelu: cienka bawełna 0,5 do 1 mm, len 1 do 2, gruba wełna 4 lub więcej. Próbka powyżej pokazuje ją w powiększeniu.",
+"like velvet: very matte with a soft edge sheen": "jak aksamit: bardzo matowy z miękkim połyskiem na krawędzi",
+"matte, with its woven threads showing: linen, cotton, wool": "matowy, z widocznymi nitkami splotu: len, bawełna, wełna"
 }

@@ -1330,5 +1330,11 @@
 "From a file…": "ファイルから…",
 "A saved material, brought into the drawing, takes its place.": "保存したマテリアルを図面に読み込み、置き換えます。",
 "{name} cannot be replaced here.": "ここでは {name} を置き換えられません。",
-"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} を {new} に置き換えました（{n} 箇所）。元に戻すで戻ります。"
+"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} を {new} に置き換えました（{n} 箇所）。元に戻すで戻ります。",
+"Weave": "織り",
+"Woven threads": "織り糸",
+"Thread size": "糸の太さ",
+"How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "モデル上での織り糸 1 本の幅：細い綿は 0.5～1 mm、麻は 1～2、粗いウールは 4 以上。上のサンプルでは拡大して表示します。",
+"like velvet: very matte with a soft edge sheen": "ベルベット風：とてもマットで縁に柔らかな光沢",
+"matte, with its woven threads showing: linen, cotton, wool": "マットで織り糸が見える：麻、綿、ウール"
 }

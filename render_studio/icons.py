@@ -860,6 +860,15 @@ def _rel_grain(p, ink):
         _disc(p, x, y, 2.4, 190)
 
 
+def _rel_weave(p, ink):
+    for i, x in enumerate((8, 20, 32)):                    # threads over and under each other
+        for j, y in enumerate((8, 20, 32)):
+            if (i + j) % 2:
+                p.drawLine(QPointF(x + 4, y - 3), QPointF(x + 4, y + 11))
+            else:
+                p.drawLine(QPointF(x - 3, y + 4), QPointF(x + 11, y + 4))
+
+
 def _rel_picture(p, ink):
     p.drawRoundedRect(QRectF(7, 10, 34, 28), 3, 3)
     _fill(p, _poly((10, 35), (20, 23), (27, 30), (32, 26), (38, 35)), 190)
@@ -1132,6 +1141,7 @@ _DRAW = {
     "body_ocean": _body_ocean,
     "rel_auto": _rel_auto,
     "rel_grain": _rel_grain,
+    "rel_weave": _rel_weave,
     "rel_picture": _rel_picture,
     "rel_height": _rel_height,
     "rel_normal": _rel_normal,

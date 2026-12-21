@@ -24,7 +24,8 @@ PRESET_NOTES = {
     "plaster": "very matte, a little grain", "paint": "satin finish", "lacquer": "glossy, with a clear coat",
     "stone": "polished, a faint coat", "concrete": "matte with a marked grain",
     "brick": "rough, strong relief", "wood": "varnished: a soft sheen over the grain",
-    "wood_raw": "natural, matte", "fabric": "very matte with a soft edge sheen",
+    "wood_raw": "natural, matte", "fabric": "like velvet: very matte with a soft edge sheen",
+    "fabric_natural": "matte, with its woven threads showing: linen, cotton, wool",
     "metal_brushed": "metal, half polished", "chrome": "metal, almost a mirror",
     "glass": "clear and transparent", "glass_frosted": "transparent but diffuse",
     "water": "reflective and transparent surface (a pool)", "lake": "water of a lake or pond: broader ripples and waves",
@@ -424,7 +425,7 @@ the material has no picture of its own; with a picture, the maps follow its size
 <ul>
 <li><b>Picture (B/W)</b>: the material's own texture in black and white (a wood's grain for its roughness and relief).</li>
 <li><b>Image file…</b>: a roughness or metal map, or a mask of where it glows (png, jpg, tif, bmp, exr, hdr, tga).</li>
-<li>For <b>Relief</b>: <b>Automatic</b>, <b>Fine grain</b>, <b>Picture</b>, a <b>Height map file</b> or a <b>Normal map file</b>.</li>
+<li>For <b>Relief</b>: <b>Automatic</b>, <b>Fine grain</b>, <b>Woven threads</b> (a cloth, with its own <b>Thread size</b>), <b>Picture</b>, a <b>Height map file</b> or a <b>Normal map file</b>.</li>
 <li><b>Invert</b>: white becomes black, for a picture whose dark parts should be the rough, raised or glowing ones.</li>
 <li><b>Contrast</b> slider: 0 the map as it is, 100 pure black or white.</li>
 <li>The small <b>preview</b> shows what the render will read. A material without a picture ignores a Picture map.</li>
@@ -447,7 +448,7 @@ when it downloads a set; the files it lists must be in the picture's folder);</l
 <p>A picture with none renders as before. With a set:</p>
 <ul>
 <li>The <b>normal map</b> replaces the <b>automatic</b> relief guessed from the picture; a relief source you chose
-(grain, picture, height or normal map file) still applies, on top. A normal map drawn the other common way (its green channel inverted) is turned the right way by itself.
+(grain, woven threads, picture, height or normal map file) still applies, on top. A normal map drawn the other common way (its green channel inverted) is turned the right way by itself.
 Without a normal map, the <b>displacement</b> map gives the relief (1 cm from black to white).</li>
 <li><b>Roughness</b>: the set's map, scaled by the slider (0.5 leaves it as it is; lower polishes it, higher roughens it).
 A roughness map you chose here wins.</li>

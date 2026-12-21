@@ -1330,5 +1330,11 @@
 "From a file…": "Depuis un fichier…",
 "A saved material, brought into the drawing, takes its place.": "Un matériau enregistré, ajouté au dessin, prend sa place.",
 "{name} cannot be replaced here.": "{name} ne peut pas être remplacé ici.",
-"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} remplacé par {new} ({n} endroits). Annuler le rétablit."
+"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} remplacé par {new} ({n} endroits). Annuler le rétablit.",
+"Weave": "Trame",
+"Woven threads": "Fils tissés",
+"Thread size": "Épaisseur du fil",
+"How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "La largeur d'un fil de la trame sur le modèle : un coton fin 0,5 à 1 mm, le lin 1 à 2, une grosse laine 4 ou plus. L'échantillon ci-dessus le montre agrandi.",
+"like velvet: very matte with a soft edge sheen": "comme du velours : très mat avec un léger reflet au bord",
+"matte, with its woven threads showing: linen, cotton, wool": "mat, avec les fils de la trame visibles : lin, coton, laine"
 }

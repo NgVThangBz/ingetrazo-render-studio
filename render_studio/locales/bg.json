@@ -1330,5 +1330,11 @@
 "From a file…": "От файл…",
 "A saved material, brought into the drawing, takes its place.": "Запазен материал, добавен в чертежа, заема мястото му.",
 "{name} cannot be replaced here.": "{name} не може да се замени тук.",
-"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} е заменен с {new} ({n} места). Отмяната го връща."
+"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} е заменен с {new} ({n} места). Отмяната го връща.",
+"Weave": "Сплитка",
+"Woven threads": "Тъкани нишки",
+"Thread size": "Дебелина на нишката",
+"How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "Ширината на една нишка от сплитката в модела: фин памук 0,5 до 1 мм, лен 1 до 2, груба вълна 4 или повече. Мострата горе я показва увеличена.",
+"like velvet: very matte with a soft edge sheen": "като кадифе: много матово с мек блясък по ръба",
+"matte, with its woven threads showing: linen, cotton, wool": "матово, с видими тъкани нишки: лен, памук, вълна"
 }

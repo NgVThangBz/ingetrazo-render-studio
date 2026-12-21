@@ -1329,5 +1329,11 @@
 "From a file…": "Des d'un fitxer…",
 "A saved material, brought into the drawing, takes its place.": "Un material desat, que entra al dibuix, ocupa el seu lloc.",
 "{name} cannot be replaced here.": "Aquí no es pot substituir {name}.",
-"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} substituït per {new} ({n} llocs). Amb Desfés torna com era."
+"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} substituït per {new} ({n} llocs). Amb Desfés torna com era.",
+"Weave": "Trama",
+"Woven threads": "Fils teixits",
+"Thread size": "Gruix del fil",
+"How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "L'amplada d'un fil de la trama en el model: un cotó fi, de 0,5 a 1 mm; el lli, d'1 a 2; una llana gruixuda, 4 o més. La mostra de dalt l'ensenya ampliada.",
+"like velvet: very matte with a soft edge sheen": "com el vellut: molt mat amb una brillantor suau a la vora",
+"matte, with its woven threads showing: linen, cotton, wool": "mat, amb els fils de la trama a la vista: lli, cotó, llana"
 }

@@ -1330,5 +1330,11 @@
 "From a file…": "Từ tệp…",
 "A saved material, brought into the drawing, takes its place.": "Một vật liệu đã lưu, được đưa vào bản vẽ, thế chỗ nó.",
 "{name} cannot be replaced here.": "Không thể thay {name} ở đây.",
-"{name} replaced by {new} ({n} places). Undo brings it back.": "Đã thay {name} bằng {new} ({n} chỗ). Hoàn tác sẽ trả lại."
+"{name} replaced by {new} ({n} places). Undo brings it back.": "Đã thay {name} bằng {new} ({n} chỗ). Hoàn tác sẽ trả lại.",
+"Weave": "Dệt",
+"Woven threads": "Sợi dệt",
+"Thread size": "Độ dày sợi",
+"How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "Bề rộng của một sợi dệt trên mô hình: bông mịn 0,5 đến 1 mm, vải lanh 1 đến 2, len thô 4 trở lên. Mẫu ở trên hiển thị sợi được phóng to.",
+"like velvet: very matte with a soft edge sheen": "như nhung: rất mờ với ánh nhẹ ở rìa",
+"matte, with its woven threads showing: linen, cotton, wool": "mờ, thấy rõ các sợi dệt: lanh, bông, len"
 }

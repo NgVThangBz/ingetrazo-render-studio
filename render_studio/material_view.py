@@ -29,6 +29,8 @@ OPTIONAL = {
     "set_relief": ("Amount", 0.0, 2.0, 1.0, "How strong the texture set's own relief is: 100 % as the set draws it."),
     "relief_height": ("Relief height", 1.0, 50.0, 8.0, "The true depth of a relief drawn from a picture, a height map or the "
                                                        "fine grain, from its lowest to its highest point."),
+    "weave_size": ("Thread size", 0.5, 10.0, 3.0, "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, "
+                                                  "linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified."),
     "ior": ("Refraction index (IOR)", 1.0, 2.0, 1.5, "How strong the reflection is, and how much glass or water bend the "
                                                      "light: water 1.33, glass 1.45 to 1.52."),
     "coat": ("Varnish", 0.0, 1.0, 0.0, "A clear glossy layer over the material: varnished wood, car paint, glazed tiles."),
@@ -51,6 +53,8 @@ def shown_value(key: str, v: float) -> str:
         return f"{v * 100:.0f}%"
     if key == "relief_height":
         return f"{v:.0f} mm"
+    if key == "weave_size":
+        return f"{v:.1f} mm"
     return f"{v:.2f}"
 
 

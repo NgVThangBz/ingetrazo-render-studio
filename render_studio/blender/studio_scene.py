@@ -1832,10 +1832,85 @@ def _flip_green(mat, colour):
     return comb.outputs["Color"]
 
 
-def _add_bump(mat, bsdf, amount, m=None, height_mm=None):
+#: Woven threads (a plain weave: over, under) as a relief: the picture of their height holds WEAVE_THREADS
+#: threads each way and repeats; WEAVE_SIZE is the width of one (mm) unless the material says.
+WEAVE_THREADS = 32
+WEAVE_PIXELS = 24                   # …each this many pixels wide
+WEAVE_SIZE = 3.0
+WEAVE_IMAGE = "studio weave"
+
+
+def weave_height():
+    """The height, 0..1, of a cloth of WEAVE_THREADS x WEAVE_THREADS threads that tiles: round threads that go
+    over and under each other, each a little thicker or thinner along its way, as spun yarn is."""
+    import numpy as np
+    n, size = WEAVE_THREADS, WEAVE_THREADS * WEAVE_PIXELS
+    rng = np.random.default_rng(5)
+
+    def wander(along, across):
+        """A soft noise, -1..1, that wraps round (``along``/``across``: its half-widths in pixels)."""
+        a = rng.random((size, size)).astype(np.float32)
+        for _ in range(2):
+            a = _box_blur(_box_blur(a, along, 0), across, 1)
+        a -= a.mean()
+        return a / max(1e-6, float(np.abs(a).max()))
+
+    def threads():
+        """The threads that run down the picture: they pass over where (column + row) is even."""
+        at = (np.arange(size, dtype=np.float32) + 0.5) / WEAVE_PIXELS
+        x, y = np.meshgrid(at, at)
+        thick = _box_blur(rng.random((size, n)).astype(np.float32), WEAVE_PIXELS, 0)     # one row of numbers a thread
+        thick = (thick - thick.mean()) / max(1e-6, float(np.abs(thick - thick.mean()).max()))
+        width = 0.96 + 0.16 * np.repeat(thick, WEAVE_PIXELS, axis=1)
+        off = np.abs(x - np.floor(x) - 0.5) * 2.0 / width
+        round_ = np.sqrt(np.clip(1.0 - off * off, 0.0, 1.0))
+        wave = np.cos(np.pi * (y - 0.5)) * np.where(np.floor(x) % 2 == 0, 1.0, -1.0)
+        fibres = wander(WEAVE_PIXELS // 2, 1)
+        return np.where(off < 1.0, 0.55 * round_ + 0.225 * (1.0 + wave) + 0.05 * fibres * round_, 0.0)
+
+    down, across = threads(), np.roll(threads(), WEAVE_PIXELS, axis=1).T         # (one thread on: over where the others go under)
+    h = np.maximum(down, across)
+    return np.clip(h / max(1e-6, float(h.max())), 0.0, 1.0).astype(np.float32)
+
+
+def _weave_node(mat, thread_mm):
+    """An image-texture node with the threads' height, laid on the object's sides at the thread's true size
+    (whatever the material's picture measures)."""
+    import numpy as np
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    img = bpy.data.images.get(WEAVE_IMAGE)
+    if img is None:
+        v = weave_height()
+        img = bpy.data.images.new(WEAVE_IMAGE, v.shape[1], v.shape[0], alpha=False, float_buffer=True)
+        try:                                   # BEFORE the pixels: setting it wipes a generated image
+            img.colorspace_settings.name = "Non-Color"
+        except (TypeError, ValueError):
+            pass
+        px = np.ones((*v.shape, 4), np.float32)
+        px[..., :3] = v[..., None]
+        img.pixels.foreach_set(px.ravel())
+        img.update()
+        try:
+            img.pack()                                          # kept if the blend is saved
+        except RuntimeError:
+            pass
+    node = nodes.new("ShaderNodeTexImage")
+    node.image, node.label = img, "Woven threads"
+    node.projection, node.projection_blend = "BOX", 0.2
+    coord = nodes.new("ShaderNodeTexCoord")
+    mapping = nodes.new("ShaderNodeMapping")
+    k = 1000.0 / (WEAVE_THREADS * thread_mm)
+    mapping.inputs["Scale"].default_value = (k, k, k)
+    links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+    links.new(mapping.outputs["Vector"], node.inputs["Vector"])
+    return node
+
+
+def _add_bump(mat, bsdf, amount, m=None, height_mm=None, thread_mm=None):
     """Relief. ``m["source"]``: «picture» (its light and dark: mortar
     joints, wood grain), «file» (a height map), «normal» (a normal map),
-    «grain» (a fine noise: plaster, concrete); none = the picture when
+    «grain» (a fine noise: plaster, concrete), «weave» (woven threads
+    ``thread_mm`` wide); none = the picture when
     there is one, else the grain."""
     m = m or {}
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
@@ -1867,6 +1942,10 @@ def _add_bump(mat, bsdf, amount, m=None, height_mm=None):
                 height = _map_value(mat, bsdf, {**m, "source": "picture"})
     elif src == "file":
         height = _map_value(mat, bsdf, m)
+    elif src == "weave":
+        thread_mm = max(0.1, float(thread_mm or WEAVE_SIZE))
+        height = _weave_node(mat, thread_mm).outputs["Color"]
+        height_mm = None                                        # (its depth goes with the thread)
     bump = nodes.new("ShaderNodeBump")
     amount = max(0.0, float(amount))
     if height is not None:
@@ -1875,6 +1954,9 @@ def _add_bump(mat, bsdf, amount, m=None, height_mm=None):
             # A height map means it: 1 cm from black to white.
             bump.inputs["Strength"].default_value = min(1.0, amount)
             bump.inputs["Distance"].default_value = 0.01
+        elif src == "weave":
+            bump.inputs["Strength"].default_value = 1.0
+            bump.inputs["Distance"].default_value = thread_mm / 1000.0 * min(1.0, amount)
         else:
             # The picture's own light and dark. The slider is the HEIGHT of
             # the relief (up to RELIEF_MAX_DISTANCE from black to white), at full strength:
@@ -2257,7 +2339,8 @@ def apply_material_specs(specs, with_sets=(), only=None):
             if mat.name in with_sets and not m.get("source"):
                 say("relief", mat.name, "from its texture set, not guessed from the picture")
             else:
-                _add_bump(mat, bsdf, float(spec["bump"]), m, spec.get("relief_height"))
+                _add_bump(mat, bsdf, float(spec["bump"]), m, spec.get("relief_height"),
+                          float(spec.get("weave_size", WEAVE_SIZE)) * float(spec.get("weave_zoom", 1.0)))
         if kind == "glow" and float(spec.get("glow", 0.0)) > 0.0:
             sock, _img = _colour_source(mat.node_tree.nodes, bsdf)
             if sock is not None and "Emission Color" in bsdf.inputs:

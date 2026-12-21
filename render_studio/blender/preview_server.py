@@ -16,6 +16,8 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SAMPLES = 32
+#: Woven threads are drawn this many times bigger on the sample: on a sphere a metre wide they would not be seen.
+WEAVE_ZOOM = 10.0
 
 
 def _edit_scene():
@@ -161,6 +163,9 @@ def render(edit, job):
         scene.render.filepath = job["out"]
         bpy.ops.render.render(write_still=True)
         return
+    for sp in payload:
+        if sp.get("spec"):
+            sp["spec"]["weave_zoom"] = WEAVE_ZOOM
     edit["make_materials"](payload, os.path.dirname(os.path.abspath(job["payload"])))
     scene = bpy.context.scene
     _engine(scene)

@@ -1330,5 +1330,11 @@
 "From a file…": "Из файла…",
 "A saved material, brought into the drawing, takes its place.": "Сохранённый материал, добавленный в чертёж, занимает его место.",
 "{name} cannot be replaced here.": "{name} нельзя заменить здесь.",
-"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} заменён на {new} ({n} мест). Отмена возвращает."
+"{name} replaced by {new} ({n} places). Undo brings it back.": "{name} заменён на {new} ({n} мест). Отмена возвращает.",
+"Weave": "Плетение",
+"Woven threads": "Переплетённые нити",
+"Thread size": "Толщина нити",
+"How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "Ширина одной нити плетения в модели: тонкий хлопок 0,5–1 мм, лён 1–2, грубая шерсть 4 и больше. Образец выше показывает её увеличенной.",
+"like velvet: very matte with a soft edge sheen": "как бархат: очень матовый с мягким блеском по краю",
+"matte, with its woven threads showing: linen, cotton, wool": "матовый, с видимыми нитями плетения: лён, хлопок, шерсть"
 }

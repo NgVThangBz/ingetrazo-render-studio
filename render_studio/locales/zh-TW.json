@@ -1330,5 +1330,11 @@
 "From a file…": "從檔案…",
 "A saved material, brought into the drawing, takes its place.": "將已儲存的材質帶入圖面，取代它。",
 "{name} cannot be replaced here.": "此處無法取代 {name}。",
-"{name} replaced by {new} ({n} places). Undo brings it back.": "已將 {name} 取代為 {new}（{n} 處）。復原可還原。"
+"{name} replaced by {new} ({n} places). Undo brings it back.": "已將 {name} 取代為 {new}（{n} 處）。復原可還原。",
+"Weave": "編織",
+"Woven threads": "編織紗線",
+"Thread size": "紗線粗細",
+"How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, linen 1 to 2, a coarse wool 4 or more. The sample above shows it magnified.": "模型上一根編織紗線的寬度：細棉 0.5 至 1 公釐，亞麻 1 至 2，粗羊毛 4 或更多。上方的樣本為放大顯示。",
+"like velvet: very matte with a soft edge sheen": "像絨布：非常霧面，邊緣有柔和光澤",
+"matte, with its woven threads showing: linen, cotton, wool": "霧面，可見編織紗線：亞麻、棉、羊毛"
 }

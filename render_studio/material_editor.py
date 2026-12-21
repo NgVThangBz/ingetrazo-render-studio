@@ -47,14 +47,15 @@ _FIELDS = (  # key, label, lo, hi, tip
 _SOURCES = {
     "roughness": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Image file…")),
     "metallic": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Image file…")),
-    "bump": (("", "Automatic"), ("grain", "Fine grain"), ("picture", "Picture (B/W)"),
+    "bump": (("", "Automatic"), ("grain", "Fine grain"), ("weave", "Woven threads"), ("picture", "Picture (B/W)"),
              ("file", "Height map file…"), ("normal", "Normal map file…")),
     "glow": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Mask file…")),
     # white = opaque, black = transparent (a cut-out: leaves, a fence, a lace)
     "opacity": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Image file…")),
 }
 #: The relief's sources as buttons: (source, words, icon). "" = automatic (or the texture set's own).
-_RELIEF_BUTTONS = (("", "Auto", "rel_auto"), ("grain", "Grain", "rel_grain"), ("picture", "Picture", "rel_picture"),
+_RELIEF_BUTTONS = (("", "Auto", "rel_auto"), ("grain", "Grain", "rel_grain"), ("weave", "Weave", "rel_weave"),
+                   ("picture", "Picture", "rel_picture"),
                    ("file", "Heights", "rel_height"), ("normal", "Normals", "rel_normal"))
 _MAP_TIPS = {
     "opacity": "A picture that says where the material is see-through: white is opaque, black is transparent, "
@@ -169,7 +170,7 @@ class MapRow(QWidget):
         outer.setSpacing(4)
         self.buttons = None
         if key == "bump":
-            self.buttons = MV.DataButtons([(v, tr(words), icon) for v, words, icon in _RELIEF_BUTTONS])
+            self.buttons = MV.DataButtons([(v, tr(words), icon) for v, words, icon in _RELIEF_BUTTONS], per_row=3)
             self.buttons.activated.connect(self._button_chosen)
             tips = dict(_SOURCES[key])
             for v, _words, _icon in _RELIEF_BUTTONS:
@@ -228,7 +229,7 @@ class MapRow(QWidget):
             if not self.path:
                 return None
             out["path"] = self.path
-        if src not in ("normal", "grain"):
+        if src not in ("normal", "grain", "weave"):
             if self.invert.isChecked():
                 out["invert"] = True
             if self.contrast.value():
@@ -282,7 +283,7 @@ class MapRow(QWidget):
 
     def _update(self):
         src = self.source.currentData()
-        grey = src not in ("", "normal", "grain", None)
+        grey = src not in ("", "normal", "grain", "weave", None)
         # Invert and contrast only act on a black-and-white map: hidden otherwise.
         self.invert.setVisible(grey)
         self.contrast.setVisible(grey)
@@ -297,6 +298,8 @@ class MapRow(QWidget):
                 words = Path(self.path).name if self.path else ""
             elif src == "grain":
                 words = tr("A fine noise")
+            elif src == "weave":
+                words = tr("Woven threads")
             elif src == "picture":
                 words = tr("The material's picture")
             elif self.set_path:
@@ -705,6 +708,7 @@ class MaterialEditor(QDialog):
                                   "choosing another map replaces that one.")
         relief[0].body_layout.addWidget(self.set_label)
         optional("relief_height", relief)
+        optional("weave_size", relief)
         self.map_size = QDoubleSpinBox()
         self.map_size.setRange(0.02, 50.0)
         self.map_size.setDecimals(2)
@@ -951,7 +955,7 @@ class MaterialEditor(QDialog):
         to the middle (a normal map as it is drawn)."""
         source = self.maps["bump"].source.currentData() or ""
         before, self._relief_source = getattr(self, "_relief_source", ""), source
-        if not self._loading and source != before and source in ("file", "normal", "grain", "picture") \
+        if not self._loading and source != before and source in ("file", "normal", "grain", "weave", "picture") \
                 and self._get("bump") <= 0.0:
             self._loading = True
             self._set_slider("bump", 0.5)
@@ -1949,6 +1953,11 @@ class MaterialEditor(QDialog):
         self._set_slider("grass_density", spec.get("grass_density") or M.auto_grass_density(
             spec.get("grass_height", M.DEFAULT_GRASS_HEIGHT)))
         self._set_slider("transparency", spec.get("transparency", 0.0))
+        relief = (spec.get("maps") or {}).get("bump")
+        row = self.maps["bump"]
+        if relief or row.source.currentData() == "weave":      # a cloth's threads do not stay on another preset
+            row.load(relief, row.picture)
+            self._relief_source = (relief or {}).get("source", "")
         self._loading = False
         self._opacity_timer.start()            # the model follows the preset's transparency
         self._changed(from_preset=key)

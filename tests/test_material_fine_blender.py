@@ -66,6 +66,8 @@ got = {{
  "fine": apply("c", dict(base, ior=1.8, coat=0.7, coat_roughness=0.3, sheen=0.4)),
  "height_auto": apply("d", dict(base, bump=0.5, maps={{"bump": {{"source": "grain"}}}})),
  "height_20mm": apply("e", dict(base, bump=0.5, relief_height=20.0, maps={{"bump": {{"source": "grain"}}}})),
+ "weave": apply("s", dict(base, bump=0.5, relief_height=20.0, maps={{"bump": {{"source": "weave"}}}})),
+ "weave_wide": apply("t", dict(base, bump=1.0, weave_size=6.0, maps={{"bump": {{"source": "weave"}}}})),
  "normal": apply("f", dict(base, bump=0.5, maps={{"bump": {{"source": "normal", "path": r"{nrm}"}}}})),
  "normal_dx": apply("g", dict(base, bump=0.5, maps={{"bump": {{"source": "normal", "path": r"{nrm}", "flip_green": True}}}})),
  "set_auto": apply("h", dict(base), sets={{"h": {{"normal": r"{nrm}"}}}}),
@@ -103,6 +105,8 @@ f = g["fine"]
 ok((f["ior"], f["coat"], f["coat_rough"], f["sheen"]) == (1.8, 0.7, 0.3, 0.4), f"IOR, varnish and sheen as chosen ({f})")
 ok(g["height_auto"]["bumps"] == [0.004] and g["height_20mm"]["bumps"] == [0.02],
    f"the relief's height: {g['height_auto']['bumps']} by itself, {g['height_20mm']['bumps']} at 20 mm")
+ok(g["weave"]["bumps"] == [0.0015] and g["weave_wide"]["bumps"] == [0.006],
+   f"woven threads: as deep as the thread is wide, times the amount ({g['weave']['bumps']}, {g['weave_wide']['bumps']})")
 ok(g["normal"]["normal_strength"] == [1.0] and not g["normal"]["inverted"], "a normal map at Relief 0.5: as drawn")
 ok(g["normal_dx"]["inverted"], "a DirectX one: its green inverted")
 ok(g["set_auto"]["normal_strength"] == [1.0] and g["set_half"]["normal_strength"] == [0.5],

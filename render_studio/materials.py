@@ -9,6 +9,7 @@ document data, ``{"materials": {name: spec}}``), so they are saved with the
     {"type": "generic" | "glass" | "water" | "glow" | "grass",
      "roughness": 0..1, "metallic": 0..1, "bump": 0..1,
      "glow": nits-ish 0..50, "coat": 0..1, "sheen": 0..1,
+     "weave_size": millimetres (one thread, when the relief is woven threads),
      "grass_height": metres, "grass_density": tufts per m² (grass only)}
 
 Missing keys keep what IngeTrazo's own finish gives. In the render job they
@@ -88,8 +89,12 @@ PRESETS = {
              {"type": "generic", "roughness": 0.4, "metallic": 0.0, "bump": 0.25, "coat": 0.3}),
     "wood_raw": ({"en": "Wood, raw", "ca": "Fusta natural", "es": "Madera natural"},
                  {"type": "generic", "roughness": 0.75, "metallic": 0.0, "bump": 0.4}),
-    "fabric": ({"en": "Fabric", "ca": "Teixit", "es": "Tejido"},
+    "fabric": ({"en": "Fabric (velvet)", "ca": "Teixit (vellut)", "es": "Tejido (terciopelo)"},
                {"type": "generic", "roughness": 0.95, "metallic": 0.0, "bump": 0.3, "sheen": 0.6}),
+    "fabric_natural": ({"en": "Natural fabric (linen, cotton)", "ca": "Teixit natural (lli, cotó)",
+                        "es": "Tejido natural (lino, algodón)"},
+                       {"type": "generic", "roughness": 0.9, "metallic": 0.0, "bump": 0.8,
+                        "maps": {"bump": {"source": "weave"}}}),
     "metal_brushed": ({"en": "Brushed metal", "ca": "Metall raspallat", "es": "Metal cepillado"},
                       {"type": "generic", "roughness": 0.35, "metallic": 1.0, "bump": 0.0}),
     "chrome": ({"en": "Chrome", "ca": "Crom", "es": "Cromo"},
@@ -144,7 +149,8 @@ def shown_controls(kind: str, *, picture: bool = False, set_relief: bool = False
       face). Picture adjustments: the same.
 
     * The set's own relief strength: when the set gives the relief and no map is chosen.
-    * Relief height: a relief drawn from heights (not water, not a normal map chosen by hand).
+    * Relief height: a relief drawn from heights (not water, not a normal map chosen by hand, not woven
+      threads: their depth goes with the thread's size, which is their own control).
     * Refraction index: generic, glass and water. Varnish and sheen: generic.
     * Roughness lowest and highest: when a map drives the roughness (``rough_map``).
     * Ambient occlusion: when the texture set has one (``set_ao``); not glass or water.
@@ -165,6 +171,8 @@ def shown_controls(kind: str, *, picture: bool = False, set_relief: bool = False
             shown.add("bump")
     if set_relief and not relief_source:
         shown.add("set_relief")
+    elif kind != "water" and relief_source == "weave":
+        shown.add("weave_size")
     elif kind != "water" and not normal_by_hand:
         shown.add("relief_height")
     if kind in ("generic", "glass", "water"):
