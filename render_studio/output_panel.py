@@ -279,6 +279,13 @@ class OutputTab(QWidget):
         self.water.setChecked(str(st.value(_SETTINGS + "video_water", "false")).lower() == "true")
         self.water.toggled.connect(lambda on: QSettings().setValue(_SETTINGS + "video_water", bool(on)))
         vb.addWidget(self.water)
+        self.walkers = QCheckBox("People walking")
+        self.walkers.setToolTip("The walking people of the Library walk straight on, the way they face, from where they stand. "
+                                "They do not go round walls or furniture. Every frame is then rendered, pauses too, so it "
+                                "takes longer.")
+        self.walkers.setChecked(str(st.value(_SETTINGS + "video_walkers", "true")).lower() == "true")
+        self.walkers.toggled.connect(lambda on: QSettings().setValue(_SETTINGS + "video_walkers", bool(on)))
+        vb.addWidget(self.walkers)
         self.video_note = QLabel("")
         self.video_note.setWordWrap(True)
         self.video_note.setStyleSheet("color: gray; font-size: 11px")
@@ -568,6 +575,9 @@ class OutputTab(QWidget):
     def water_motion(self) -> bool:
         return self.water.isChecked()
 
+    def walking(self) -> bool:
+        return self.walkers.isChecked()
+
     def _fps_chosen(self, _i) -> None:
         QSettings().setValue(_SETTINGS + "video_fps", self.video_fps())
         self._video_summary()
@@ -592,6 +602,11 @@ class OutputTab(QWidget):
             self.water.setVisible(video.has_water(scene, specs))
         except Exception:  # noqa: BLE001 - cannot tell: offer it
             self.water.setVisible(True)
+        try:                                       # «People walking» only when some are there
+            from . import walkers as _walk
+            self.walkers.setVisible(bool(_walk.shown_walkers(scene)))
+        except Exception:  # noqa: BLE001 - cannot tell: offer it
+            self.walkers.setVisible(True)
         try:
             glide, pause = video.timing(scene)
             seconds, frames = video.length(count, scene, self.video_fps())

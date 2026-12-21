@@ -1322,5 +1322,8 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "Models, materials, fons i llums (Render Studio Library).",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Cal una versió més nova de la Biblioteca: actualitza-la a Extensions ▸ Gestor d'extensions.",
 "Keep the chosen light in the Library, to have it in every drawing.": "Desa el llum triat a la Biblioteca, per tenir-lo a tots els dibuixos.",
-"Keep this material in the Library, settings included, to have it in every drawing.": "Desa aquest material a la Biblioteca, amb els ajustaments, per tenir-lo a tots els dibuixos."
+"Keep this material in the Library, settings included, to have it in every drawing.": "Desa aquest material a la Biblioteca, amb els ajustaments, per tenir-lo a tots els dibuixos.",
+"People walking": "Gent caminant",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "La gent caminant de la Biblioteca avança recta cap on mira, des d'on és. No esquiva parets ni mobles. Llavors es renderitzen tots els fotogrames, també els de les pauses, i tarda més.",
+"no people walking": "sense gent caminant"
 }

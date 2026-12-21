@@ -1323,5 +1323,8 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "نماذج ومواد وخلفيات وأضواء (Render Studio Library).",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "يتطلب هذا إصدارًا أحدث من المكتبة: حدّثها من الإضافات ▸ مدير الإضافات.",
 "Keep the chosen light in the Library, to have it in every drawing.": "يحتفظ بالضوء المختار في المكتبة ليكون متاحًا في كل رسم.",
-"Keep this material in the Library, settings included, to have it in every drawing.": "يحتفظ بهذه المادة مع إعداداتها في المكتبة لتكون متاحة في كل رسم."
+"Keep this material in the Library, settings included, to have it in every drawing.": "يحتفظ بهذه المادة مع إعداداتها في المكتبة لتكون متاحة في كل رسم.",
+"People walking": "أشخاص يمشون",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "يمشي الأشخاص الذين يمشون من المكتبة إلى الأمام مباشرة نحو اتجاه نظرهم من مكان وقوفهم. لا يلتفّون حول الجدران أو الأثاث. عندها تُصيَّر كل الإطارات، حتى في التوقفات، فيستغرق الأمر وقتًا أطول.",
+"no people walking": "دون أشخاص يمشون"
 }

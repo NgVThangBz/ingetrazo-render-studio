@@ -1323,5 +1323,8 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "Моделі, матеріали, фони та джерела світла (Render Studio Library).",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Потрібна новіша версія Бібліотеки: оновіть її в меню Розширення ▸ Менеджер розширень.",
 "Keep the chosen light in the Library, to have it in every drawing.": "Зберігає вибране джерело світла в Бібліотеці, щоб воно було в кожному кресленні.",
-"Keep this material in the Library, settings included, to have it in every drawing.": "Зберігає цей матеріал разом із налаштуваннями в Бібліотеці, щоб він був у кожному кресленні."
+"Keep this material in the Library, settings included, to have it in every drawing.": "Зберігає цей матеріал разом із налаштуваннями в Бібліотеці, щоб він був у кожному кресленні.",
+"People walking": "Люди, що йдуть",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "Люди, що йдуть, з Бібліотеки йдуть прямо туди, куди дивляться, від місця, де стоять. Вони не оминають стін і меблів. Тоді рендериться кожен кадр, і в паузах теж, тож це довше.",
+"no people walking": "без людей, що йдуть"
 }

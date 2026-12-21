@@ -3975,6 +3975,88 @@ def _loose_cap(polys, mat, shadows=False):
     return obj
 
 
+WALK_RATE = 120.0          # scene frames per second while walkers are timed (each cycle's strip is stretched to it)
+
+
+def place_walkers(scene, entries):
+    """People who walk in a video (render_studio/walkers.py): each figure, with its skeleton and its walking cycle, is
+    imported and hung from an empty that :func:`set_people_time` moves along its path. Each cycle plays from an NLA strip
+    stretched to ``WALK_RATE``, so walkers with cycles of different lengths and rates keep their own pace."""
+    _STATE["walkers"] = []
+    for e in entries:
+        cyc = e.get("cycle") or {}
+        before = set(bpy.data.objects)
+        old_fps = scene.render.fps
+        scene.render.fps = int(cyc.get("fps") or 30)          # the importer turns the file's seconds into frames at this rate
+        try:
+            bpy.ops.import_scene.gltf(filepath=e["glb"])
+        except Exception as exc:  # noqa: BLE001 - the others still come
+            say("walker import failed", e.get("name"), exc)
+            continue
+        finally:
+            scene.render.fps = old_fps
+        new = [o for o in bpy.data.objects if o not in before]
+        holder = bpy.data.objects.new("walker " + str(e.get("name") or ""), None)
+        scene.collection.objects.link(holder)
+        for o in new:
+            if o.parent is None:
+                o.parent = holder
+        arms = [o for o in new if o.type == "ARMATURE"]
+        frames, fps = int(cyc.get("frames") or 1), float(cyc.get("fps") or 30)
+        for arm in arms:
+            ad = arm.animation_data
+            act = ad.action if ad else None
+            if act is None and ad and ad.nla_tracks:
+                strips = [s for t in ad.nla_tracks for s in t.strips]
+                act = strips[0].action if strips else None
+                for t in list(ad.nla_tracks):
+                    ad.nla_tracks.remove(t)
+            if act is None:
+                continue
+            ad.action = None
+            strip = ad.nla_tracks.new().strips.new("walk", 1, act)
+            strip.action_frame_start, strip.action_frame_end = 1.0, 1.0 + frames     # one whole cycle (its last key = its first)
+            strip.scale = WALK_RATE / fps
+            strip.repeat = 2000.0
+            strip.extrapolation = "HOLD"
+        _STATE["walkers"].append({"holder": holder, "arms": arms, "cycle": cyc, "start": float(e.get("start") or 0.0),
+                                  "path": [Vector(p) for p in e.get("path") or ()]})
+    if _STATE["walkers"]:
+        set_people_time(0.0)
+        say("walkers", len(_STATE["walkers"]))
+
+
+def set_people_time(seconds):
+    """Each walker where it is ``seconds`` into the video: so far along its path (back and forth at the ends), facing the
+    way it goes, and its own walking cycle at that instant."""
+    import math
+    for w in _STATE.get("walkers") or ():
+        pts, cyc = w["path"], w["cycle"]
+        if len(pts) < 2:
+            continue
+        lens = [(b - a).length for a, b in zip(pts, pts[1:])]
+        total = sum(lens) or 1e-6
+        d = w["start"] + float(cyc.get("speed") or 1.0) * float(seconds)
+        d %= 2 * total
+        back = d > total
+        if back:
+            d = 2 * total - d
+        for i, l in enumerate(lens):
+            if d <= l or i == len(lens) - 1:
+                break
+            d -= l
+        a, b = pts[i], pts[i + 1]
+        t = min(1.0, d / lens[i]) if lens[i] else 0.0
+        way = (a - b) if back else (b - a)
+        w["holder"].location = a.lerp(b, t)
+        # the figure walks toward -Y: turn -Y toward the way it goes
+        w["holder"].rotation_euler = (0.0, 0.0, math.atan2(way.y, way.x) + math.pi / 2)
+    if _STATE.get("walkers"):
+        f = 1.0 + float(seconds) * WALK_RATE
+        bpy.context.scene.frame_set(int(f), subframe=f - int(f))
+    return len(_STATE.get("walkers") or ())
+
+
 def place_proxies(scene, entries, section=None):
     """The full models of the drawing's proxies (render_studio/proxies.py): each
     original's .glb imported ONCE into a collection kept out of the scene, then
@@ -4460,6 +4542,7 @@ def build(job):
     scene = bpy.context.scene
     core["import_model"](job["glb"])
     place_proxies(scene, st.get("proxies") or [], st.get("section"))
+    place_walkers(scene, st.get("walkers") or [])
     if not job.get("expert") and not st.get("section") and not st.get("white_model"):
         keep_pristine()                  # to change a material later without building the scene again
     if st.get("section"):
@@ -4787,6 +4870,8 @@ def serve(scene, figures):
         set_dof(scene, req["camera"], _DOF["amount"], _DOF["focus"], _DOF["fstop"])
         core["face_figures"](figures, req["camera"])
         core["set_samples"](scene, int(req.get("samples", 16)))
+        if "people_time" in req:                       # people walking in a video
+            set_people_time(req["people_time"])
         if "water_time" in req:                        # moving water in a video
             set_water_time(req["water_time"])
         if req.get("persistent"):                      # many pictures of one scene (a video): Cycles keeps it loaded

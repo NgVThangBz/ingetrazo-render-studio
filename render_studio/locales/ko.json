@@ -1323,5 +1323,8 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "모델, 재질, 배경, 조명(Render Studio Library).",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "더 새로운 버전의 라이브러리가 필요합니다. 확장 ▸ 확장 관리자에서 업데이트하세요.",
 "Keep the chosen light in the Library, to have it in every drawing.": "선택한 조명을 라이브러리에 보관하여 모든 도면에서 쓸 수 있게 합니다.",
-"Keep this material in the Library, settings included, to have it in every drawing.": "이 재질을 설정과 함께 라이브러리에 보관하여 모든 도면에서 쓸 수 있게 합니다."
+"Keep this material in the Library, settings included, to have it in every drawing.": "이 재질을 설정과 함께 라이브러리에 보관하여 모든 도면에서 쓸 수 있게 합니다.",
+"People walking": "걷는 사람",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "라이브러리의 걷는 사람은 서 있는 곳에서 바라보는 방향으로 똑바로 걷습니다. 벽이나 가구를 피하지 않습니다. 이때 멈춤 구간을 포함한 모든 프레임을 렌더링하므로 더 오래 걸립니다.",
+"no people walking": "걷는 사람 없이"
 }

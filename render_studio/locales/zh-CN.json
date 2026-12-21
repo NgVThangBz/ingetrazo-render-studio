@@ -1323,5 +1323,8 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "模型、材质、背景和灯光 (Render Studio Library)。",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "这需要更新版本的资源库：请在“扩展 ▸ 扩展管理器”中更新。",
 "Keep the chosen light in the Library, to have it in every drawing.": "将所选灯光保留在资源库中，以便在每个图形中使用。",
-"Keep this material in the Library, settings included, to have it in every drawing.": "将此材质连同设置保留在资源库中，以便在每个图形中使用。"
+"Keep this material in the Library, settings included, to have it in every drawing.": "将此材质连同设置保留在资源库中，以便在每个图形中使用。",
+"People walking": "行走的人",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "资源库中行走的人会从所在位置朝面对的方向直线行走，不会绕开墙壁或家具。此时会渲染每一帧（包括停顿），因此耗时更长。",
+"no people walking": "不含行走的人"
 }

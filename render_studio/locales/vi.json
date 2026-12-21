@@ -1323,5 +1323,8 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "Mô hình, vật liệu, nền và đèn (Render Studio Library).",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Cần phiên bản Thư viện mới hơn: hãy cập nhật trong Tiện ích mở rộng ▸ Trình quản lý tiện ích.",
 "Keep the chosen light in the Library, to have it in every drawing.": "Giữ đèn đã chọn trong Thư viện để có trong mọi bản vẽ.",
-"Keep this material in the Library, settings included, to have it in every drawing.": "Giữ vật liệu này trong Thư viện, kèm thiết lập, để có trong mọi bản vẽ."
+"Keep this material in the Library, settings included, to have it in every drawing.": "Giữ vật liệu này trong Thư viện, kèm thiết lập, để có trong mọi bản vẽ.",
+"People walking": "Người đi bộ",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "Người đi bộ của Thư viện đi thẳng theo hướng họ nhìn, từ chỗ họ đứng. Họ không đi vòng qua tường hay đồ đạc. Khi đó mọi khung hình đều được kết xuất, cả lúc dừng, nên lâu hơn.",
+"no people walking": "không có người đi bộ"
 }

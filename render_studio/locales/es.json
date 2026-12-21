@@ -1322,5 +1322,8 @@
 "Models, materials, backgrounds and lights (Render Studio Library).": "Modelos, materiales, fondos y luces (Render Studio Library).",
 "This needs a newer version of the Library: update it in Extensions ▸ Extension manager.": "Hace falta una versión más reciente de la Biblioteca: actualízala en Extensiones ▸ Gestor de extensiones.",
 "Keep the chosen light in the Library, to have it in every drawing.": "Guarda la luz elegida en la Biblioteca, para tenerla en todos los dibujos.",
-"Keep this material in the Library, settings included, to have it in every drawing.": "Guarda este material en la Biblioteca, con sus ajustes, para tenerlo en todos los dibujos."
+"Keep this material in the Library, settings included, to have it in every drawing.": "Guarda este material en la Biblioteca, con sus ajustes, para tenerlo en todos los dibujos.",
+"People walking": "Gente caminando",
+"The walking people of the Library walk straight on, the way they face, from where they stand. They do not go round walls or furniture. Every frame is then rendered, pauses too, so it takes longer.": "La gente caminando de la Biblioteca avanza recta hacia donde mira, desde donde está. No esquiva paredes ni muebles. Entonces se renderizan todos los fotogramas, también los de las pausas, y tarda más.",
+"no people walking": "sin gente caminando"
 }
