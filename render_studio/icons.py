@@ -934,6 +934,19 @@ def _mat_duplicate(p, ink):
     p.drawPath(front)
 
 
+def _mat_merge(p, ink):
+    # Two swatches whose arrows meet in one: copies merged into a single material.
+    p.setBrush(Qt.NoBrush)
+    p.drawRoundedRect(QRectF(5, 6, 12, 12), 2, 2)
+    p.drawRoundedRect(QRectF(5, 30, 12, 12), 2, 2)
+    _path(p, (19, 12), (25, 12), (29, 20))
+    _path(p, (19, 36), (25, 36), (29, 28))
+    one = QPainterPath()
+    one.addRoundedRect(QRectF(29, 15, 15, 18), 2.5, 2.5)
+    _fill(p, one, 200)
+    p.drawPath(one)
+
+
 def _light_point(p, ink):
     _sun_at(p, 24, 24, 7, range(0, 360, 60), long=6.0)
 
@@ -1150,6 +1163,7 @@ _DRAW = {
     "mat_paint": _mat_paint,
     "mat_selection": _mat_selection,
     "mat_duplicate": _mat_duplicate,
+    "mat_merge": _mat_merge,
     "mat_blender": _mat_blender, "blender": _blender,
     "mat_unlock": _mat_unlock, "nav_locked": _nav_locked,
     "light_point": _light_point,

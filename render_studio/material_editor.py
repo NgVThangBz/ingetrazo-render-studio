@@ -19,7 +19,7 @@ from PySide6.QtCore import QSettings, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFrame,
                                QGridLayout, QHBoxLayout, QLabel, QInputDialog, QLineEdit, QListWidget, QListWidgetItem,
-                               QMenu,
+                               QMenu, QMessageBox,
                                QPushButton, QScrollArea, QSizePolicy, QSlider, QStyle, QTabBar, QToolButton, QVBoxLayout,
                                QWidget)
 
@@ -1050,6 +1050,11 @@ class MaterialEditor(QDialog):
         self._shown_rows, self._shown_specs = shown, spec_sig
         self._loading = True
         self.list.clear()
+        from . import material_tools
+        copy_of = {}
+        for names in material_tools.duplicate_sets(self.app):
+            for n in names:
+                copy_of[n] = names
         for name in sorted(used, key=str.lower):
             mat = scene.materials.get(name)
             mark = "● " if name in specs else "◦ " if self.detected(name) else ""
@@ -1057,6 +1062,11 @@ class MaterialEditor(QDialog):
             item.setData(Qt.UserRole, name)
             item.setToolTip(tr("{n} painted with it", n=used[name]) if used[name]
                             else tr("In the model's materials, not worn by anything yet"))
+            same = copy_of.get(name)
+            if same:
+                item.setToolTip(item.toolTip() + "\n" + (
+                    tr("{n} copies: merge them from the right click.", n=len(same) - 1) if same[0] == name
+                    else tr("A copy of {name}: merge it from the right click.", name=same[0])))
             self.list.addItem(item)
         self._filter_list()
         self._loading = False
@@ -1401,6 +1411,7 @@ class MaterialEditor(QDialog):
         sel.setToolTip(tr("Select in the model everything painted with it (what is being edited: inside an open "
                           "group, that group's)."))
         sel.triggered.connect(lambda _c=False: self.select_wearers(name))
+        self._where_menu(menu, name)
         paint = menu.addAction(icons.icon("mat_paint"), tr("Paint"))
         paint.triggered.connect(lambda _c=False: self.paint_with_it())
         menu.addSeparator()
@@ -1431,12 +1442,125 @@ class MaterialEditor(QDialog):
         from_file = rep.addAction(icons.icon("folder"), tr("From a file…"))
         from_file.setToolTip(tr("A saved material, brought into the drawing, takes its place."))
         from_file.triggered.connect(lambda _c=False: QTimer.singleShot(0, lambda: self.replace_from_file(name)))
+        self._merge_menu(menu, name, known)
         menu.addSeparator()
         delete = menu.addAction(icons.icon("trash"), tr("Delete"))
         delete.setEnabled(known and not M.used_materials(self.app.scene).get(name, 0))
         delete.setToolTip(tr("Take this material out of the drawing. Only one that nothing is painted with."))
         delete.triggered.connect(lambda _c=False: self.delete_current())
         return menu
+
+    _PLACES_SHOWN = 20
+
+    def _where_menu(self, menu, name) -> QMenu:
+        """«Where it is used»: the loose geometry and each object of the model's top level that holds the
+        material, with how many faces wear it and how many objects are painted whole with it. Choosing one
+        selects it (with no group open)."""
+        from . import material_tools
+        where = menu.addMenu(icons.icon("pin"), tr("Where it is used"))
+        where.setToolTipsVisible(True)
+        places = material_tools.material_places(self.app.scene, name)
+        where.setEnabled(bool(places))
+        where.menuAction().setToolTip(tr("Over the whole model, groups and components included.") if places
+                                      else tr("Nothing is painted with it."))
+        free = getattr(self.app.scene, "edit_group", None) is None
+        for label, faces, whole, groups in places[:self._PLACES_SHOWN]:
+            parts = []
+            if faces:
+                parts.append(tr("1 face") if faces == 1 else tr("{n} faces", n=faces))
+            if whole:
+                parts.append(tr("1 painted whole") if whole == 1 else tr("{n} painted whole", n=whole))
+            if label is None:
+                text = tr("Loose geometry")
+            elif len(groups) > 1:
+                text = f"{label} ×{len(groups)}"
+            else:
+                text = label
+            act = where.addAction(text + ((": " + ", ".join(parts)) if parts else ""))
+            act.setEnabled(free)
+            act.setToolTip(tr("Select it.") if free else tr("Close the open group to select it."))
+            picked = groups if label is not None else None
+            act.triggered.connect(lambda _c=False, g=picked: self.select_place(name, g))
+        if len(places) > self._PLACES_SHOWN:
+            more = where.addAction(tr("…and {n} more", n=len(places) - self._PLACES_SHOWN))
+            more.setEnabled(False)
+        return where
+
+    def select_place(self, name, groups=None) -> int:
+        """Select one of «Where it is used»: those objects, or (``groups`` None) the loose faces that wear
+        ``name``."""
+        from . import material_tools
+        picked = list(groups) if groups is not None else material_tools.loose_wearers(self.app.scene, name)
+        n = material_tools.select_entities(self.app, picked)
+        if n:
+            self.hint.setText(tr("{n} selected with {name}.", n=n, name=name))
+        return n
+
+    def _merge_menu(self, menu, name, known) -> QMenu:
+        """«Merge copies»: the materials that are copies of this one (the same name but for a number at its end,
+        and the same colour, picture, translucency and settings), one by one or all together, and every copy
+        of the drawing at once."""
+        from . import material_tools
+        merge = menu.addMenu(icons.icon("mat_merge"), tr("Merge copies"))
+        merge.setToolTipsVisible(True)
+        copies = material_tools.duplicates_of(self.app, name) if known else []
+        sets = material_tools.duplicate_sets(self.app)
+        merge.setEnabled(bool(sets))
+        merge.menuAction().setToolTip(tr(
+            "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the "
+            "same colour, picture and translucency and the same render settings. What wears a copy wears this "
+            "one, and the copy leaves the drawing. One undo step.") if sets else tr("This drawing has no copies."))
+        if copies:
+            every = merge.addAction(icons.icon("mat_merge"), tr("All its copies ({n})", n=len(copies)))
+            every.triggered.connect(lambda _c=False: self.merge_into(name))
+            for c in copies:
+                act = merge.addAction(_swatch(self.app.scene.materials.get(c)), c)
+                act.triggered.connect(lambda _c=False, o=c: self.merge_into(name, [o]))
+            merge.addSeparator()
+        n_all = sum(len(names) - 1 for names in sets)
+        whole = merge.addAction(icons.icon("check_all"), tr("Every copy in the drawing ({n})…", n=n_all))
+        whole.setEnabled(bool(sets))
+        whole.setToolTip(tr("Each set of copies becomes one material, the one with the shortest name."))
+        whole.triggered.connect(lambda _c=False: QTimer.singleShot(0, self.merge_all))
+        return merge
+
+    def merge_into(self, name, copies=None) -> int | None:
+        """Merge ``copies`` of ``name`` (all of them when None) into it: one undo step."""
+        from . import material_tools
+        self._flush()
+        gone = list(copies) if copies is not None else material_tools.duplicates_of(self.app, name)
+        worn = material_tools.merge_materials(self.app, name, gone)
+        if worn is None:
+            self.hint.setText(tr("{name} has no copies to merge.", name=name))
+            return None
+        self.refresh(force=True)
+        self.select(name)
+        self.hint.setText(tr("Merged into {name}: {copies}. Undo brings them back.", name=name, copies=", ".join(gone)))
+        return worn
+
+    def merge_all(self, ask=True) -> tuple:
+        """Every set of copies of the drawing merged into one material (asks first): one undo step."""
+        from . import material_tools
+        sets = material_tools.duplicate_sets(self.app)
+        if not sets:
+            self.hint.setText(tr("This drawing has no copies."))
+            return 0, 0
+        if ask:
+            lines = [f"{names[0]} ← {', '.join(names[1:])}" for names in sets[:15]]
+            if len(sets) > 15:
+                lines.append(tr("…and {n} more", n=len(sets) - 15))
+            if QMessageBox.question(self, tr("Merge copies"), tr("Merge these copies?") + "\n\n" + "\n".join(lines),
+                                    QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
+                return 0, 0
+        self._flush()
+        current = self.current_name()
+        gone, worn = material_tools.merge_all_duplicates(self.app)
+        self.refresh(force=True)
+        keep = next((names[0] for names in sets if current in names), current)
+        if keep:
+            self.select(keep)
+        self.hint.setText(tr("Copies merged: {n} materials fewer. Undo brings them back.", n=gone))
+        return gone, worn
 
     def _list_menu(self, pos) -> None:
         item = self.list.itemAt(pos)
