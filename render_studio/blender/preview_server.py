@@ -84,6 +84,7 @@ def _stage_for_the_picture(scene, width, height, grass=0.0):
     centre = ball.location.copy()
     cam = scene.camera
     cam.data.lens = 60.0
+    _fit(cam.data, width, height, (420, 170), False)
     away = Vector((0.0, -1.0, 0.34)).normalized()
     cam.location = centre + away * (5.0 * (1.0 + 1.4 * min(0.6, grass)))   # the whole sphere (and grass), small
     cam.rotation_euler = (-away).to_track_quat("-Z", "Y").to_euler()
@@ -104,6 +105,18 @@ def _stage_for_the_picture(scene, width, height, grass=0.0):
     scene.render.resolution_x, scene.render.resolution_y = int(width), int(height)
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
+
+
+def _fit(cam, width, height, base, wide):
+    """The camera sees the same height whatever the picture's shape, so a taller sample is a bigger one: that of a
+    ``base`` picture (width, height). ``wide``: and never less than its width (what stands beside must be in view)."""
+    seen = 36.0 * base[1] / base[0]
+    if wide and width / height < base[0] / base[1]:
+        cam.sensor_fit, cam.sensor_width = "HORIZONTAL", 36.0
+    elif width >= height:
+        cam.sensor_fit, cam.sensor_height = "VERTICAL", seen
+    else:
+        cam.sensor_fit, cam.sensor_width = "HORIZONTAL", seen
 
 
 def _light_room(edit, payload, width, height):
@@ -139,6 +152,7 @@ def _light_room(edit, payload, width, height):
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     scene.collection.objects.link(cam)
     cam.data.lens = 26.0
+    _fit(cam.data, width, height, (420, 230), True)
     cam.location = (0.0, -3.0, 1.7)
     cam.rotation_euler = (Vector((0.0, 0.6, 0.8)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam

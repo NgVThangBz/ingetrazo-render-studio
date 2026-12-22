@@ -190,6 +190,8 @@ a louvre; Cycles only).</td></tr>
 <tr><td valign='top'><b>Sun</b></td><td>Parallel light from far away, in W/m²: a second sun, moonlight. <b>Disc</b>: bigger,
 softer shadows. Added over the model at once (it has no place, only a direction).</td></tr>
 </table>
+<p>The <b>sample</b> stays in sight above the settings; drag the grip under it to change its size. <b>Save</b> keeps the chosen light in the
+<b>Library</b>; its arrow also has <b>Save to disk…</b>. <b>Add a ready-made light… ▸ From a file…</b> brings a saved one.</p>
 <p><b>Adding.</b> <b>+ Point</b>, <b>+ Spot</b>, <b>+ Area</b>, or <b>Add a ready-made light…</b> (a candle, bulbs,
 a downlight, a track spot, a street lamp, a floodlight, an LED panel, a fluorescent tube, an LED strip, a window fill,
 a ceiling disc, moonlight), then a click in the 3D view, snapped like any tool. On a face, a bulb sits a hand away from
@@ -342,7 +344,7 @@ double click goes between <b>Fit</b> and <b>100 %</b> (one picture pixel per scr
 <a name="materials"></a>
 <h3>The material editor</h3>
 <p><b>The window.</b> At the top, the <b>Type</b> (big buttons) and <b>Start from</b>; below, the settings in
-folding groups, with the name above each control. Each type shows its own groups. Under the list: search, pick, paint, new, duplicate, save and load (and delete, when the material is painted on nothing); at the foot, <b>Back to automatic</b> and <b>Edit in Blender…</b>.</p>
+folding groups, with the name above each control. Each type shows its own groups. Above them, the <b>sample</b> stays in sight while the settings scroll; drag the grip under it to change its size. Under the list: pick, paint, new, duplicate, save and load (and delete, when the material is painted on nothing). <b>Save</b> keeps the material in the <b>Library</b>; its arrow also has <b>Save to disk…</b>; at the foot, <b>Back to automatic</b> and <b>Edit in Blender…</b>.</p>
 <p><b>Expert mode</b> adds the <b>Expert</b> tab (a group's <b>+</b> opens it there): every setting that applies to the
 material, with a search box and an <b>eye</b> each. An open eye keeps the setting in the Material tab too; <b>Default
 view</b> goes back. The eyes change what is in view, never a value. The finer settings start hidden and read

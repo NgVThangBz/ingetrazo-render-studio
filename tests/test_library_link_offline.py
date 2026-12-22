@@ -77,6 +77,6 @@ QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
 New = type("AssetPanel", (QWidget,), {"__module__": "ingetrazo_plugin_asset_manager.panel",
            "keep_light": lambda s, n, l: (kept.append((n, l)), "saved")[1]})
 new = New(); tab.select(next(e["key"] for e in L.all_lights(app.scene) if e["world"]["name"] == "Focus"))
-tab.keep_btn.click()
+tab.save_btn.click()
 ok(len(kept) == 1 and kept[0][0] == "Focus" and kept[0][1]["spot_angle"] == 40.0 and tab.blender_note.text() == "saved", "the lights window's button keeps the chosen light, and says what the Library answers")
 print("FAILED" if fails else "ALL OK"); sys.stdout.flush(); os._exit(1 if fails else 0)

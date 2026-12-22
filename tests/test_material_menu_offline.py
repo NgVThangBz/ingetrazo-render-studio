@@ -99,7 +99,7 @@ ok(ed.list.contextMenuPolicy() == Qt.CustomContextMenu, "the list has a right-cl
 ed.select("Oak"); item = ed.list.currentItem()
 menu = ed.list_menu(item)
 acts = {a.text(): a for a in menu.actions() if not a.isSeparator()}
-want = ["Select all", "Where it is used", "Paint", "Rename…", "Duplicate", "Save…", "Replace with", "Merge copies",
+want = ["Select all", "Where it is used", "Paint", "Rename…", "Duplicate", "Save to the Library", "Save to disk…", "Replace with", "Merge copies",
         "Delete"]
 ok(list(acts) == want, f"the menu's entries: {list(acts)}")
 ok(all(not a.icon().isNull() for a in acts.values()), "every entry has its icon")
