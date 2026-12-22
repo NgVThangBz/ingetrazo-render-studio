@@ -71,5 +71,34 @@ ok(not seen("power") and seen("pos"), "…in the Expert tab too")
 tab.set_expert(False)
 tab.unlock(); qa.processEvents()
 ok(not tab.lock_box.isVisibleTo(tab) and seen("power") and seen("kind"), "unlocked: its settings are back")
+# the light in a file of its own
+from pathlib import Path
+from PySide6.QtWidgets import QFileDialog
+from render_studio import light_file
+folder = Path(tempfile.mkdtemp()); (folder / "src").mkdir()
+(folder / "src" / "beam.ies").write_text("IESNA:LM-63-1995\n"); (folder / "beam.ies").write_text("another one")
+ok([a.text() for a in tab.save_btn.menu().actions()] == ["Save to the Library", "Save to disk…"], "Save has its two places")
+QFileDialog.getSaveFileName = staticmethod(lambda *a, **k: (str(folder / "mine"), ""))
+tab.save_to_disk()
+back = light_file.read(folder / "mine.rslight"); now = ops.entry(tab.app.scene, tab.selected_key())["world"]
+ok(back is not None and all(back[k] == now[k] for k in now if k not in ("id", "pos", "on", "name")), "saved to disk and read back the same")
+done = light_file.write(folder / "p.rslight", dict(now, ies=str(folder / "src" / "beam.ies")), "P")
+ok(Path(light_file.read(done)["ies"]).read_text().startswith("IESNA") and (folder / "beam.ies").read_text() == "another one",
+   "its profile goes beside it, over nobody else's")
+(folder / "bad.rslight").write_text("{}")
+ok(light_file.read(folder / "bad.rslight") is None, "a file that is not a light is refused")
+picked = []; tab.begin_pick = lambda purpose, what=None: picked.append((purpose, what))
+QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (str(folder / "mine.rslight"), ""))
+tab._preset_chosen(tab.preset.findData("file"))
+ok(len(picked) == 1 and picked[0][0] == "new" and picked[0][1]["type"] == now["type"], "«From a file…»: the next click places it")
+
+# the sample stays above the settings, at the height it is given
+ok(tab.split.pane.isVisibleTo(tab) and tab.preview.isVisibleTo(tab) and not tab.scroll.widget().isAncestorOf(tab.preview),
+   "the sample is not in what scrolls")
+tab.split.set_height(300); qa.processEvents()
+ok(abs(tab.split.pane.height() - 300) <= 1, f"it can be made taller ({tab.split.pane.height()})")
+win.resize(820, 560); qa.processEvents(); ok(tab.scroll.height() >= 150, "…and leaves room for the settings in a low window")
+win.resize(820, 900); qa.processEvents(); ok(abs(tab.split.pane.height() - 300) <= 1, "…its height comes back")
+tab._key = None; tab.refresh(); 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

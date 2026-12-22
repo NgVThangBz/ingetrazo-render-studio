@@ -154,12 +154,17 @@ ok(MT.extension() == ".igmat" and "*.igmat" in MT.open_filter() and "*.skm" in M
 ed = ME.MaterialEditor(src, "en")
 ed.refresh(force=True); ed.select("Brick")
 ok(ed.save_btn.isEnabled() and ed.load_btn.isEnabled(), "the editor has Save and Load")
+ok([a.text() for a in ed.save_btn.menu().actions()] == ["Save to the Library", "Save to disk…"] and not hasattr(ed, "keep_btn"), "Save has its two places")
+from render_studio import library_link
+kept = []; library_link.keep_material = lambda owner, name: kept.append(name) or "said"
+ed.save_btn.click()
+ok(kept == ["Brick"] and ed.hint.text() == "said", "…and the button itself keeps it in the Library")
 from PySide6.QtWidgets import QFileDialog
 _real_dialogs = (QFileDialog.getSaveFileName, QFileDialog.getOpenFileName)
 seen = {}
 target_file = str(tmp / "editor" / "Brick.igmat")
 QFileDialog.getSaveFileName = staticmethod(lambda *a, **k: (seen.update(save=a) or target_file, ""))
-ed.save_current()
+ed.save_to_disk()
 ok(Path(target_file).is_file() and seen["save"][2].endswith("Brick.igmat") and "igmat" in seen["save"][3],
    f"Save material… asks for an .igmat and writes it ({Path(target_file).name})")
 QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (seen.update(load=a) or target_file, ""))

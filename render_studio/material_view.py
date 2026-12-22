@@ -8,8 +8,8 @@ from __future__ import annotations
 import json
 import unicodedata
 
-from PySide6.QtCore import QSettings, QSize, Qt, Signal
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtCore import QSettings, QSize, Qt, QTimer, Signal
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 from . import icons, widgets
 from .expert import EYE_STYLE
@@ -199,6 +199,18 @@ class DataButtons(widgets.ChoiceButtons):
 
     def button(self, datum) -> QToolButton:
         return self._buttons[self._data.index(datum)]
+
+
+def save_button(tip: str, actions) -> QToolButton:
+    """«Save»: the button keeps it in the Library; its arrow has the other places (``actions``)."""
+    b = tool_button("Save", "save", tip, under=True)
+    b.setPopupMode(QToolButton.MenuButtonPopup)
+    b.setStyleSheet(widgets.flat_style() + widgets.SPLIT_ARROW)
+    menu = QMenu(b)
+    for icon, text, slot in actions:
+        menu.addAction(icons.icon(icon), tr(text)).triggered.connect(lambda _c=False, s=slot: QTimer.singleShot(0, s))
+    b.setMenu(menu)
+    return b
 
 
 def tool_button(text: str, icon: str, tip: str = "", *, under: bool = False, checkable: bool = False) -> QToolButton:

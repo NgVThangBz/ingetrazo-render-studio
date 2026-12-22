@@ -31,7 +31,8 @@ from . import materials as M
 from . import blend_import
 from . import blender_edit as BlenderEdit
 from . import material_view as MV
-from .material_preview import HEIGHT as SAMPLE_HEIGHT, WIDTH as SAMPLE_WIDTH, MaterialPreview
+from .material_preview import HEIGHT as SAMPLE_HEIGHT, MaterialPreview
+from .sample_pane import SampleSplitter, SampleView
 from . import pbr, studio_data, widgets
 from . import colour_scale
 from .image_adjust import ImageAdjust
@@ -425,6 +426,7 @@ class MaterialEditor(QDialog):
         self.page = QVBoxLayout(page)
         self.page.setContentsMargins(0, 0, _GAP, 0)          # clear of the scroll bar
         self.page.setSpacing(6)
+        self.split = SampleSplitter(_SETTINGS + "material_sample_height", SAMPLE_HEIGHT, self._scroll_room)
         self._build_top()
         self._build_cards(lang)
         self.page.addStretch(1)
@@ -435,7 +437,8 @@ class MaterialEditor(QDialog):
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setWidget(page)
         self.scroll = scroll
-        right.addWidget(scroll, 1)
+        self.split.set_settings(scroll)
+        right.addWidget(self.split, 1)
         self._build_foot(right, outer)
         self.set_expert(str(QSettings().value(_SETTINGS + "material_expert", "false")).lower() == "true")
         wheel_guard.watch(self)          # (the wheel scrolls; it changes only a picked field)
@@ -474,23 +477,19 @@ class MaterialEditor(QDialog):
         self.del_btn = MV.tool_button("Delete", "trash", "Take this material out of the drawing. Only one that nothing "
                                       "is painted with.", under=True)
         self.del_btn.clicked.connect(self.delete_current)
-        self.save_btn = MV.tool_button("Save…", "save", "Save this material (its colour or picture, settings and finish) "
-                                       "to a file, with its pictures, to use it in another drawing.", under=True)
+        self.save_btn = MV.save_button("Keep this material in the Library, settings included, to have it in every drawing. "
+                                       "The arrow: save it to disk, to take it to another computer.", self._save_places())
         self.save_btn.clicked.connect(self.save_current)
         self.load_btn = MV.tool_button("Load…", "folder", "Bring a saved material into this drawing, or the materials of a "
                                        "Blender file (.blend). They are added; nothing is painted.", under=True)
         self.load_btn.clicked.connect(self.load_from_file)
-        self.keep_btn = MV.tool_button("Library", "comp_manager", "Keep this material in the Library, settings included, "
-                                       "to have it in every drawing.", under=True)
-        self.keep_btn.clicked.connect(self.keep_in_library)
         tools = QGridLayout()
         tools.setContentsMargins(0, 0, 0, 0)
         tools.setSpacing(3)
         for i, b in enumerate((self.pipette_btn, self.paint_btn, self.new_btn, self.dup_btn, self.save_btn,
                                self.load_btn)):
             tools.addWidget(b, i // 2, i % 2)
-        tools.addWidget(self.keep_btn, 3, 0, 1, 2)
-        tools.addWidget(self.del_btn, 4, 0, 1, 2)        # only there when the chosen material can be deleted
+        tools.addWidget(self.del_btn, 3, 0, 1, 2)        # only there when the chosen material can be deleted
         self.del_btn.setVisible(False)
         left.addLayout(tools)
         self._pick_timer = QTimer(self)
@@ -548,14 +547,13 @@ class MaterialEditor(QDialog):
 
     def _build_top(self):
         """The rendered sample, the name, the notes that warn, the type and the preset."""
-        # the sample: drawn by a Blender in the background (material_preview), centred above the name
-        self.sample = QLabel("")
-        self.sample.setAlignment(Qt.AlignCenter)
-        self.sample.setStyleSheet("color: gray; background: rgba(128,128,128,30); border-radius: 6px")
+        # the sample: drawn by a Blender in the background (material_preview), fixed above the settings
+        self.sample = SampleView()
         self.sample.setToolTip("The material on a one-metre sphere, rendered by Blender with the render's own steps "
                                "(EEVEE, a light of its own: the model's light and the final engine may differ).")
-        self.sample.setVisible(False)
-        self.page.addWidget(self.sample, 0, Qt.AlignHCenter)
+        self.sample.wanted.connect(self._request_sample)
+        self.split.pane_layout.addWidget(self.sample)
+        self.split.show_sample(False)
         self.preview = MaterialPreview(self._sample_blender, self)
         self.preview.ready.connect(self._sample_ready)
         self.preview.said.connect(self._sample_said)
@@ -890,7 +888,7 @@ class MaterialEditor(QDialog):
         if not hasattr(self, "preview") or not self.isVisible() or name is None:
             return
         if self._sample_blender() is None:
-            self.sample.setVisible(False)
+            self.split.show_sample(False)
             return
         try:
             payload = BlenderEdit.materials_to_blender(self.app.scene, self.specs(), [name])
@@ -898,20 +896,18 @@ class MaterialEditor(QDialog):
             _log.exception("no sample for %s", name)
             payload = None
         if payload:
-            self.sample.setVisible(True)
-            self.preview.ask(payload)
+            self.split.show_sample(True)
+            self.preview.ask(payload, self.sample.render_size())
 
     def _sample_ready(self, picture, seconds) -> None:
-        self.sample.setPixmap(picture)
-        self.sample.setFixedSize(picture.size())
+        self.sample.show_picture(picture)
         self.sample_seconds = seconds
 
     def _sample_said(self, what) -> None:
         if what == "starting":
-            self.sample.setFixedSize(SAMPLE_WIDTH, SAMPLE_HEIGHT)
-            self.sample.setText(tr("Starting Blender for the sample…"))
+            self.sample.say(tr("Starting Blender for the sample…"))
         elif what == "failed":
-            self.sample.setText(tr("The sample could not be rendered."))
+            self.sample.say(tr("The sample could not be rendered."))
 
     def hideEvent(self, ev):  # noqa: N802 (Qt)
         super().hideEvent(ev)
@@ -1465,9 +1461,11 @@ class MaterialEditor(QDialog):
         ren.triggered.connect(lambda _c=False: QTimer.singleShot(0, lambda: self.rename_current(name)))
         dup = menu.addAction(icons.icon("mat_duplicate"), tr("Duplicate"))
         dup.triggered.connect(lambda _c=False: self.duplicate_current())
-        save = menu.addAction(icons.icon("save"), tr("Save…"))
-        save.triggered.connect(lambda _c=False: QTimer.singleShot(0, self.save_current))
-        for a in (paint, dup, save):
+        saves = []
+        for icon, text, slot in self._save_places():
+            saves.append(menu.addAction(icons.icon(icon), tr(text)))
+            saves[-1].triggered.connect(lambda _c=False, s=slot: QTimer.singleShot(0, s))
+        for a in (paint, dup, *saves):
             a.setEnabled(known)
         menu.addSeparator()
         rep = menu.addMenu(icons.icon("swap"), tr("Replace with"))
@@ -1754,7 +1752,10 @@ class MaterialEditor(QDialog):
         else:
             self.title.setText(tr("{name} is painted on the model: paint those faces with another material first.", name=name))
 
-    def keep_in_library(self):
+    def _save_places(self) -> tuple:
+        return (("comp_manager", "Save to the Library", self.save_current), ("save", "Save to disk…", self.save_to_disk))
+
+    def save_current(self):
         """The chosen material into the Library's catalog."""
         from . import library_link
         name = self.current_name()
@@ -1769,7 +1770,7 @@ class MaterialEditor(QDialog):
         if said:
             self.hint.setText(said)
 
-    def save_current(self):
+    def save_to_disk(self):
         """The chosen material to a file of its own (``.igmat``) with its pictures, to use in another drawing."""
         from . import material_tools
         name = self.current_name()
@@ -1957,7 +1958,7 @@ class MaterialEditor(QDialog):
         self._flush()
         name = item.data(Qt.UserRole) if item is not None else None
         enabled = name is not None
-        for w in (self.paint_btn, self.dup_btn, self.save_btn, self.keep_btn, self.edit_btn):
+        for w in (self.paint_btn, self.dup_btn, self.save_btn, self.edit_btn):
             w.setEnabled(name is not None)
         unused = name is not None and not M.used_materials(self.app.scene).get(name, 0)
         self.del_btn.setEnabled(bool(unused))

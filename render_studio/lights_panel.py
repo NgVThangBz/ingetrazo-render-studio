@@ -24,6 +24,7 @@ from .i18n import tr, translate_on_show  # noqa: F401
 
 import logging
 import os
+from pathlib import Path
 
 from PySide6.QtCore import QSettings, QSize, Qt, QTimer
 from PySide6.QtGui import QColor
@@ -36,7 +37,8 @@ from . import colour_scale, icons, wheel_guard, widgets
 from . import blender_edit as BlenderEdit
 from . import material_view as MV
 from .material_preview import MaterialPreview
-from . import library_link
+from . import library_link, light_file
+from .sample_pane import SampleSplitter, SampleView
 from . import light_ops as ops, light_view, lights as L
 
 _SETTINGS = "render_studio/lights_"
@@ -112,7 +114,7 @@ class LightPreview(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setFixedHeight(130)
+        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
         self.setToolTip(tr("A sketch of the light: its kind, colour, brightness and beam. The render shows the real thing."))
         self._lt = None
 
@@ -266,6 +268,7 @@ class LightsTab(QWidget):
         self.page.setContentsMargins(0, 0, _GAP, 0)
         self.page.setSpacing(6)
         self.editor = page                  # (greyed as a whole when there is nothing to edit)
+        self.split = SampleSplitter(_SETTINGS + "sample_height", _SAMPLE_SIZE[1], self._scroll_room)
         self._build_editor()
         self.page.addStretch(1)
         scroll = QScrollArea()
@@ -275,7 +278,8 @@ class LightsTab(QWidget):
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setWidget(page)
         self.scroll = scroll
-        right.addWidget(scroll, 1)
+        self.split.set_settings(scroll)
+        right.addWidget(self.split, 1)
         self._build_foot(right, outer)
         self._ready = True
         self.set_expert(str(st.value(_SETTINGS + "expert", "false")).lower() == "true")
@@ -320,6 +324,7 @@ class LightsTab(QWidget):
         self.preset.addItem(tr("Add a ready-made light…"), "")
         for key, kind, label, _v in L.PRESETS:
             self.preset.addItem(tr(label), key)
+        self.preset.addItem(tr("From a file…"), "file")
         self.preset.activated.connect(self._preset_chosen)
         self.preset.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.preset.setMinimumContentsLength(8)
@@ -340,10 +345,12 @@ class LightsTab(QWidget):
         brow.setSpacing(3)
         brow.addWidget(self.dup_btn)
         brow.addWidget(self.del_btn)
-        self.keep_btn = MV.tool_button("Library", "comp_manager", "Keep the chosen light in the Library, to have it in "
-                                       "every drawing.", under=True)
-        self.keep_btn.clicked.connect(self.keep_in_library)
-        brow.insertWidget(1, self.keep_btn)
+        self.save_btn = MV.save_button("Keep the chosen light in the Library, to have it in every drawing. The arrow: save it "
+                                       "to disk, to take it to another computer.",
+                                       (("comp_manager", "Save to the Library", self.save_current),
+                                        ("save", "Save to disk…", self.save_to_disk)))
+        self.save_btn.clicked.connect(self.save_current)
+        brow.insertWidget(1, self.save_btn)
         self.buttons = QWidget()                # only what the chosen light can do is there
         self.buttons.setLayout(brow)
         self.buttons.setStyleSheet(widgets.flat_style())
@@ -453,15 +460,16 @@ class LightsTab(QWidget):
         self.lock_box.setVisible(False)
         self.page.addWidget(self.lock_box)
         self.preview = LightPreview()                    # the sketch: shown when there is no Blender to render with
-        self.page.addWidget(self.preview)
-        self.sample = QLabel("")
-        self.sample.setAlignment(Qt.AlignCenter)
-        self.sample.setStyleSheet("color: gray; background: rgba(128,128,128,30); border-radius: 6px")
+        self.preview.setVisible(False)
+        self.split.pane_layout.addWidget(self.preview)
+        self.sample = SampleView()
         self.sample.setToolTip("The light alone in a small room, rendered by Blender (EEVEE): its beam, colour, "
                                "brightness, size and shadows. Its place and heading are the room's; an IES profile "
                                "is not shown.")
         self.sample.setVisible(False)
-        self.page.addWidget(self.sample, 0, Qt.AlignHCenter)
+        self.sample.wanted.connect(self._place_changed)
+        self.split.pane_layout.addWidget(self.sample)
+        self.split.show_sample(False)
         self.sampler = MaterialPreview(lambda: self.find_blender() if callable(self.find_blender) else None, self,
                                        kind="light", size=_SAMPLE_SIZE)
         self.sampler.ready.connect(self._sample_ready)
@@ -715,16 +723,22 @@ class LightsTab(QWidget):
             shown = [visible(key, card.title()) for key in keys]
             card.setVisible(any(shown))
             card.force_open(bool(words))
-        picture = bool(have) and not self._proxy and not words
+        picture = bool(have) and not self._proxy
         rendered = picture and self.isVisible() and self._can_render()
         self.sample.setVisible(rendered)
         self.preview.setVisible(picture and not rendered)
+        self.split.show_sample(picture)
         if rendered:
             self._request_sample()
 
     # -- the rendered sample -------------------------------------------------------------------
     def _can_render(self) -> bool:
         return callable(self.find_blender) and self.find_blender() is not None
+
+    def _place_changed(self) -> None:
+        """The sample has another size: rendered again at that one."""
+        if self.sample.isVisible():
+            self._request_sample()
 
     def _request_sample(self) -> None:
         e = ops.entry(self.app.scene, self._key) if self._key is not None else None
@@ -735,19 +749,17 @@ class LightsTab(QWidget):
         except Exception:  # noqa: BLE001 - no sample for this one
             _log.exception("no sample of the light")
             return
-        self.sampler.ask(payload)
+        self.sampler.ask(payload, self.sample.render_size())
 
     def _sample_ready(self, picture, seconds) -> None:
-        self.sample.setPixmap(picture)
-        self.sample.setFixedSize(picture.size())
+        self.sample.show_picture(picture)
         self.sample_seconds = seconds
 
     def _sample_said(self, what) -> None:
         if what == "starting":
-            self.sample.setFixedSize(*_SAMPLE_SIZE)
-            self.sample.setText(tr("Starting Blender for the sample…"))
+            self.sample.say(tr("Starting Blender for the sample…"))
         elif what == "failed":
-            self.sample.setText(tr("The sample could not be rendered."))
+            self.sample.say(tr("The sample could not be rendered."))
 
     def hideEvent(self, ev):  # noqa: N802 (Qt)
         super().hideEvent(ev)
@@ -1126,7 +1138,9 @@ class LightsTab(QWidget):
     def _preset_chosen(self, i):
         key = self.preset.itemData(i)
         self.preset.setCurrentIndex(0)
-        if key:
+        if key == "file":
+            self.load_from_file()
+        elif key:
             kind = L.PRESET_BY_KEY[key][1]
             if kind == "sun":
                 self._place_sun(L.from_preset(key))
@@ -1238,17 +1252,60 @@ class LightsTab(QWidget):
             key = ops.add_free(self.app, copy_)
         self.refresh(select=key)
 
-    def keep_in_library(self):
-        """The chosen light, as it is, into the Library's catalog."""
+    def _chosen_light(self) -> tuple:
+        """The chosen light as it is, and the name to keep it under; (None, "") with none."""
         self._flush()
-        e = ops.entry(self.app.scene, self._key)
+        e = ops.entry(self.app.scene, self._key) if self._key is not None else None
         if e is None:
-            return
+            return None, ""
         light = dict(e["world"])
         item = self.tree.currentItem()
-        said = library_link.keep_light(self, light, light.get("name") or (item.text(0).strip() if item else "") or "Light")
+        return light, light.get("name") or (item.text(0).strip() if item else "") or "Light"
+
+    def save_current(self):
+        """The chosen light into the Library's catalog."""
+        light, name = self._chosen_light()
+        said = library_link.keep_light(self, light, name) if light is not None else ""
         if said:
             self.blender_note.setText(said)
+
+    def save_to_disk(self):
+        """The chosen light to a file of its own, to use in another drawing."""
+        light, name = self._chosen_light()
+        if light is None:
+            return
+        start = Path(str(QSettings().value(_SETTINGS + "dir", "") or Path.home()))
+        path, _f = QFileDialog.getSaveFileName(self, tr("Save the light"), str(start / ("".join(
+            "-" if ch in '/\\:*?"<>|' else ch for ch in name) + light_file.SUFFIX)), self._file_filter())
+        if not path:
+            return
+        try:
+            done = light_file.write(path, light, name)
+        except OSError as exc:
+            self.blender_note.setText(tr("Could not save: {error}", error=exc))
+            return
+        QSettings().setValue(_SETTINGS + "dir", str(done.parent))
+        self.blender_note.setText(tr("Saved {name} in {path}", name=name, path=done))
+
+    @staticmethod
+    def _file_filter() -> str:
+        return f"{tr('Lights')} (*{light_file.SUFFIX})"
+
+    def load_from_file(self):
+        """A saved light into this drawing: it goes where the next click says (a sun, over the model)."""
+        start = str(QSettings().value(_SETTINGS + "dir", "") or Path.home())
+        path, _f = QFileDialog.getOpenFileName(self, tr("Load a light"), start, self._file_filter())
+        if not path:
+            return
+        light = light_file.read(path)
+        if light is None:
+            self.blender_note.setText(tr("That file is not a light file."))
+            return
+        QSettings().setValue(_SETTINGS + "dir", str(Path(path).parent))
+        if light["type"] == "sun":
+            self._place_sun(light, aim=False)
+        else:
+            self.begin_pick("new", light)
 
     def delete(self):
         if self._key is None:

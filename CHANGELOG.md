@@ -24,6 +24,11 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
   picture of your own now replaces the set's; they were multiplied.
 - **The colours on the Hue and Saturation sliders of a grey or dark material:** in the material editor their scale was drawn on the picture's
   own colour, so asphalt or concrete gave a grey bar. It is now always clear, as in the main panel.
+- **The sample stays in sight** in the materials' and the lights' windows: the settings scroll under it, and the grip below it changes its size
+  (a double click gives the first one back). It is rendered at the size it is shown, and the size is kept.
+- **Save goes to the Library:** in both windows **Save** keeps the material or the light in the Library, and its arrow also has **Save to
+  disk…**; the separate *Library* button is gone. Without the Library installed it still offers the extension manager. A light saved to disk
+  is a `.rslight`, the Library's own file; **Add a ready-made light… ▸ From a file…** brings it back.
 - **An opacity map passed from one material to the next:** the material editor kept the last one's map options on choosing another material,
   and wrote them to it on its next change.
 - **The styles with EEVEE:** *Sketch* came out blue and without its hatching, and the shadow of *Plan on white* was missing beside the walls.

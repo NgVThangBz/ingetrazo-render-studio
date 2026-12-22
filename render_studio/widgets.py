@@ -264,6 +264,16 @@ QToolButton::menu-indicator {{ image: none; width: 0px; }}
 """
 
 
+#: …and one with an arrow for its other choices.
+SPLIT_ARROW = """
+QToolButton { padding-right: 18px; }
+QToolButton::menu-button { border: none; border-left: 1px solid palette(dark); width: 16px;
+                           border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+QToolButton::menu-button:hover { background: palette(light); }
+QToolButton::menu-arrow { width: 8px; height: 8px; }
+"""
+
+
 #: The two buttons of the tray's header: as low as its one line of text.
 SMALL_BUTTON = """
 QToolButton { padding: 2px 6px; font-size: 11px; }
