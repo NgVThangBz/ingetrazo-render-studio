@@ -248,7 +248,7 @@
 "Contrast: 0 the map as it is, 100 pure black or white.": "Contrast: 0 el mapa tal com és, 100 negre o blanc pur.",
 "Render Studio — materials": "Render Studio — materials",
 "Pick from the view": "Tria des de la vista",
-"The eyedropper: click a face or an object in the 3D view and its material is chosen here. (It is IngeTrazo's own sampler: the Paint tool gets the same material.)": "El comptagotes: clica una cara o un objecte a la vista 3D i aquí se'n tria el material. (És el mostrejador propi d'IngeTrazo: l'eina Pintar obté el mateix material.)",
+"The eyedropper: click a face or an object in the 3D view, or in the preview, and its material is chosen here. (It is IngeTrazo's own sampler: the Paint tool gets the same material.)": "El comptagotes: clica una cara o un objecte a la vista 3D, o a la vista prèvia, i aquí se'n tria el material. (És el mostrejador propi d'IngeTrazo: l'eina Pintar obté el mateix material.)",
 "Paint with it": "Pinta-hi",
 "The paint bucket: pick the Paint tool with this material, then click a face or an object in the 3D view to paint it.": "El pot de pintura: tria l'eina Pintar amb aquest material i clica una cara o un objecte a la vista 3D per pintar-lo.",
 "New…": "Nou…",
@@ -1455,5 +1455,10 @@
 "Light panel (glows)": "Panell de llum (brilla)",
 "Clear day": "Dia clar",
 "Partly cloudy": "Parcialment ennuvolat",
-"Overcast": "Cobert"
+"Overcast": "Cobert",
+"Edit the material": "Edita el material",
+"There is nothing of the model there. Click on something else.": "Aquí no hi ha res del model. Clica una altra cosa.",
+"This picture cannot say which material is there. Pick it in the 3D view.": "En aquesta imatge no es pot saber quin material hi ha. Tria'l a la vista 3D.",
+"Click the preview to choose its material here.": "Clica la vista prèvia per triar-ne aquí el material.",
+"Click a face or an object, in the 3D view or in the preview, to choose its material here.": "Clica una cara o un objecte, a la vista 3D o a la vista prèvia, per triar-ne aquí el material."
 }

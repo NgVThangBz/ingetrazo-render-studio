@@ -473,7 +473,7 @@ class MaterialEditor(QDialog):
         self.list.customContextMenuRequested.connect(self._list_menu)
         left.addWidget(self.list, 1)
         self.pipette_btn = MV.tool_button(
-            "Pick", "mat_pick", "The eyedropper: click a face or an object in the 3D view and its material is chosen here. "
+            "Pick", "mat_pick", "The eyedropper: click a face or an object in the 3D view, or in the preview, and its material is chosen here. "
             "(It is IngeTrazo's own sampler: the Paint tool gets the same material.)", under=True, checkable=True)
         self.pipette_btn.toggled.connect(self._pipette_toggled)
         self.paint_btn = MV.tool_button("Paint", "mat_paint", "The paint bucket: pick the Paint tool with this material, "
@@ -1415,10 +1415,19 @@ class MaterialEditor(QDialog):
         click on a face or an object samples its material, which is then chosen here."""
         win = self._document_window()
         act = getattr(win, "_act_eyedropper", None)
+        preview = getattr(self.parent(), "window", None)          # Render Studio's preview: a click on its picture serves too
+        if not isinstance(preview, QWidget) or not hasattr(preview, "ask_material"):
+            preview = None
         if not on:
+            if preview is not None:
+                preview.let_go_material()
             if act is not None and act.isChecked():
                 act.setChecked(False)               # cancelled from here
             self._pick_timer.stop()
+            return
+        asked = preview is not None and preview.ask_material(self._picked_in_preview, lambda: self.pipette_btn.setChecked(False))
+        if act is None and asked:
+            self.hint.setText(tr("Click the preview to choose its material here."))
             return
         if act is None:
             self.pipette_btn.blockSignals(True)
@@ -1429,7 +1438,34 @@ class MaterialEditor(QDialog):
         self._pick_ticks = 0
         act.setChecked(True)                        # arms the sampler and picks the Paint tool
         self._pick_timer.start()
-        self.hint.setText("Click a face or an object in the 3D view to choose its material here.")
+        self.hint.setText(tr("Click a face or an object, in the 3D view or in the preview, to choose its material here.") if asked else
+                          tr("Click a face or an object in the 3D view to choose its material here."))
+
+    def _picked_in_preview(self, name) -> None:
+        """The eyedropper was used on the preview: that material is chosen here, and is the Paint tool's, as from the 3D view."""
+        from . import material_pick, material_tools
+        said = material_pick.why_not(name)
+        if said:
+            self.hint.setText(tr(said))
+            return
+        if not self.choose(name):
+            self.hint.setText(tr("{name} is not in the list of materials (paint a face with it first).", name=name))
+            return
+        material_tools.arm_paint_bucket(self.app, name)
+        self.hint.setText(tr("Chosen: {name}.", name=name))
+        self.raise_()
+        self.activateWindow()
+
+    def choose(self, name) -> bool:
+        """``name`` becomes the chosen material, in sight in the list whatever was searched. False: it is not in the list."""
+        if not self.select(name):
+            self.refresh(force=True)
+            if not self.select(name):
+                return False
+        if self.list.currentItem().isHidden():
+            self.search.clear()
+        self.list.scrollToItem(self.list.currentItem())
+        return True
 
     def pick_from_view(self):
         """Arm the eyedropper (see :meth:`_pipette_toggled`)."""
@@ -1447,9 +1483,7 @@ class MaterialEditor(QDialog):
                 self.pipette_btn.setChecked(False)
             return
         self._pick_timer.stop()
-        self.pipette_btn.blockSignals(True)
-        self.pipette_btn.setChecked(False)
-        self.pipette_btn.blockSignals(False)
+        self.pipette_btn.setChecked(False)           # (the preview stops waiting too)
         mat = PaintTool.current_material
         name = getattr(mat, "name", None) if not PaintTool.current_is_default else None
         if not name and not PaintTool.current_is_default:

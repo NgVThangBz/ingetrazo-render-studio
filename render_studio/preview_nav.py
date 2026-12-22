@@ -13,6 +13,7 @@ import logging
 
 from PySide6.QtCore import QPointF, Qt, Signal
 
+from . import material_pick
 from .widgets import ZoomView
 
 _log = logging.getLogger(__name__)
@@ -68,13 +69,15 @@ class Navigator:
             self._viewport().update()
 
     # -- where the pointer is, in the 3D view's pixels --------------------------------------
-    def _in_viewport(self, fx: float, fy: float):
+    def _in_viewport(self, fx: float, fy: float, aspect: float | None = None, ratio: float = 1.0):
         """The 3D view's pixel that shows what the picture shows at (``fx``, ``fy``) (fractions of its width and height). Both
-        have the same field of view from top to bottom; across, the picture may be narrower or wider than the view."""
+        have the same field of view from top to bottom; across, the picture may be narrower or wider than the view.
+        ``aspect``: the picture's shape (None: the one the panel makes now). ``ratio``: how much of the view's height the
+        picture takes (a camera with a frame: view_camera.frame_ratio)."""
         vp = self._viewport()
         w, h = float(vp.width()), float(vp.height())
-        aspect = float(self.panel._aspect())
-        return w / 2.0 + (fx - 0.5) * aspect * h, fy * h
+        aspect = float(aspect or self.panel._aspect())
+        return w / 2.0 + (fx - 0.5) * aspect * h * ratio, h / 2.0 + (fy - 0.5) * h * ratio
 
     # -- the three moves --------------------------------------------------------------------
     def begin(self, fx: float, fy: float):
@@ -98,6 +101,13 @@ class Navigator:
         except Exception:  # noqa: BLE001 - another IngeTrazo: no focus by click
             _log.debug("no model point under the pointer", exc_info=True)
             return None
+
+    def material_at(self, fx: float, fy: float, camera=None, aspect: float | None = None, ground: str | None = None):
+        """The material of the model under the point ``(fx, fy)`` of a picture of ``camera`` (None: the one the preview has now)
+        that is ``aspect`` wide: its name, None when that surface has none of its own, ``material_pick.NOTHING`` where there is
+        no model. ``ground``: the material of the render's ground, which the 3D view does not have. Raises when this IngeTrazo cannot say."""
+        return material_pick.under(self._viewport(), camera if camera is not None else self.camera(),
+                                   lambda ratio: self._in_viewport(fx, fy, aspect, ratio), ground)
 
     def orbit(self, dx: float, dy: float, height: float, pivot=None) -> None:
         if getattr(self._viewport(), "_invert_orbit_y", False):
@@ -177,6 +187,11 @@ class PreviewView(ZoomView):
             return 0.5, 0.5
         return (pos.x() - r.x()) / r.width(), (pos.y() - r.y()) / r.height()
 
+    def fraction_at(self, where) -> tuple[float, float] | None:
+        """The place of the picture under a point of the screen, as shares of its width and height; None outside it."""
+        fx, fy = self._fraction(QPointF(self.viewport().mapFromGlobal(where.toPoint())))
+        return (fx, fy) if self.has_picture() and 0.0 <= fx <= 1.0 and 0.0 <= fy <= 1.0 else None
+
     def _end(self) -> None:
         if self._drag is not None:
             self._drag = None
@@ -185,7 +200,8 @@ class PreviewView(ZoomView):
     # -- the mouse ------------------------------------------------------------------------
     def set_pick_mode(self, on: bool) -> None:
         self.pick_mode = bool(on)
-        self.viewport().setCursor(Qt.CrossCursor if on else Qt.ArrowCursor)
+        moves = self.live_state and self.navigator is not None and not self.nav_locked
+        self.viewport().setCursor(Qt.CrossCursor if on else Qt.OpenHandCursor if moves else Qt.ArrowCursor)
 
     def mousePressEvent(self, ev) -> None:       # noqa: N802 (Qt)
         if self.nav_locked and not self.pick_mode:

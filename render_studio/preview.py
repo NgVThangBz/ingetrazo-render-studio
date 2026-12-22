@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from .i18n import tr, translate_on_show  # noqa: F401
 
+import logging
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, QSize, Qt, QTimer
@@ -26,10 +27,12 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QFormLayout
                                QWidget)
 
 from . import labels_above, icons, wheel_guard
-from . import colour_scale, depth_fx, light_fx, material_fx, post
+from . import colour_scale, depth_fx, light_fx, material_fx, material_pick, post
 from .output import save_name
 from .preview_nav import Navigator, PreviewView
 from .widgets import Card, ChoiceButtons, SliderRow, flat_style, slider, split_button, value, set_value
+
+_log = logging.getLogger(__name__)
 
 _SETTINGS = "render_studio/"
 #: Every control of the window's bar is this tall, with icons of BAR_ICON (pixels).
@@ -97,6 +100,8 @@ class ImageWindow(QWidget):
         self._distance_pending = False  # what is shown is the quick version: the full one is made when saved or copied
         self.light = None                       # the shares of direct, bounced and reflected light (H/2×W/2×3, uint8)
         self.ids, self.mat_names = None, []     # which material each pixel shows (numbers), and the names of the numbers
+        self.picture_camera = None      # the camera of the finished picture (the panel says it), to look up what a point of it shows
+        self._ask = None                # (done, let go) of who wants the material of the next click: the material editor's eyedropper
         self.mat_adj, self.mat_sel = {}, None   # the retouch of each material that has one, and the one the sliders show
         self.rendered_file = None       # a 16-bit or EXR file Blender wrote, saved as it is
         self.rendered_label = ""
@@ -455,12 +460,75 @@ class ImageWindow(QWidget):
 
     # -- the outlines: vectors until the picture is saved ----------------------------------------
     def _pick_for(self, button, on: bool) -> None:
-        """Focus and Pick material both take the next click on the picture: one at a time."""
+        """Focus, Pick material and the material editor's eyedropper take the next click on the picture: one at a time."""
         if on:
+            self.let_go_material()
             for other in (self.focus_btn, self.mat_pick):
                 if other is not button and other.isChecked():
                     other.setChecked(False)
-        self.view.set_pick_mode(self.focus_btn.isChecked() or self.mat_pick.isChecked())
+        self._sync_pick()
+
+    def _sync_pick(self) -> None:
+        self.view.set_pick_mode(self._ask is not None or self.focus_btn.isChecked() or self.mat_pick.isChecked())
+
+    # -- the material under a point of the picture, for the material editor --------------------------
+    def ask_material(self, done, let_go) -> bool:
+        """The next click on the picture says which material is there: ``done(name)`` (see :meth:`material_at`). ``let_go()`` is
+        called when the wait is over, by that click or because another tool takes the clicks. False: there is no picture."""
+        if not self.isVisible() or not self.has_image() or self.mode == "rendering" or self.panel is None:
+            return False
+        for other in (self.focus_btn, self.mat_pick, getattr(self.panel, "focus_pick", None)):
+            if other is not None and other.isChecked():
+                other.setChecked(False)
+        self._ask = (done, let_go)
+        self._sync_pick()
+        return True
+
+    def let_go_material(self) -> None:
+        """Nobody waits for a material any more."""
+        ask, self._ask = self._ask, None
+        if ask is not None:
+            self._sync_pick()
+            ask[1]()
+
+    def _asked_material(self, fx: float, fy: float) -> None:
+        if self._ask is None:
+            return
+        done = self._ask[0]
+        self.let_go_material()
+        done(self.material_at(fx, fy))
+
+    def material_at(self, fx: float, fy: float):
+        """The name of the drawing's material at a point of the picture (shares of its width and height); None when it wears
+        none of its own, ``material_pick.NOTHING`` where there is no model, ``material_pick.UNKNOWN`` when it cannot be said."""
+        final = self.mode == "final"
+        known = self.panel.drawing_materials()
+        if final and self.ids is not None:                     # the picture itself knows
+            h, w = self.ids.shape
+            n = material_fx.id_at(self.ids, fx * w, fy * h)
+            if n <= 0:
+                return material_pick.NOTHING
+            name = material_pick.drawing_name(self.mat_names[n - 1], known, self.panel.ground_name()) if n <= len(self.mat_names) else None
+            if name is not None:
+                return name
+        camera = self.picture_camera if final else getattr(getattr(self.panel, "_live", None), "shown_camera", None)
+        if self.view.navigator is None or camera is None:
+            return material_pick.UNKNOWN
+        w, h = self.view.picture_size()
+        try:
+            return self.view.navigator.material_at(fx, fy, camera, w / max(1.0, h), self.panel.ground_name())
+        except Exception:  # noqa: BLE001 - another IngeTrazo: it is said, nothing breaks
+            _log.exception("the material under the pointer was not found")
+            return material_pick.UNKNOWN
+
+    def edit_material_at(self, fx: float, fy: float) -> None:
+        """The right click's «Edit the material»: the material editor, with the one at that point chosen."""
+        name = self.material_at(fx, fy)
+        said = material_pick.why_not(name)
+        if said:
+            self.status.setText(tr(said))
+        elif not self.panel.edit_material(name):
+            self.status.setText(tr("{name} is not in the list of materials (paint a face with it first).", name=name))
 
     def _build_light_box(self, parent_layout) -> None:
         """More or less of the picture's direct light (its shadows), bounced light and reflections. Only there when the render kept the
@@ -503,6 +571,7 @@ class ImageWindow(QWidget):
         self.mat_pick.setToolTip("Then click on the picture the material to retouch: only what shows that material changes")
         self.mat_pick.toggled.connect(lambda on: self._pick_for(self.mat_pick, on))
         self.view.picked.connect(self._material_picked)
+        self.view.picked.connect(self._asked_material)
         self.mat_name = QLabel("")
         self.mat_name.setStyleSheet("font-weight: bold")
         row.addWidget(self.mat_pick)
@@ -940,6 +1009,10 @@ class ImageWindow(QWidget):
         self.help_btn.setToolTip(tr(NOTES[mode]) if has_panel or mode == "final" else "")
         if mode == "final":
             self.status.setText("")
+        if mode == "rendering":
+            self.let_go_material()
+        if self.view.pick_mode:                       # (the cursor of the state just set is not the one of a click that is waited for)
+            self.view.set_pick_mode(True)
 
     def set_status(self, text: str) -> None:
         self.status.setText(text)
@@ -1156,8 +1229,8 @@ class ImageWindow(QWidget):
         else:
             self.status.setText(tr("Could not write {path}", path=path))
 
-    def picture_menu(self) -> QMenu:
-        """The right click's menu."""
+    def picture_menu(self, at=None) -> QMenu:
+        """The right click's menu. ``at``: the place of the picture it was made on (shares of its width and height)."""
         menu = QMenu(self)
         final = self.mode == "final"
         save_it = menu.addAction(icons.icon("save"), tr("Save image…") if final else tr("Save picture…"))
@@ -1169,11 +1242,15 @@ class ImageWindow(QWidget):
             scene.triggered.connect(lambda _c=False: self.panel.scene_from_preview())
             if not self.view.is_fitted():
                 menu.addAction(tr("Fit")).triggered.connect(lambda _c=False: self.view.fit())
+        if at is not None and self.panel is not None:
+            menu.addSeparator()
+            edit = menu.addAction(icons.icon("materials"), tr("Edit the material"))
+            edit.triggered.connect(lambda _c=False: self.edit_material_at(*at))
         return menu
 
     def _picture_menu(self, where) -> None:
         if self.mode != "rendering":
-            self.picture_menu().exec(where.toPoint())
+            self.picture_menu(self.view.fraction_at(where)).exec(where.toPoint())
 
     # -- the picture --------------------------------------------------------------------------
     def show_draft(self, path) -> None:
@@ -1189,6 +1266,7 @@ class ImageWindow(QWidget):
         if not final:
             return self.show_draft(path)
         self.path = Path(path)
+        self.picture_camera = None
         self.clear_outlines()
         self._load_qimage(QImage(str(path)))
         self._load_depth(path)
@@ -1508,6 +1586,10 @@ class ImageWindow(QWidget):
             self.reset_view_btn.setEnabled(self.host.camera_changed())
 
     def keyPressEvent(self, ev):       # noqa: N802
+        if self._ask is not None and ev.key() == Qt.Key_Escape:
+            self.let_go_material()
+            ev.accept()
+            return
         if self.host is not None and ev.key() == Qt.Key_Escape:
             self.close()
             ev.accept()
@@ -1520,6 +1602,7 @@ class ImageWindow(QWidget):
             if self.host is not None and not self.host.ask_close():
                 ev.ignore()
                 return
+            self.let_go_material()
             if self.panel is not None:
                 self.panel.preview_closed()
             super().closeEvent(ev)

@@ -4,6 +4,8 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 
 ## Not published yet
 
+- **Choosing a material from the preview:** the material editor's eyedropper (**Pick**) also works with a click on the preview's picture, live or
+  finished. A right click on the picture has **Edit the material**, which opens the editor with that one chosen.
 - **Sliders of the materials and the lights windows:** a change is sent once the slider is let go, not while it moves: only its number follows the
   hand. The same with an arrow key or a number box's arrow held down; a number typed is taken with Enter or on leaving the box.
 - **Materials with a texture set:** moving a slider no longer reads all the set's images again at each step, which made it stick.

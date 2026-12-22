@@ -261,7 +261,7 @@
 "Contrast: 0 the map as it is, 100 pure black or white.": "Contraste: 0 el mapa tal como es, 100 negro o blanco puro.",
 "Render Studio — materials": "Render Studio — materiales",
 "Pick from the view": "Elegir desde la vista",
-"The eyedropper: click a face or an object in the 3D view and its material is chosen here. (It is IngeTrazo's own sampler: the Paint tool gets the same material.)": "El cuentagotas: haz clic en una cara o un objeto en la vista 3D y aquí se elige su material. (Es el muestreador propio de IngeTrazo: la herramienta Pintar obtiene el mismo material.)",
+"The eyedropper: click a face or an object in the 3D view, or in the preview, and its material is chosen here. (It is IngeTrazo's own sampler: the Paint tool gets the same material.)": "El cuentagotas: haz clic en una cara o un objeto en la vista 3D, o en la vista previa, y aquí se elige su material. (Es el muestreador propio de IngeTrazo: la herramienta Pintar obtiene el mismo material.)",
 "Paint with it": "Pintar con él",
 "The paint bucket: pick the Paint tool with this material, then click a face or an object in the 3D view to paint it.": "El bote de pintura: elige la herramienta Pintar con este material y haz clic en una cara o un objeto en la vista 3D para pintarlo.",
 "New…": "Nuevo…",
@@ -1455,5 +1455,10 @@
 "Light panel (glows)": "Panel de luz (brilla)",
 "Clear day": "Día despejado",
 "Partly cloudy": "Parcialmente nublado",
-"Overcast": "Nublado"
+"Overcast": "Nublado",
+"Edit the material": "Editar el material",
+"There is nothing of the model there. Click on something else.": "Aquí no hay nada del modelo. Haz clic en otra cosa.",
+"This picture cannot say which material is there. Pick it in the 3D view.": "En esta imagen no se puede saber qué material hay. Elígelo en la vista 3D.",
+"Click the preview to choose its material here.": "Haz clic en la vista previa para elegir aquí su material.",
+"Click a face or an object, in the 3D view or in the preview, to choose its material here.": "Haz clic en una cara o un objeto, en la vista 3D o en la vista previa, para elegir aquí su material."
 }
