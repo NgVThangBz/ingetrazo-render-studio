@@ -119,6 +119,15 @@ bump.own_file.click(); ed._flush()
 ok(source("Asphalt012", "bump") == "normal", "…a bluish one is normals")
 bump._button_chosen(0); ed._flush()
 
+# the set's displacement map: left out by its normal map, chosen with «Heights»
+ok("normal" in ed.set_label.text() and "displacement" not in ed.set_label.text(), "with a normal map the displacement is not said to be used")
+answer[0] = ""
+bump._button_chosen([b[0] for b in ME._RELIEF_BUTTONS].index("file")); ed._flush()
+got = app.data["materials"]["Asphalt012"]["maps"]["bump"]
+ok(got["source"] == "file" and got["path"].endswith("Asphalt012_1K-JPG_Displacement.jpg"), "«Heights» takes the set's displacement without asking")
+ok("displacement" in ed.set_label.text() and "normal" not in ed.set_label.text(), "…and it is said to be used, not the normal map")
+bump._button_chosen(0); ed._flush()
+
 ed.select("Plain")
 ok(not ao.isVisibleTo(ed), "no ambient occlusion without a set")
 ok(texts() == ["No map", "Picture (B/W)", "Image file…"], f"a material with no set: as before ({texts()})")

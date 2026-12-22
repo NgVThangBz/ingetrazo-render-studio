@@ -178,6 +178,7 @@ class MapRow(QWidget):
         self.set_path = ""                      # the texture set's map for this setting, if any
         self.set_channel = None
         self.set_normal = False
+        self.set_heights = ""                   # (the relief: the set's displacement map, which its normal map leaves out)
         self.set_unused = False                 # the set has the map, but it is left out unless it is chosen
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 4)
@@ -234,6 +235,9 @@ class MapRow(QWidget):
         self._update()
 
     def _button_chosen(self, i):
+        if _RELIEF_BUTTONS[i][0] == "file" and self.set_heights:      # the set has heights: those, without asking
+            self.set_file(self.set_heights)
+            return
         self.source.setCurrentIndex(max(0, self.source.findData(_RELIEF_BUTTONS[i][0])))
         self._source_chosen(0)
 
@@ -1071,6 +1075,11 @@ class MaterialEditor(QDialog):
         # (the set's relief stays under a grain, a weave or the picture's own)
         used = {key: src in (("", "set") if rows[key] != "bump" else ("", "grain", "weave", "picture"))
                 for key, src in chosen.items()}
+        # the displacement is the relief only without a normal map, or when it is chosen («Heights»)
+        bump = self.maps["bump"]
+        used["displacement"] = (used["displacement"] and not ts.get("normal")) or (
+            chosen["displacement"] == "file" and bool(ts.get("displacement")) and bump.path == ts["displacement"])
+        bump.set_heights = ts.get("displacement") or ""
         found = [label for key, label in names if ts.get(key) and used.get(key, True)]
         self.set_label.setText(tr("Texture set: {maps}. The render uses these maps.", maps=", ".join(found))
                                if found else "")

@@ -14,6 +14,8 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 - **An image of your own for the relief:** the Relief group has an **Image file…** button. It takes a height map or a normal map and tells them
   apart by their colours (*Heights* and *Normals* still ask for one or the other). It replaces the texture set's relief; a height map used to
   be added on top of it.
+- **A texture set's displacement map can be chosen:** a set with a normal map takes its relief from it and leaves its displacement map out,
+  but the editor said it was used. Relief ▸ **Heights** now takes the set's displacement by itself; *Image file…* is for one of your own.
 - **An opacity map passed from one material to the next:** the material editor kept the last one's map options on choosing another material,
   and wrote them to it on its next change.
 - **The styles with EEVEE:** *Sketch* came out blue and without its hatching, and the shadow of *Plan on white* was missing beside the walls.
