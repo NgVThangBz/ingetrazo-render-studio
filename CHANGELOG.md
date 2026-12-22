@@ -4,6 +4,13 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 
 ## Unreleased
 
+- **Texture sets that made a floor see-through:** some ambientCG surfaces that are solid (Asphalt012) bring an opacity map, and the render
+  made holes with it. Asphalt, bricks, concrete, paving and the like now leave it out; choose «Texture set: opacity» to use it. Fences,
+  leaves and decals use theirs as before.
+- **A texture set's map can be taken away:** Transparency, Roughness and Metal offer **No map** beside «Texture set». The transparency's map
+  options are open when the set has an opacity map. An opacity picture of your own now replaces the set's; they were multiplied.
+- **An opacity map passed from one material to the next:** the material editor kept the last one's map options on choosing another material,
+  and wrote them to it on its next change.
 - **The styles with EEVEE:** *Sketch* came out blue and without its hatching, and the shadow of *Plan on white* was missing beside the walls.
   They now look as with Cycles: the light of the invisible floor reaches the walls, and the shadows are found without the bounced light.
 - **Depth of field in f-numbers** (Main ▸ Camera): beside the amount, the slider says the lens's f-number that gives that blur with this camera

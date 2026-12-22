@@ -2855,7 +2855,8 @@ def apply_texture_sets(matched, specs):
     explicit choices stay: a roughness or metal map picked there wins, its
     Roughness slider scales the set's roughness (0.5 leaves it as it is), its
     Metal slider is a floor under the set's metalness; glass and water take
-    only the normal map."""
+    only the normal map. A source «none» leaves the set's map out; the opacity
+    map of a solid surface (``opacity_unused``) goes on only with «set»."""
     done = []
     for mat in _live_materials():
         ts = matched.get(mat.name)
@@ -2951,7 +2952,8 @@ def apply_texture_sets(matched, specs):
             out = next(s for s in mix.outputs if s.identifier == "Result_Color")
             links.new(out, bsdf.inputs["Base Color"])
             used.append("ambient occlusion")
-        if ts.get("opacity"):
+        cutout = (chosen.get("opacity") or {}).get("source") or ("none" if ts.get("opacity_unused") else "set")
+        if ts.get("opacity") and cutout == "set":
             node = _set_image(mat, pic, ts["opacity"], "opacity")
             if node is not None:
                 alpha = node.outputs["Color"]

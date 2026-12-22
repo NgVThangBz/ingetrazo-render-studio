@@ -29,9 +29,11 @@ picture, every path absolute::
 
     {"normal": path, "normal_flip_green": bool, "roughness": path, "ao": path,
      "displacement": path, "metalness": path, "opacity": path, "arm": path,
-     "found": "manifest" | "names"}
+     "opacity_unused": True, "found": "manifest" | "names"}
 
-with only the maps that exist. A DirectX normal map (``normal_dx``) is used
+with only the maps that exist. ``opacity_unused`` is there when the opacity map
+belongs to a solid surface (see :func:`solid_surface`): the render leaves that map
+out unless the material's settings ask for it. A DirectX normal map (``normal_dx``) is used
 when there is no OpenGL one, its green channel flipped
 (``normal_flip_green``).
 
@@ -67,6 +69,23 @@ _AMBIENTCG = re.compile(r"^(?P<base>.+_\d+K-(?:JPG|PNG|EXR))_Color$", re.IGNOREC
 _AMBIENTCG_MAPS = (("normal_gl", "NormalGL"), ("normal_dx", "NormalDX"), ("roughness", "Roughness"),
                    ("ao", "AmbientOcclusion"), ("displacement", "Displacement"),
                    ("metalness", "Metalness"), ("opacity", "Opacity"))
+
+
+#: ambientCG's surfaces with nothing to see through (asphalt, bricks, paving…). Some of their sets bring an
+#: opacity map all the same (Asphalt012), and on a floor or a wall it only makes holes. The whole name counts:
+#: «AsphaltDamage001» and «RoadLines001» are decals, which need theirs.
+_SOLID = re.compile(r"^(?:Asphalt|Bricks|Concrete|Granite|Gravel|Ground|Marble|PavingStones|Plaster|Road|Rocks?|"
+                    r"Terrazzo|Tiles|Travertine|WoodFloor)\d+[A-Z]?$", re.IGNORECASE)
+
+
+def solid_surface(colour, raw=None) -> bool:
+    """Whether a picture is an ambientCG surface that is opaque by nature: by the manifest's ``id`` when it
+    says it is ambientCG's, else by the picture's own name."""
+    raw = raw or {}
+    if raw.get("source") == "ambientcg" and raw.get("id"):
+        return bool(_SOLID.match(raw["id"]))
+    stem = Path(colour).stem
+    return bool(_AMBIENTCG.match(stem) and _SOLID.match(stem.split("_")[0]))
 
 
 def manifest_path(colour) -> Path:
@@ -197,6 +216,8 @@ def find_maps(colour) -> dict | None:
         return None
     if out.get("normal"):
         out.setdefault("normal_flip_green", False)
+    if out.get("opacity") and solid_surface(colour, raw):
+        out["opacity_unused"] = True
     out["found"] = found
     return out
 

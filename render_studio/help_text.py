@@ -453,12 +453,13 @@ Without a normal map, the <b>displacement</b> map gives the relief (1 cm from bl
 <li><b>Roughness</b>: the set's map, scaled by the slider (0.5 leaves it as it is; lower polishes it, higher roughens it).
 A roughness map you chose here wins.</li>
 <li><b>Metal</b>: the set's map; the slider raises its lowest value. A metal map you chose here wins.</li>
-<li><b>Ambient occlusion</b> darkens the colour in the grooves; <b>opacity</b> cuts holes where it is black.</li>
+<li><b>Ambient occlusion</b> darkens the colour in the grooves; <b>opacity</b> cuts holes where it is black
+(asphalt, bricks, paving and other solid surfaces leave it out unless you choose it under <b>Transparency</b>).</li>
 <li><b>Glass</b> and <b>Water</b> take only the normal map. <b>White model</b> ignores the sets.</li>
 </ul>
 <p>The editor shows the set: a line under the picture lists the maps found, and the first choice under <b>Roughness</b>,
 <b>Metal</b> and <b>Relief</b> reads <b>Texture set: …</b> with a small preview of that map (for a packed map, the channel used).
-Pick another map there to replace it.</p>
+Pick another map there to replace it, or <b>No map</b> (Roughness, Metal and Transparency) to leave it out.</p>
 
 <h4>Starting points</h4>
 {_material_presets()}

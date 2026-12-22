@@ -166,6 +166,7 @@ class MapRow(QWidget):
         self.set_path = ""                      # the texture set's map for this setting, if any
         self.set_channel = None
         self.set_normal = False
+        self.set_unused = False                 # the set has the map, but it is left out unless it is chosen
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 4)
         outer.setSpacing(4)
@@ -230,7 +231,7 @@ class MapRow(QWidget):
             if not self.path:
                 return None
             out["path"] = self.path
-        if src not in ("normal", "grain", "weave"):
+        if src not in ("normal", "grain", "weave", "none", "set"):
             if self.invert.isChecked():
                 out["invert"] = True
             if self.contrast.value():
@@ -244,6 +245,7 @@ class MapRow(QWidget):
         spec = spec or {}
         self.picture = picture or ""
         self.path = spec.get("path", "")
+        self._offer(spec.get("source") if spec.get("source") in ("none", "set") else None)
         self.source.setCurrentIndex(max(0, self.source.findData(spec.get("source", ""))))
         self.invert.setChecked(bool(spec.get("invert")))
         self.flip.setChecked(bool(spec.get("flip_green")))
@@ -251,12 +253,42 @@ class MapRow(QWidget):
         self._loading = False
         self._update()
 
-    def set_texture_set(self, path="", channel=None, normal=False, what=""):
+    def _offer(self, value, label=""):
+        """The second choice of a setting whose texture set has a map for it: «none» (leave that map out) or
+        «set» (use it, where it is left out by itself). None takes it away."""
+        if self.buttons is not None:
+            return
+        have = self.source.itemData(1)
+        if have in ("none", "set") and have != value:
+            if self.source.currentIndex() == 1:
+                self.source.setCurrentIndex(0)
+            self.source.removeItem(1)
+        if value and self.source.itemData(1) != value:
+            self.source.insertItem(1, label, value)
+        elif value and label:
+            self.source.setItemText(1, label)
+
+    def set_texture_set(self, path="", channel=None, normal=False, what="", unused=False):
         """The map the material's texture set gives this setting: then the first
-        choice («No map» / «Automatic») reads «Texture set» and the render uses it."""
+        choice («No map» / «Automatic») reads «Texture set» and the render uses it,
+        and «No map» comes next. ``unused``: the render leaves this map out by itself,
+        so the two are the other way round."""
         self.set_path, self.set_channel, self.set_normal = path or "", channel, bool(normal)
-        self.source.setItemText(0, tr("Texture set: {what}", what=what) if path else self._first_label)
+        self.set_unused = bool(path and unused)
+        from_set = tr("Texture set: {what}", what=what)
+        self.source.setItemText(0, from_set if path and not unused else self._first_label)
+        if path:
+            self._offer("set" if unused else "none", from_set if unused else self._first_label)
+        elif self.source.currentData() in ("none", "set"):      # the set is not there now: the choice is kept
+            self._offer(self.source.currentData(), self._first_label)
+        else:
+            self._offer(None)
         self._update()
+
+    def uses_set(self) -> bool:
+        """Whether the render reads the texture set's map for this setting."""
+        src = self.source.currentData()
+        return bool(self.set_path) and (src == "set" or (not src and not self.set_unused))
 
     def _source_chosen(self, _i):
         src = self.source.currentData()
@@ -284,7 +316,7 @@ class MapRow(QWidget):
 
     def _update(self):
         src = self.source.currentData()
-        grey = src not in ("", "normal", "grain", "weave", None)
+        grey = src not in ("", "normal", "grain", "weave", "none", "set", None)
         # Invert and contrast only act on a black-and-white map: hidden otherwise.
         self.invert.setVisible(grey)
         self.contrast.setVisible(grey)
@@ -315,7 +347,7 @@ class MapRow(QWidget):
         item = self.source.model().item(i) if i >= 0 else None
         if item is not None:
             item.setEnabled(bool(self.picture) or src == "picture")
-        if not src and self.set_path:            # the texture set's own map
+        if self.uses_set():                      # the texture set's own map
             pix = map_preview(self.set_path, normal=self.set_normal, channel=self.set_channel)
             self.preview.setPixmap(pix if pix is not None else QPixmap())
             self.preview.setToolTip(tr("From the texture set: {name}", name=Path(self.set_path).name))
@@ -1001,7 +1033,11 @@ class MaterialEditor(QDialog):
         names = (("normal", tr("normal")), ("roughness", tr("roughness")), ("ao", tr("ambient occlusion")),
                  ("displacement", tr("displacement")), ("metalness", tr("metal")), ("opacity", tr("opacity")),
                  ("arm", tr("AO/roughness/metal packed")))
-        found = [label for key, label in names if ts.get(key)]
+        rows = {"roughness": "roughness", "metalness": "metallic", "opacity": "opacity"}
+        chosen = {key: self.maps[row].source.currentData() for key, row in rows.items()}
+        if ts.get("opacity_unused") and not chosen["opacity"]:
+            chosen["opacity"] = "none"
+        found = [label for key, label in names if ts.get(key) and chosen.get(key) != "none"]
         self.set_label.setText(tr("Texture set: {maps}. The render uses these maps.", maps=", ".join(found))
                                if found else "")
         self.set_label.setVisible(bool(found))
@@ -1014,7 +1050,8 @@ class MaterialEditor(QDialog):
             self.maps["bump"].set_texture_set(ts["normal"], normal=True, what="normal map")
         else:
             self.maps["bump"].set_texture_set(ts.get("displacement", ""), what="displacement")
-        self.maps["opacity"].set_texture_set(ts.get("opacity") or "", what="opacity map")
+        self.maps["opacity"].set_texture_set(ts.get("opacity") or "", what=tr("opacity"),
+                                             unused=bool(ts.get("opacity_unused")))
         self.maps["glow"].set_texture_set("")
 
     def detected(self, name):
@@ -1884,7 +1921,8 @@ class MaterialEditor(QDialog):
             self.maps[key].load(maps.get(key), picture)
             if key in self.map_toggles:
                 self.map_toggles[key].setChecked(bool(maps.get(key)))
-        self.map_toggles["opacity"].setChecked(bool(maps.get("opacity")))
+        self.maps["opacity"].load(maps.get("opacity"), picture)      # (its slider is Transparency, not one of the above)
+        self.map_toggles["opacity"].setChecked(bool(maps.get("opacity") or (getattr(self, "_ts", None) or {}).get("opacity")))
         self._set_slider("ripple_size", spec.get("ripple_size", M.DEFAULT_RIPPLE_SIZE))
         self._set_slider("waves", spec.get("waves", M.DEFAULT_WAVES))
         self.water_body.setCurrentIndex(max(0, self.water_body.findData(spec.get("water_body") or M.DEFAULT_WATER_BODY)))
@@ -2004,8 +2042,9 @@ class MaterialEditor(QDialog):
         kind = self.kind.currentData()
         return M.shown_controls(
             kind, normal_by_hand=self.maps["bump"].source.currentData() == "normal",
-            rough_map=bool(self.maps["roughness"].source.currentData()
-                           or ((ts.get("roughness") or ts.get("arm")) and kind not in ("glass", "water"))),
+            rough_map=self.maps["roughness"].source.currentData() != "none" and bool(
+                self.maps["roughness"].source.currentData()
+                or ((ts.get("roughness") or ts.get("arm")) and kind not in ("glass", "water"))),
             set_ao=bool(ts.get("ao") or ts.get("arm")),
             picture=bool(self._picture(name)) if name else False,
             set_relief=bool(ts.get("normal") or (ts.get("displacement") and kind not in ("glass", "water"))),
