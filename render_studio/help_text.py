@@ -191,8 +191,9 @@ a louvre; Cycles only).</td></tr>
 softer shadows. Added over the model at once (it has no place, only a direction).</td></tr>
 </table>
 <p>The <b>sample</b> stays in sight above the settings; drag the grip under it to change its size. <b>Save</b> keeps the chosen light in the
-<b>Library</b>; its arrow also has <b>Save to disk…</b>. <b>Add a ready-made light… ▸ From a file…</b> brings a saved one.</p>
-<p><b>Adding.</b> <b>+ Point</b>, <b>+ Spot</b>, <b>+ Area</b>, or <b>Add a ready-made light…</b> (a candle, bulbs,
+<b>Library</b>; its arrow also has <b>Save to disk…</b>. <b>Load…</b> brings a saved one. A <b>right click</b> on a light of the list has the quick tools: switch it off, move, aim,
+rename, duplicate, save, put it on an object, delete. <b>Default values</b> puts its settings back.</p>
+<p><b>Adding.</b> <b>+ Point</b>, <b>+ Spot</b>, <b>+ Area</b>, or <b>Ready-made…</b> (a candle, bulbs,
 a downlight, a track spot, a street lamp, a floodlight, an LED panel, a fluorescent tube, an LED strip, a window fill,
 a ceiling disc, moonlight), then a click in the 3D view, snapped like any tool. On a face, a bulb sits a hand away from
 it, and a spot or an area light shines away from it: a downlight clicked on a ceiling hangs under it and shines down,

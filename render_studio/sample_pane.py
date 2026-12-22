@@ -77,11 +77,14 @@ class _Grip(QSplitterHandle):
 
 
 class SampleSplitter(QSplitter):
-    """The sample over the settings. ``setting``: where its height is kept; ``margin``: what it leaves at the right."""
+    """The sample over the settings; ``margin``: what it leaves at the right. Its height is the same in both windows, and
+    kept."""
+    setting = "render_studio/sample_height"
+    first_height = 200
 
-    def __init__(self, setting: str, first_height: int, margin: int = 0, parent=None):
+    def __init__(self, margin: int = 0, parent=None):
         super().__init__(Qt.Vertical, parent)
-        self.setting, self.first_height = setting, first_height
+        setting, first_height = self.setting, self.first_height
         try:
             self.height_wanted = int(QSettings().value(setting, first_height))
         except (TypeError, ValueError):

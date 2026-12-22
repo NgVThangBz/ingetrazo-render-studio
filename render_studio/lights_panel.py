@@ -27,10 +27,10 @@ import os
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, QSize, Qt, QTimer
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QDialog,
-                               QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
-                               QScrollArea, QSizePolicy, QSpinBox, QStyle, QTabBar, QToolButton,
+                               QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+                               QMenu, QScrollArea, QSizePolicy, QSpinBox, QStyle, QTabBar, QToolButton,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from . import colour_scale, icons, wheel_guard, widgets
@@ -44,9 +44,10 @@ from . import light_ops as ops, light_view, lights as L
 _SETTINGS = "render_studio/lights_"
 _log = logging.getLogger(__name__)
 #: The finer settings: out of the Light tab until their eye is opened (the Expert tab has them all).
-_HIDDEN = {"radius", "spot_blend", "spread", "sun_angle", "spin", "aim", "pos", "ies", "attach", "detach"}
+_HIDDEN = {"name", "radius", "spot_blend", "spread", "sun_angle", "spin", "aim", "pos", "ies", "attach", "detach"}
 #: What stays in view of a light edited in Blender: its name and its place.
 _PROXY_KEEPS = {"name", "pick", "aim", "pos"}
+_ICON = 28                                       # px: a light's little picture in the list, as a material's
 #: The window's own measures, those of the materials window.
 _MARGIN, _GAP, _TOP_ROW = 10, 6, 28
 #: The rendered sample of a light, and where each kind hangs in its little room.
@@ -68,6 +69,22 @@ def sample_light(lt: dict) -> dict:
 KIND_LABEL = {"point": "Point light", "spot": "Spot", "area": "Area light", "sun": "Sun"}
 SECTION = {"free": "Lights", "object": "On objects", "tab": "From IngeTrazo's Render tab"}
 IES_FILTER = "IES profiles (*.ies *.IES)"
+
+
+def _light_icon(lt: dict) -> QIcon:
+    """The light in the list: its colour, with its kind over it."""
+    pix = QPixmap(_ICON * 2, _ICON * 2)
+    pix.setDevicePixelRatio(2.0)
+    pix.fill(Qt.transparent)
+    p = QPainter(pix)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setOpacity(1.0 if lt["on"] else 0.35)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor.fromRgbF(*[min(1.0, max(0.0, float(c))) for c in lt["color"]]))
+    p.drawRoundedRect(1, 1, _ICON - 2, _ICON - 2, 3, 3)
+    icons.icon("light_" + lt["type"]).paint(p, 5, 5, _ICON - 10, _ICON - 10)
+    p.end()
+    return QIcon(pix)
 
 
 def _icon_button(icon: str, tip: str) -> QToolButton:
@@ -268,7 +285,7 @@ class LightsTab(QWidget):
         self.page.setContentsMargins(0, 0, _GAP, 0)
         self.page.setSpacing(6)
         self.editor = page                  # (greyed as a whole when there is nothing to edit)
-        self.split = SampleSplitter(_SETTINGS + "sample_height", _SAMPLE_SIZE[1], self._scroll_room)
+        self.split = SampleSplitter(self._scroll_room)
         self._build_editor()
         self.page.addStretch(1)
         scroll = QScrollArea()
@@ -290,18 +307,27 @@ class LightsTab(QWidget):
         lay = QVBoxLayout(side)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(_GAP)
+        self.search = QLineEdit()
+        self.search.setFixedHeight(_TOP_ROW)
+        self.search.setPlaceholderText("Search a light…")
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(lambda _t: self._filter_list())
+        lay.addWidget(self.search)
         self.show_box = QCheckBox("Show in the 3D view")
-        self.show_box.setFixedHeight(_TOP_ROW)
         self.show_box.setChecked(str(st.value(_SETTINGS + "show", "true")).lower() in ("true", "1"))
         self.show_box.toggled.connect(self._show_toggled)
-        lay.addWidget(self.show_box)
         self.tree = QTreeWidget()
         self.tree.setHeaderHidden(True)
         self.tree.setSelectionMode(QAbstractItemView.SingleSelection)
         self.tree.setMinimumHeight(110)
         self.tree.currentItemChanged.connect(self._chosen)
         self.tree.itemChanged.connect(self._ticked)
+        self.tree.setIconSize(QSize(_ICON, _ICON))
+        self.tree.setIndentation(12)
+        self.tree.setContextMenuPolicy(Qt.CustomContextMenu)      # right click: what can be done with that one
+        self.tree.customContextMenuRequested.connect(self._list_menu)
         lay.addWidget(self.tree, 1)
+        lay.addWidget(self.show_box)
         add = QGridLayout()
         add.setContentsMargins(0, 0, 0, 0)
         add.setSpacing(3)
@@ -319,16 +345,6 @@ class LightsTab(QWidget):
             b.clicked.connect(lambda _c=False, k=kind: self.begin_add(k))
             self.add_btns[kind] = b
             add.addWidget(b, i // 2, i % 2)
-        lay.addLayout(add)
-        self.preset = QComboBox()
-        self.preset.addItem(tr("Add a ready-made light…"), "")
-        for key, kind, label, _v in L.PRESETS:
-            self.preset.addItem(tr(label), key)
-        self.preset.addItem(tr("From a file…"), "file")
-        self.preset.activated.connect(self._preset_chosen)
-        self.preset.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
-        self.preset.setMinimumContentsLength(8)
-        lay.addWidget(self.preset)
         self.on_object = QCheckBox("On the object clicked")
         self.on_object.setToolTip("The new light goes on the object (group or component) whose face you click: "
                                   "it moves, turns and is copied with it. Off: it stays where it is put.")
@@ -336,25 +352,30 @@ class LightsTab(QWidget):
         self.on_object.setChecked(str(st.value(_SETTINGS + "on_object", "false")).lower() in ("true", "1"))
         self.on_object.toggled.connect(lambda on: QSettings().setValue(_SETTINGS + "on_object", bool(on)))
         lay.addWidget(self.on_object)
+        self.ready_btn = MV.tool_button("Ready-made…", "light_spot", "Add a ready-made light: a candle, bulbs, downlights, "
+                                        "panels, a moon… Then click where it goes.", under=True)
+        self.ready_btn.setPopupMode(QToolButton.InstantPopup)
+        ready = QMenu(self.ready_btn)
+        for key, kind, label, _v in L.PRESETS:
+            ready.addAction(icons.icon("light_" + kind), tr(label)).triggered.connect(
+                lambda _c=False, k=key: QTimer.singleShot(0, lambda: self.add_ready(k)))
+        self.ready_btn.setMenu(ready)
         self.dup_btn = MV.tool_button("Duplicate", "mat_duplicate", "A copy of the chosen light, beside it.", under=True)
         self.dup_btn.clicked.connect(self.duplicate)
+        self.save_btn = MV.save_button("Keep the chosen light in the Library, to have it in every drawing. The arrow: save it "
+                                       "to disk, to take it to another computer.", self._save_places())
+        self.save_btn.clicked.connect(self.save_current)
+        self.load_btn = MV.tool_button("Load…", "folder", "Bring a saved light into this drawing: click where it goes.",
+                                       under=True)
+        self.load_btn.clicked.connect(self.load_from_file)
         self.del_btn = MV.tool_button("Delete", "trash", "Take the chosen light out of the drawing.", under=True)
         self.del_btn.clicked.connect(self.delete)
-        brow = QHBoxLayout()
-        brow.setContentsMargins(0, 0, 0, 0)
-        brow.setSpacing(3)
-        brow.addWidget(self.dup_btn)
-        brow.addWidget(self.del_btn)
-        self.save_btn = MV.save_button("Keep the chosen light in the Library, to have it in every drawing. The arrow: save it "
-                                       "to disk, to take it to another computer.",
-                                       (("comp_manager", "Save to the Library", self.save_current),
-                                        ("save", "Save to disk…", self.save_to_disk)))
-        self.save_btn.clicked.connect(self.save_current)
-        brow.insertWidget(1, self.save_btn)
-        self.buttons = QWidget()                # only what the chosen light can do is there
-        self.buttons.setLayout(brow)
-        self.buttons.setStyleSheet(widgets.flat_style())
-        lay.addWidget(self.buttons)
+        # the same places as in the materials window: add and duplicate, save and load, and Delete alone, only when it can
+        for i, b in enumerate((self.ready_btn, self.dup_btn, self.save_btn, self.load_btn), len(L.TYPES)):
+            add.addWidget(b, i // 2, i % 2)
+        add.addWidget(self.del_btn, 4, 0, 1, 2)
+        self.del_btn.setVisible(False)
+        lay.addLayout(add)
 
     def _build_head(self, right):
         top = QWidget()
@@ -427,7 +448,8 @@ class LightsTab(QWidget):
         return self.cards[key]
 
     def _build_editor(self):
-        self.editor_title = QLabel("Light")
+        self.editor_title = QLabel("")
+        self.editor_title.setWordWrap(True)
         self.editor_title.setStyleSheet("font-weight: bold; font-size: 14px")
         self.page.addWidget(self.editor_title)
         self.where = QLabel("")
@@ -660,8 +682,13 @@ class LightsTab(QWidget):
             "other settings) comes back as a Blender light, kept whole in the list. Only Render Studio's own lights "
             "(those not on objects, not the Render tab's).")
         self.blender_btn.clicked.connect(self.edit_in_blender)
-        self.blender_btn.setMinimumHeight(36)
-        foot.addWidget(self.blender_btn)
+        foot.setSpacing(4)
+        self.reset_btn = MV.tool_button("Default values", "undo", "The chosen light's settings go back to those of a new light of "
+                                        "its kind. Its name, its place and where it looks stay.")
+        self.reset_btn.clicked.connect(self.reset_current)
+        for b in (self.reset_btn, self.blender_btn):
+            b.setMinimumHeight(36)
+            foot.addWidget(b)
         right.addLayout(foot)
         self.blender_note = MV.StatusLine()
         outer.addWidget(self.blender_note)
@@ -830,10 +857,12 @@ class LightsTab(QWidget):
                 text += "  " + tr("— on «{name}»", name=e["group"].name)
             item = QTreeWidgetItem([text])
             item.setData(0, Qt.UserRole, e["key"])
+            item.setData(0, Qt.UserRole + 1, lt["name"] or text.split("  ")[0].rsplit(" · ", 1)[0])
+            item.setIcon(0, _light_icon(lt))
             item.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsUserCheckable)
             item.setCheckState(0, Qt.Checked if lt["on"] else Qt.Unchecked)
-            r, g, b = lt["color"]
-            item.setForeground(0, QColor.fromRgbF(0.35 * r, 0.35 * g, 0.35 * b) if lt["on"] else QColor(140, 140, 140))
+            if not lt["on"]:
+                item.setForeground(0, QColor(140, 140, 140))
             sections[src].addChild(item)
             if e["key"] == want:
                 found = item
@@ -843,6 +872,7 @@ class LightsTab(QWidget):
             self.tree.addTopLevelItem(empty)
         self.tree.blockSignals(False)
         self._filling = False
+        self._filter_list()
         if found is not None:
             self.tree.setCurrentItem(found)
         self._show(found and found.data(0, Qt.UserRole))
@@ -858,6 +888,87 @@ class LightsTab(QWidget):
             self.tree.setCurrentItem(it)
         else:
             self._show(None)
+
+    def _name_of(self, e) -> str:
+        """The light's name, or what the list calls one without."""
+        item = self._item(e["key"])
+        return e["world"]["name"] or (item.data(0, Qt.UserRole + 1) if item is not None else "") \
+            or tr(KIND_LABEL[e["world"]["type"]])
+
+    def _filter_list(self) -> None:
+        words = MV.plain(self.search.text()).split()
+        for i in range(self.tree.topLevelItemCount()):
+            head = self.tree.topLevelItem(i)
+            for j in range(head.childCount()):
+                head.child(j).setHidden(not all(w in MV.plain(head.child(j).text(0)) for w in words))
+
+    # ---- the list's right click ------------------------------------------------------------
+    def _list_menu(self, pos) -> None:
+        item = self.tree.itemAt(pos)
+        if item is None or item.data(0, Qt.UserRole) is None:
+            return
+        self.tree.setCurrentItem(item)            # the menu's light is the chosen one
+        self.list_menu().exec(self.tree.viewport().mapToGlobal(pos))
+
+    def list_menu(self) -> QMenu:
+        """The right click on a light of the list: the quick tools for that one, in the order of the materials' menu."""
+        self._flush()
+        e = ops.entry(self.app.scene, self._key)
+        menu = QMenu(self)
+        menu.setToolTipsVisible(True)
+        if e is None:
+            return menu
+        tab, on_object, proxy = e["source"] == "tab", e["source"] == "object", bool(e["world"].get("blender"))
+
+        def add(icon, text, slot, able=True):
+            act = menu.addAction(icons.icon(icon), tr(text))
+            act.setEnabled(bool(able))
+            # (once the menu has closed: a dialog, or the list built anew, inside its own loop misbehaves)
+            act.triggered.connect(lambda _c=False: QTimer.singleShot(0, slot))
+            return act
+        on = menu.addAction(tr("Switched on"))
+        on.setCheckable(True)
+        on.setChecked(bool(e["world"]["on"]))
+        key = self._key
+        on.triggered.connect(lambda now: QTimer.singleShot(0, lambda: self._tick_apply(key, now)))
+        add("light_move", "Move…", lambda: self.begin_pick("move"))
+        add("light_aim", "Aim…", lambda: self.begin_pick("aim"), e["world"]["type"] != "point" and not proxy)
+        menu.addSeparator()
+        add("pencil", "Rename…", self.rename_current, not tab)
+        add("mat_duplicate", "Duplicate", self.duplicate, not tab)
+        for icon, text, slot in self._save_places():
+            add(icon, text, slot)
+        menu.addSeparator()
+        if tab:
+            add("swap", "Make it a Render Studio light", self.convert)
+        else:
+            act = add("light_attach", "Put on selected object", self.attach_to_selection, self.selected_object() is not None)
+            act.setToolTip(tr("The light goes on the object selected in the model (it stays where it is)"))
+            add("light_detach", "Free it", self.detach, on_object)
+        menu.addSeparator()
+        add("trash", "Delete", self.delete)
+        return menu
+
+    def rename_current(self):
+        """Ask for the chosen light's name (none: the list names it by its kind)."""
+        self._flush()
+        e = ops.entry(self.app.scene, self._key)
+        if e is None or e["source"] == "tab":
+            return
+        new, accepted = QInputDialog.getText(self, tr("Rename the light"), tr("New name:"), text=self._name_of(e))
+        new = (new or "").strip()
+        if accepted and new != self._name_of(e):
+            self.refresh(select=ops.update(self.app, self._key, dict(e["world"], name=new), self._copies(e)))
+
+    def reset_current(self):
+        """The chosen light as a new one of its kind; its name, its place and where it looks stay."""
+        self._flush()
+        e = ops.entry(self.app.scene, self._key)
+        if e is None or e["source"] == "tab" or e["world"].get("blender"):
+            return
+        old = e["world"]
+        new = L.new_light(old["type"], **{k: old[k] for k in ("id", "name", "on", "pos", "dir", "spin")})
+        self.refresh(select=ops.update(self.app, self._key, new, self._copies(e)))
 
     def _item(self, key):
         for i in range(self.tree.topLevelItemCount()):
@@ -901,12 +1012,15 @@ class LightsTab(QWidget):
         e = ops.entry(self.app.scene, key) if key is not None else None
         self.editor.setEnabled(e is not None)
         if e is None:
-            self.editor_title.setText("Light")
-            self.where.setText("Choose a light in the list, or click one in the 3D view.")
+            self.editor_title.setText(tr("Choose a light in the list, or click one in the 3D view."))
+            self.editor_title.setToolTip("")
+            self.where.setVisible(False)
             self.preview.set_light(None)
             self._proxy = False
             self.lock_box.setVisible(False)
-            self.buttons.setVisible(False)
+            for b in (self.dup_btn, self.save_btn, self.reset_btn):
+                b.setEnabled(False)
+            self.del_btn.setVisible(False)
             self._apply_view()
             return
         lt = e["world"]
@@ -917,7 +1031,7 @@ class LightsTab(QWidget):
         for w in widgets:
             w.blockSignals(True)
         try:
-            self.editor_title.setText(KIND_LABEL[lt["type"]])
+            self.editor_title.setText(self._name_of(e))
             self.name.setText(lt["name"])
             self.kind.setCurrentIndex(self.kind.findData(lt["type"]))
             self.unit.setCurrentIndex(self.unit.findData(lt["unit"]))
@@ -948,13 +1062,16 @@ class LightsTab(QWidget):
             self._filling = False
         self._kelvin_named(k)
         src = e["source"]
-        self.where.setText({
+        says = {
             "free": tr("A Render Studio light, where it is placed."),
             "object": tr("On «{name}»: it moves, turns and is copied with it. Place and aim are in the world.",
                          name=e['group'].name if e['group'] is not None else '?'),
             "tab": tr("A light of IngeTrazo's Render tab: both renders use it. Here only what that tab knows "
                       "can change (place, aim, power, colour, beam); make it a Render Studio light for the rest."),
-        }[src])
+        }[src]
+        self.editor_title.setToolTip(says)
+        self.where.setText(says)
+        self.where.setVisible(src == "tab")                # (only what warns is in plain view)
         self._proxy = bool(lt.get("blender"))
         self._layout_for(lt, src, e)
         self._set_proxy(self._proxy)
@@ -1027,8 +1144,10 @@ class LightsTab(QWidget):
         show("attach", self.attach_btn, not tab)
         show("detach", self.detach_btn, on_obj)
         show("convert", self.convert_btn, tab)
-        self.dup_btn.setVisible(not tab)
-        self.buttons.setVisible(True)
+        self.dup_btn.setEnabled(not tab)
+        self.save_btn.setEnabled(True)
+        self.reset_btn.setEnabled(not tab and not lt.get("blender"))
+        self.del_btn.setVisible(True)
         self.preview.set_light(lt)
 
     def _kelvin_named(self, k):
@@ -1135,17 +1254,12 @@ class LightsTab(QWidget):
             self._request_sample()
 
     # ---- adding, moving, aiming ------------------------------------------------------------
-    def _preset_chosen(self, i):
-        key = self.preset.itemData(i)
-        self.preset.setCurrentIndex(0)
-        if key == "file":
-            self.load_from_file()
-        elif key:
-            kind = L.PRESET_BY_KEY[key][1]
-            if kind == "sun":
-                self._place_sun(L.from_preset(key))
-            else:
-                self.begin_pick("new", key)
+    def add_ready(self, key: str):
+        """A ready-made light: the next click says where (a sun, over the model)."""
+        if L.PRESET_BY_KEY[key][1] == "sun":
+            self._place_sun(L.from_preset(key))
+        else:
+            self.begin_pick("new", key)
 
     def begin_add(self, kind: str):
         if kind == "sun":
@@ -1258,9 +1372,10 @@ class LightsTab(QWidget):
         e = ops.entry(self.app.scene, self._key) if self._key is not None else None
         if e is None:
             return None, ""
-        light = dict(e["world"])
-        item = self.tree.currentItem()
-        return light, light.get("name") or (item.text(0).strip() if item else "") or "Light"
+        return dict(e["world"]), self._name_of(e)
+
+    def _save_places(self) -> tuple:
+        return (("comp_manager", "Save to the Library", self.save_current), ("save", "Save to disk…", self.save_to_disk))
 
     def save_current(self):
         """The chosen light into the Library's catalog."""
@@ -1336,7 +1451,7 @@ class LightsTab(QWidget):
     def attach_to_selection(self):
         group = self.selected_object()
         if group is None:
-            self.where.setText("Select ONE object (a group or a component) in the model first.")
+            self.blender_note.setText(tr("Select ONE object (a group or a component) in the model first."))
             return
         self._flush()
         self.refresh(select=ops.attach(self.app, self._key, group))

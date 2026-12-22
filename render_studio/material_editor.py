@@ -30,7 +30,7 @@ from . import opacity as opacity_mod
 from . import materials as M
 from . import blender_edit as BlenderEdit
 from . import material_view as MV
-from .material_preview import HEIGHT as SAMPLE_HEIGHT, MaterialPreview
+from .material_preview import MaterialPreview
 from .sample_pane import SampleSplitter, SampleView
 from . import pbr, studio_data, widgets
 from . import colour_scale
@@ -424,7 +424,7 @@ class MaterialEditor(QDialog):
         self.page = QVBoxLayout(page)
         self.page.setContentsMargins(0, 0, _GAP, 0)          # clear of the scroll bar
         self.page.setSpacing(6)
-        self.split = SampleSplitter(_SETTINGS + "material_sample_height", SAMPLE_HEIGHT, self._scroll_room)
+        self.split = SampleSplitter(self._scroll_room)
         self._build_top()
         self._build_cards(lang)
         self.page.addStretch(1)
