@@ -657,7 +657,6 @@
 "Save…": "儲存…",
 "Load…": "載入…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "將此材料（其顏色或圖像、設定與表面處理）連同圖像存成檔案，供其他圖面使用。",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "將已儲存的材料帶入此圖面（只會新增；不會上色）。",
 "Save the material": "儲存材料",
 "Saved {name} in {path}": "已將 {name} 儲存於 {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} 尚未在文件的材料中，因此無法儲存（請先用它為面上色）。",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "整體塗色 {n}",
 "…and {n} more": "…另有 {n} 個",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "副本的名稱除結尾數字外相同（「橡木 (2)」、「橡木.001」），外觀也相同：相同的顏色、圖片、透明度與算圖設定。使用副本的物件改用此材質，副本從圖面移除。一步復原。",
-"1 painted whole": "整體塗色 1"
+"1 painted whole": "整體塗色 1",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "把已儲存的材質或 Blender 檔案（.blend）中的材質帶入此圖面。只會加入，不會塗到任何物件上。",
+"Reading {name} with Blender…": "正在用 Blender 讀取 {name}…",
+"{n} materials loaded.": "已載入 {n} 個材質。",
+"Pictures not found: {names}.": "找不到圖片：{names}。",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "圖片已縮小到 2048 像素，以免圖面過大。",
+"Values driven by a script stay fixed.": "由指令碼控制的數值保持固定。",
+"{file} has {n} materials. Choose which to load:": "{file} 有 {n} 個材質。請選擇要載入的：",
+"Search…": "搜尋…",
+"Ctrl or Shift and a click choose several.": "按住 Ctrl 或 Shift 點選可選擇多個。",
+"Load": "載入",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "無法讀取 {name}。檔案可能已損壞，或由比 Render Studio 所用版本更新的 Blender 儲存。",
+"{name} has no materials.": "{name} 沒有材質。"
 }

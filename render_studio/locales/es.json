@@ -653,7 +653,6 @@
 "Save…": "Guardar…",
 "Load…": "Cargar…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Guarda este material (color o imagen, ajustes y acabado) en un archivo, con sus imágenes, para usarlo en otro dibujo.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Trae un material guardado a este dibujo (se añade; no se pinta nada).",
 "Save the material": "Guardar el material",
 "Saved {name} in {path}": "{name} guardado en {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} aún no está en los materiales del documento, así que no se puede guardar (pinta una cara con él antes).",
@@ -1364,5 +1363,17 @@
 "{n} painted whole": "{n} pintados enteros",
 "…and {n} more": "…y {n} más",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Las copias tienen el mismo nombre salvo un número al final («Roble (2)», «Roble.001») y se ven igual: el mismo color, imagen y transparencia y los mismos ajustes de render. Lo que lleva una copia pasa a llevar este, y la copia sale del dibujo. Un solo paso de deshacer.",
-"1 painted whole": "1 pintado entero"
+"1 painted whole": "1 pintado entero",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Trae a este dibujo un material guardado, o los materiales de un archivo de Blender (.blend). Se añaden; no se pinta nada.",
+"Reading {name} with Blender…": "Leyendo {name} con Blender…",
+"{n} materials loaded.": "{n} materiales cargados.",
+"Pictures not found: {names}.": "Imágenes no encontradas: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Las imágenes se han reducido a 2048 píxeles para que el dibujo no pese demasiado.",
+"Values driven by a script stay fixed.": "Los valores controlados por un script quedan fijos.",
+"{file} has {n} materials. Choose which to load:": "{file} tiene {n} materiales. Elige cuáles cargar:",
+"Search…": "Buscar…",
+"Ctrl or Shift and a click choose several.": "Con Ctrl o Mayús y un clic se eligen varios.",
+"Load": "Cargar",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "No se ha podido leer {name}. Puede estar dañado, o guardado con un Blender más nuevo que el que usa Render Studio.",
+"{name} has no materials.": "{name} no tiene materiales."
 }

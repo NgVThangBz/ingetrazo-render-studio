@@ -657,7 +657,6 @@
 "Save…": "Enregistrer…",
 "Load…": "Charger…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Enregistre ce matériau (sa couleur ou image, ses réglages et sa finition) dans un fichier, avec ses images, pour l'utiliser dans un autre dessin.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Amène un matériau enregistré dans ce dessin (il est ajouté ; rien n'est peint).",
 "Save the material": "Enregistrer le matériau",
 "Saved {name} in {path}": "{name} enregistré dans {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} n'est pas encore dans les matériaux du document, il ne peut donc pas être enregistré (peignez d'abord une face avec).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "{n} peints en entier",
 "…and {n} more": "…et {n} de plus",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Les copies ont le même nom à un numéro final près (« Chêne (2) », « Chêne.001 ») et le même aspect : même couleur, image et transparence et mêmes réglages de rendu. Ce qui porte une copie porte désormais celui-ci, et la copie quitte le dessin. Une seule étape d'annulation.",
-"1 painted whole": "1 peint en entier"
+"1 painted whole": "1 peint en entier",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Apporte dans ce dessin un matériau enregistré, ou les matériaux d'un fichier Blender (.blend). Ils sont ajoutés ; rien n'est peint.",
+"Reading {name} with Blender…": "Lecture de {name} avec Blender…",
+"{n} materials loaded.": "{n} matériaux chargés.",
+"Pictures not found: {names}.": "Images introuvables : {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Les images ont été réduites à 2048 pixels pour que le dessin reste léger.",
+"Values driven by a script stay fixed.": "Les valeurs pilotées par un script restent fixes.",
+"{file} has {n} materials. Choose which to load:": "{file} contient {n} matériaux. Choisissez ceux à charger :",
+"Search…": "Rechercher…",
+"Ctrl or Shift and a click choose several.": "Ctrl ou Maj et un clic pour en choisir plusieurs.",
+"Load": "Charger",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "Impossible de lire {name}. Il est peut-être endommagé, ou enregistré avec un Blender plus récent que celui de Render Studio.",
+"{name} has no materials.": "{name} n'a aucun matériau."
 }

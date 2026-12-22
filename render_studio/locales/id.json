@@ -657,7 +657,6 @@
 "Save…": "Simpan…",
 "Load…": "Muat…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Simpan material ini (warna atau gambar, pengaturan, dan hasil akhir) ke berkas, beserta gambarnya, untuk dipakai di gambar lain.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Bawa material tersimpan ke gambar ini (ditambahkan; tidak ada yang dicat).",
 "Save the material": "Simpan material",
 "Saved {name} in {path}": "{name} disimpan di {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} belum ada di material dokumen, sehingga tidak dapat disimpan (cat dahulu sebuah permukaan dengannya).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "{n} dicat utuh",
 "…and {n} more": "…dan {n} lagi",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Salinan punya nama yang sama kecuali angka di akhir («Jati (2)», «Jati.001») dan tampak sama: warna, gambar, dan transparansi yang sama serta pengaturan render yang sama. Apa pun yang memakai salinan kini memakai yang ini, dan salinan keluar dari gambar. Satu langkah urungkan.",
-"1 painted whole": "1 dicat utuh"
+"1 painted whole": "1 dicat utuh",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Membawa material tersimpan, atau material dari berkas Blender (.blend), ke gambar ini. Hanya ditambahkan; tidak ada yang dicat.",
+"Reading {name} with Blender…": "Membaca {name} dengan Blender…",
+"{n} materials loaded.": "{n} material dimuat.",
+"Pictures not found: {names}.": "Gambar tidak ditemukan: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Gambarnya diperkecil menjadi 2048 piksel agar dokumen tetap ringan.",
+"Values driven by a script stay fixed.": "Nilai yang diatur skrip menjadi tetap.",
+"{file} has {n} materials. Choose which to load:": "{file} memiliki {n} material. Pilih yang akan dimuat:",
+"Search…": "Cari…",
+"Ctrl or Shift and a click choose several.": "Ctrl atau Shift dan klik untuk memilih beberapa.",
+"Load": "Muat",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "Tidak dapat membaca {name}. Mungkin rusak, atau disimpan dengan Blender yang lebih baru daripada yang dipakai Render Studio.",
+"{name} has no materials.": "{name} tidak memiliki material."
 }

@@ -4,6 +4,13 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 
 ## Unreleased
 
+- **Load… opens Blender files** (`.blend`) in the material editor, and so does *Replace with ▸ a file*. With several materials it asks which.
+  Each is kept whole, as one edited in Blender: the render uses its nodes as they are, the editor shows the same notice, and «Edit in
+  Blender…» opens it. Its pictures travel inside the drawing; when a material weighs more than 8 MB they are reduced to 2048 pixels, and it says
+  so. The file is read by a Blender without a window that never opens it, so no script in it runs. IngeTrazo's own view shows its colour
+  or its picture, one metre wide to start with.
+- **Size on the model** can be set for a material made in Blender too, when it has pictures: its other settings stay hidden.
+- A material made in Blender with big pictures was lost on saving it to an `.igmat` and loading it again.
 - **Texture sets that made a floor see-through:** some ambientCG surfaces that are solid (Asphalt012) bring an opacity map, and the render
   made holes with it. Asphalt, bricks, concrete, paving and the like now leave it out; choose «Texture set: opacity» to use it. Fences,
   leaves and decals use theirs as before.

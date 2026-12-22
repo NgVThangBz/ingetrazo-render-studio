@@ -657,7 +657,6 @@
 "Save…": "บันทึก…",
 "Load…": "โหลด…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "บันทึกวัสดุนี้ (สีหรือภาพ การตั้งค่า และผิวสัมผัส) ลงไฟล์พร้อมภาพของมัน เพื่อใช้ในแบบอื่น",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "นำวัสดุที่บันทึกไว้เข้าแบบนี้ (เพิ่มเข้าไป ไม่มีการทาสี)",
 "Save the material": "บันทึกวัสดุ",
 "Saved {name} in {path}": "บันทึก {name} ใน {path} แล้ว",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} ยังไม่อยู่ในวัสดุของเอกสาร จึงบันทึกไม่ได้ (ทาสีหน้าด้วยวัสดุนี้ก่อน)",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "ทาทั้งชิ้น {n}",
 "…and {n} more": "…และอีก {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "สำเนามีชื่อเดียวกันยกเว้นตัวเลขท้ายชื่อ («ไม้โอ๊ค (2)», «ไม้โอ๊ค.001») และดูเหมือนกัน: สี รูปภาพ ความโปร่งใส และการตั้งค่าเรนเดอร์เดียวกัน สิ่งที่ใช้สำเนาจะใช้วัสดุนี้แทน และสำเนาจะออกจากแบบ เลิกทำได้ในขั้นเดียว",
-"1 painted whole": "ทาทั้งชิ้น 1"
+"1 painted whole": "ทาทั้งชิ้น 1",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "นำวัสดุที่บันทึกไว้ หรือวัสดุจากไฟล์ Blender (.blend) เข้ามาในแบบนี้ เพียงเพิ่มเข้ามาเท่านั้น ไม่ได้ทาสีสิ่งใด",
+"Reading {name} with Blender…": "กำลังอ่าน {name} ด้วย Blender…",
+"{n} materials loaded.": "โหลดวัสดุแล้ว {n} รายการ",
+"Pictures not found: {names}.": "ไม่พบรูปภาพ: {names}",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "ลดขนาดรูปภาพเป็น 2048 พิกเซลเพื่อให้แบบไม่หนักเกินไป",
+"Values driven by a script stay fixed.": "ค่าที่ควบคุมด้วยสคริปต์จะคงที่",
+"{file} has {n} materials. Choose which to load:": "{file} มีวัสดุ {n} รายการ เลือกรายการที่จะโหลด:",
+"Search…": "ค้นหา…",
+"Ctrl or Shift and a click choose several.": "กด Ctrl หรือ Shift แล้วคลิกเพื่อเลือกหลายรายการ",
+"Load": "โหลด",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "อ่าน {name} ไม่ได้ ไฟล์อาจเสียหาย หรือบันทึกด้วย Blender ที่ใหม่กว่ารุ่นที่ Render Studio ใช้",
+"{name} has no materials.": "{name} ไม่มีวัสดุ"
 }
