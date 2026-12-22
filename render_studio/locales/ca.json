@@ -1427,5 +1427,6 @@
 "{file} has {n} lights. Choose which to load:": "{file} té {n} llums. Tria quines vols carregar:",
 "{name} has no lights.": "{name} no té llums.",
 "{n} lights loaded.": "{n} llums carregades.",
-"Click the floor in the middle of where the lights go": "Clica al terra, al mig d'on van les llums"
+"Click the floor in the middle of where the lights go": "Clica al terra, al mig d'on van les llums",
+"As Blender's lights shine: a bulb all round, a spot evenly over its cone.": "Com fan les llums del Blender: una bombeta cap a tot arreu, un focus per igual dins del seu con."
 }

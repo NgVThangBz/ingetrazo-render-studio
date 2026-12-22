@@ -1427,5 +1427,6 @@
 "{file} has {n} lights. Choose which to load:": "{file} tiene {n} luces. Elige cuáles cargar:",
 "{name} has no lights.": "{name} no tiene luces.",
 "{n} lights loaded.": "{n} luces cargadas.",
-"Click the floor in the middle of where the lights go": "Haz clic en el suelo, en el centro de donde van las luces"
+"Click the floor in the middle of where the lights go": "Haz clic en el suelo, en el centro de donde van las luces",
+"As Blender's lights shine: a bulb all round, a spot evenly over its cone.": "Como iluminan las luces de Blender: una bombilla hacia todas partes, un foco por igual dentro de su cono."
 }
