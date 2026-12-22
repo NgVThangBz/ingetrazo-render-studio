@@ -3724,8 +3724,11 @@ def live_cycles(job):
 
 #: The grid: metres between its points, the most of them along a side and in all.
 BOUNCE_CELL, BOUNCE_SIDE, BOUNCE_POINTS = 1.0, 128, 250_000
-#: The biggest stretch of model the grid covers (m): of a bigger one, what lies around the camera.
-BOUNCE_REACH = 300.0
+#: The biggest stretch of model the grid covers (m): of a bigger one, what lies around the camera (a grid over a whole plot
+#: would be so coarse that the colour of the land leaked through the walls).
+BOUNCE_REACH = 120.0
+#: The patches of surface that send the light on, along a metre. Blender counts them along half a side of the grid.
+BOUNCE_PATCHES = 2.0
 BOUNCE_NAME = "Render Studio bounced light"
 #: How much of the water's colour the light that bounces off it keeps (its colour is the depth's, not a paint's).
 BOUNCE_WATER = 0.4
@@ -3743,12 +3746,24 @@ def _bounce_box(scene):
     if lo.x > hi.x:
         return None
     lo, hi = lo - Vector((1.0, 1.0, 0.3)), hi + Vector((1.0, 1.0, 1.0))
-    eye = scene.camera.matrix_world.translation
+    eye, cut = scene.camera.matrix_world.translation, False
     for i in range(3):
         if hi[i] - lo[i] > BOUNCE_REACH:
             mid = max(lo[i] + BOUNCE_REACH / 2, min(hi[i] - BOUNCE_REACH / 2, eye[i]))
             lo[i], hi[i] = mid - BOUNCE_REACH / 2, mid + BOUNCE_REACH / 2
+            cut = True
+    _STATE["bounce_from"] = eye.copy() if cut else None
     return lo, hi
+
+
+def refresh_bounced_light(scene):
+    """For a final picture made from the live scene: the light is measured again if the materials changed since (other colours
+    bounce), or if the grid covers only part of the model and the camera is far from where it was."""
+    if bpy.data.objects.get(BOUNCE_NAME) is None:
+        return
+    was = _STATE.get("bounce_from")
+    if _STATE.get("bounce_old") or (was is not None and (scene.camera.matrix_world.translation - was).length > BOUNCE_REACH / 6):
+        bounced_light(scene, {})
 
 
 def _bounce_grid(size):
@@ -3805,12 +3820,12 @@ def bounced_light(scene, st):
     scene.collection.objects.link(probe)
     probe.location, probe.scale = (lo + hi) / 2, (hi - lo) / 2
     grid = _bounce_grid(hi - lo)
+    patches = max(1, int(round(BOUNCE_PATCHES * max(probe.scale))))
     for attr, value in (("resolution_x", grid[0]), ("resolution_y", grid[1]), ("resolution_z", grid[2]),
                         ("grid_resolution_x", grid[0]), ("grid_resolution_y", grid[1]), ("grid_resolution_z", grid[2]),
                         ("bake_samples", 1024), ("grid_bake_samples", 1024),
-                        # (more surfels, 20, leave the rooms dark and stained; the biases keep the points under a floor or
-                        # inside a wall from darkening it)
-                        ("surfel_density", 10), ("grid_surfel_density", 10),
+                        ("surfel_density", patches), ("grid_surfel_density", patches),
+                        # (the biases keep the points under a floor or inside a wall from darkening it)
                         ("normal_bias", 1.0), ("grid_normal_bias", 1.0), ("view_bias", 1.0), ("grid_view_bias", 1.0),
                         ("capture_world", True), ("grid_capture_world", True),
                         ("capture_indirect", True), ("grid_capture_indirect", True)):      # («grid_…» before Blender 5)
@@ -4938,8 +4953,6 @@ def as_final(scene):
     if "persistent" in kept:
         scene.render.use_persistent_data = kept["persistent"]
     lawn_as(solid=False)
-    if _STATE.get("bounce_old") and bpy.data.objects.get(BOUNCE_NAME) is not None:
-        bounced_light(scene, {})                       # (the materials changed since: other colours bounce)
     return True
 
 
@@ -5019,6 +5032,8 @@ def serve(scene, figures):
                 continue
             say("final", "the live scene, as the final picture")
         set_view(scene, req["camera"], w, h)
+        if req.get("final"):
+            refresh_bounced_light(scene)
         set_dof(scene, req["camera"], _DOF["amount"], _DOF["focus"], _DOF["fstop"])
         core["face_figures"](figures, req["camera"])
         core["set_samples"](scene, int(req.get("samples", 16)))
