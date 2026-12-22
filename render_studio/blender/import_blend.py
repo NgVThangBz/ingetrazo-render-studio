@@ -2,7 +2,7 @@
 """Blender side of «Load…» with a .blend file: its materials as packages for Render Studio.
 
 Run as ``blender -b --factory-startup --disable-autoexec --python import_blend.py -- <file.blend> <out.json>
-[<names.json>]``. Without names it answers ``{"materials": [names]}``; when there is only one it is taken at once.
+[<names.json>]`` (``-- lights <file.blend>…`` for its lights). Without names it answers ``{"materials": [names]}``; when there is only one it is taken at once.
 With a JSON list of names it takes those: ``{"materials": [...], "taken": [...]}``, each with its package (as
 ``edit_scene._write_package`` makes it, every picture inside) and what IngeTrazo can show of it (a colour, a
 picture). ``{"error": text}`` when the file cannot be read.
@@ -17,6 +17,7 @@ import sys
 import tempfile
 
 import bpy
+from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 #: A package bigger than this has its pictures reduced: the drawing carries it, and its settings are read often.
@@ -328,13 +329,90 @@ def take(edit, path, name, folder):
     return item
 
 
+# ---- lights --------------------------------------------------------------------------------------------------------
+
+def lights_in(path):
+    """The names of the file's lights."""
+    with bpy.data.libraries.load(path, link=True) as (src, dst):
+        dst.objects = list(src.objects)
+    names = [o.name for o in dst.objects if o is not None and o.type == "LIGHT"]
+    _empty()
+    return names
+
+
+def _ies_inside(light):
+    """The photometric profiles of its nodes in the .blend itself. Returns those that are not there."""
+    missing = []
+    for tree in _trees(light):
+        for n in tree.nodes:
+            if n.type != "TEX_IES" or n.mode != "EXTERNAL" or not n.filepath:
+                continue
+            path = bpy.path.abspath(n.filepath)
+            if os.path.isfile(path):
+                n.filepath = ""
+                n.mode = "INTERNAL"                    # (changing it lets go of the text: first)
+                n.ies = bpy.data.texts.load(path, internal=True)
+            else:
+                missing.append(os.path.basename(n.filepath.replace("\\", "/")))
+    return missing
+
+
+def take_light(edit, path, name, _folder):
+    """The light ``name`` of the file as ``edit_scene.read_lights`` tells one: its numbers, where it is in the file,
+    and the light itself when it has something Render Studio's own have not (nodes, say)."""
+    _empty()
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        dst.objects = [n for n in src.objects if n == name]
+    ob = dst.objects[0] if dst.objects else None
+    if ob is None:
+        raise ValueError(f"no light {name}")
+    for item in list(_all_ids()):
+        if isinstance(item, bpy.types.ID) and item.library is not None:
+            item.make_local()
+    lamp = ob.data
+    if lamp.library_weak_reference is None and lamp.users > 1:
+        lamp = ob.data = lamp.copy()
+    _no_scripts()
+    for thing in (ob, lamp):                           # marks of a scene Render Studio made: here it is just a light
+        for key in [k for k in thing.keys() if k.startswith("rs_")]:
+            del thing[key]
+    if lamp.node_tree is not None:
+        _fit_the_model(lamp)
+        missing = _pack(lamp) + _ies_inside(lamp)
+    else:
+        missing = []
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.update()                    # its place counts its parents
+    world = ob.matrix_world.copy()
+    ob.parent = None
+    ob.constraints.clear()
+    ob.animation_data_clear()
+    ob.hide_render = False
+    size = world.to_scale()
+    if lamp.type == "AREA":                            # a scaled lamp is a bigger lamp
+        if lamp.shape in ("SQUARE", "DISK") and abs(size.x - size.y) > 1e-4 * max(size):
+            lamp.size_y = lamp.size
+            lamp.shape = "RECTANGLE" if lamp.shape == "SQUARE" else "ELLIPSE"
+        lamp.size, lamp.size_y = lamp.size * abs(size.x), lamp.size_y * abs(size.y)
+    place, turn, _s = world.decompose()
+    ob.matrix_world = Matrix.LocRotScale(place, turn, None)
+    if ob.name.startswith("IngeTrazo "):
+        ob.name = ob.name[len("IngeTrazo "):]
+    bpy.context.view_layer.update()
+    item = next(i for i in edit["read_lights"]() if i["name"] == ob.name)
+    return dict(item, name=name, missing=missing)
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
+    lights = argv[0] == "lights"                       # «lights» first: the file's lights, not its materials
+    if lights:
+        argv = argv[1:]
     path, out = argv[0], argv[1]
     answer = {}
     try:
-        names = names_in(path)
-        answer["materials"] = names
+        names = lights_in(path) if lights else names_in(path)
+        answer["lights" if lights else "materials"] = names
         wanted = names if len(names) == 1 else []
         if len(argv) > 2:
             with open(argv[2], encoding="utf-8") as fh:
@@ -345,7 +423,7 @@ def main():
             for name in wanted:
                 try:
                     folder = tempfile.mkdtemp(prefix="material-", dir=os.path.dirname(os.path.abspath(out)))
-                    answer["taken"].append(take(edit, path, name, folder))
+                    answer["taken"].append((take_light if lights else take)(edit, path, name, folder))
                 except Exception:  # noqa: BLE001 - the others are still taken
                     import traceback
                     print(traceback.format_exc())
