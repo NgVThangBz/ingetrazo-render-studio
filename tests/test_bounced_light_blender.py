@@ -144,6 +144,9 @@ bpy.ops.wm.open_mainfile(filepath=job["blend"])
 solid, _other, grids, n = lawn_groups()
 ok("INGETRAZO bounced light" in log and "failed" not in log and len(grids) == 1, f"EEVEE measures the bounced light ({grids})")
 ok(not solid and n > 5000, f"EEVEE's lawn is loose tufts ({n})")
+probe = next(o for o in bpy.data.objects if o.type == "LIGHT_PROBE")
+ok(abs(probe.data.surfel_density - 2 * max(probe.scale)) <= 1,
+   f"the light is measured with 2 patches a metre whatever the model's size ({probe.data.surfel_density} for {2 * max(probe.scale):.1f} m)")
 
 loose, log = run("cycles", "cycles", GRASS)
 bpy.ops.wm.open_mainfile(filepath=loose["blend"])

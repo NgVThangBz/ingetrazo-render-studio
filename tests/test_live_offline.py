@@ -63,8 +63,8 @@ ok(live.loads == 1 and any("studio=True serve=True" in l for l in log_lines()), 
 renders = lambda: [l for l in log_lines() if l.startswith("render")]
 ok(wait(lambda: any("samples=8" in l for l in renders())), "the draft follows (8 samples)")
 first = renders()[:2]
-ok(len(first) == 2 and "samples=1 width=480" in first[0] and "samples=8 width=960" in first[1],
-   f"quick first (1 sample, half width), then the draft: {first}")
+ok(len(first) == 2 and "samples=1 width=960" in first[0] and "samples=8 width=960" in first[1],
+   f"quick first (1 sample), then the draft: {first}")
 ok(panel.window.mode == "preview" and "draft" in panel.window.help_btn.toolTip(), "the ? button says it is a draft")
 ok(panel.window.preview_info.text().startswith("Preview: EEVEE · "), f"the window says what is on screen: {panel.window.preview_info.text()}")
 job = json.load(open(live._work / "job.json"))
@@ -103,7 +103,7 @@ for i in range(40):                                  # a drag: the camera change
     while time.time() < t_end:
         qa.processEvents(); time.sleep(0.003)
 during = renders()[n2:]
-ok(len([l for l in during if "width=320" in l]) >= 3, f"while the camera moves, small frames come ({len(during)} so far)")
+ok(len([l for l in during if "samples=1 width=960" in l]) >= 3, f"while the camera moves, rough frames come ({len(during)} so far)")
 ok(not any("samples=8" in l for l in during), "...and no draft while it moves")
 ok(wait(lambda: any("samples=8" in l for l in renders()[n2:])), "when it stops: the quick image, then the draft")
 

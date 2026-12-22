@@ -49,6 +49,8 @@ MOTION_SAMPLES = 1
 #: The quick image once it rests: this fraction of the draft's width, this many samples.
 QUICK_SCALE = 0.5
 QUICK_SAMPLES = 1
+#: EEVEE draws both at the draft's whole width: made smaller they take the same time (studio_scene.draw_picture).
+DRAWN_SCALE = 1.0
 #: The draft that follows it.
 DRAFT_SAMPLES = 8
 #: The Interior look's live view is Cycles (EEVEE can't fill a window-lit room): samples
@@ -404,6 +406,8 @@ class LiveSession(QObject):
         engine = self.panel.live_engine()
         if engine == "cycles":
             samples = CYCLES_SAMPLES[kind]
+        elif kind != "draft":
+            k = DRAWN_SCALE
         wf, samples = quality_numbers(self.panel.preview_quality.currentData(), kind, samples)
         k = min(1.0, k * wf)
         if kind == "draft":
@@ -424,6 +428,7 @@ class LiveSession(QObject):
         else:
             req["camera"] = view_camera.camera_dict(self.panel.app.viewport.camera)
         req["samples"] = samples
+        req["kind"] = kind
         # The outlines are drawn here (outlines.py: tenths of a second on an ordinary model, seconds on a very big one, and the 3D view
         # waits meanwhile): not on the frames of a moving camera, and not on a big model; the final render always has them.
         try:
@@ -488,6 +493,12 @@ class LiveSession(QObject):
                 self.image.emit(Path(line[len("INGETRAZO done "):].strip()))
                 if self._done_key is not None and self._done_key == self._quick_key:
                     self.state.emit("Live view: in sync")
+                if self._motion_key is not None and self._motion_key != self._quick_key and self._timer.isActive():
+                    QTimer.singleShot(0, self._next_frame)      # (the camera moves: not a poll's wait between frames)
+
+    def _next_frame(self) -> None:
+        if self.active and self._timer.isActive():
+            self._poll()
 
     def _ended(self, *_a) -> None:
         if self.sender() is not self._proc:
