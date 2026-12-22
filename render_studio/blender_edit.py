@@ -78,7 +78,8 @@ def lights_from_blender(old: list, read: list, whole_scene: bool = False) -> lis
         bx, by, _bz = L.light_basis(raw["dir"], 0.0)
         x = [float(c) for c in r["x"]]
         spin = round(math.degrees(math.atan2(sum(a * b for a, b in zip(x, by)),
-                                             sum(a * b for a, b in zip(x, bx)))), 2) if kind == "area" else \
+                                             sum(a * b for a, b in zip(x, bx)))), 2) \
+            if kind == "area" or (base is None and r.get("package")) else \
             base["spin"] if base else 0.0
         if base is None or abs(((spin - base["spin"] + 180.0) % 360.0) - 180.0) > 0.02:
             raw["spin"] = spin

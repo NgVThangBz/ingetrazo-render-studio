@@ -1372,5 +1372,10 @@
 "Ctrl or Shift and a click choose several.": "按住 Ctrl 或 Shift 点击可选择多个。",
 "Load": "载入",
 "Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "无法读取 {name}。文件可能已损坏，或由比 Render Studio 所用版本更新的 Blender 保存。",
-"{name} has no materials.": "{name} 没有材质。"
+"{name} has no materials.": "{name} 没有材质。",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "把已保存的灯光或 Blender 文件（.blend）中的灯光带入此图纸：点击放置的位置。",
+"{file} has {n} lights. Choose which to load:": "{file} 有 {n} 个灯光。请选择要载入的：",
+"{name} has no lights.": "{name} 没有灯光。",
+"{n} lights loaded.": "已载入 {n} 个灯光。",
+"Click the floor in the middle of where the lights go": "点击灯光所在位置中央的地面"
 }

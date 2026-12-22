@@ -1372,5 +1372,10 @@
 "Ctrl or Shift and a click choose several.": "اضغط Ctrl أو Shift مع النقر لاختيار عدة مواد.",
 "Load": "تحميل",
 "Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "تعذرت قراءة {name}. قد يكون تالفًا أو محفوظًا بإصدار Blender أحدث من الذي يستخدمه Render Studio.",
-"{name} has no materials.": "لا توجد مواد في {name}."
+"{name} has no materials.": "لا توجد مواد في {name}.",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "يجلب إلى هذا الرسم ضوءًا محفوظًا أو أضواء ملف Blender (.blend): انقر حيث توضع.",
+"{file} has {n} lights. Choose which to load:": "عدد الأضواء في {file}: {n}. اختر ما تريد تحميله:",
+"{name} has no lights.": "لا توجد أضواء في {name}.",
+"{n} lights loaded.": "عدد الأضواء المحمّلة: {n}.",
+"Click the floor in the middle of where the lights go": "انقر على الأرضية في وسط مكان الأضواء"
 }

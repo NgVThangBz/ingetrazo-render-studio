@@ -1372,5 +1372,10 @@
 "Ctrl or Shift and a click choose several.": "Ctrl или Shift и щелчок выбирают несколько.",
 "Load": "Загрузить",
 "Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "Не удалось прочитать {name}. Файл может быть повреждён или сохранён в более новой версии Blender, чем использует Render Studio.",
-"{name} has no materials.": "В {name} нет материалов."
+"{name} has no materials.": "В {name} нет материалов.",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "Добавляет в этот чертёж сохранённый светильник или светильники из файла Blender (.blend): щёлкните, где они будут.",
+"{file} has {n} lights. Choose which to load:": "Светильников в {file}: {n}. Выберите, какие загрузить:",
+"{name} has no lights.": "В {name} нет светильников.",
+"{n} lights loaded.": "Загружено светильников: {n}.",
+"Click the floor in the middle of where the lights go": "Щёлкните пол в середине места для светильников"
 }

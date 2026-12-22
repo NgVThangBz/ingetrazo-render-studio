@@ -212,6 +212,14 @@ def add_object(app, light) -> tuple:
     return _key_of(group)
 
 
+def add_objects(app, lights) -> list:
+    """Several new lights as objects of the drawing, in one undo step."""
+    groups = [LO.make(lt) for lt in lights]
+    if groups:
+        run(app, LightsCommand(add=groups, select=groups[0] if len(groups) == 1 else None))
+    return [_key_of(g) for g in groups]
+
+
 def _key_of(group) -> tuple:
     return ("object", (group.uid,), L.group_lights(group)[0]["id"])
 

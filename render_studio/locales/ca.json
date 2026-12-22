@@ -140,7 +140,6 @@
 "Search a light…": "Cerca una llum…",
 "Ready-made…": "Predefinides…",
 "Add a ready-made light: a candle, bulbs, downlights, panels, a moon… Then click where it goes.": "Afegeix una llum predefinida: una espelma, bombetes, focus encastats, panells, una lluna… Després clica on va.",
-"Bring a saved light into this drawing: click where it goes.": "Porta una llum desada a aquest dibuix: clica on va.",
 "Switched on": "Encesa",
 "Rename the light": "Canvia el nom de la llum",
 "Default values": "Valors per defecte",
@@ -1422,5 +1421,10 @@
 "For experts: open the lights in Blender, over a floor and a cube, and work there; each time you save (Ctrl+S) they come back here. A light that gets something Render Studio's lights do not have (nodes, other settings) comes back as a Blender light, kept whole in the list. Only Render Studio's own lights (those not on another object, not the Render tab's).": "Per a experts: obre les llums al Blender, sobre un terra i un cub, i treballa-hi; cada vegada que deses (Ctrl+S) tornen aquí. Una llum amb alguna cosa que les de Render Studio no tenen (nodes, altres ajustos) torna com a llum de Blender, sencera a la llista. Només les llums pròpies de Render Studio (no les que van en un altre objecte ni les de la pestanya Render).",
 "Render Studio lights": "Llums de Render Studio",
 "The lights' figures and beams in the drawing. Hidden, the lights still shine in the render. The figures have a layer of their own, «Render Studio lights»: its eye in the Layers panel does the same.": "Les figures i els feixos de les llums al dibuix. Amagades, les llums continuen il·luminant el render. Les figures tenen una capa pròpia, «Llums de Render Studio»: l'ull del tauler Capes fa el mateix.",
-"The light alone in a small room, rendered by Blender: its beam, colour, brightness, size and shadows. Its place and heading are the room's. With EEVEE, or with Cycles when the light has a shape of its own (IES), which only Cycles shows.": "La llum sola en una petita habitació, renderitzada pel Blender: el feix, el color, la intensitat, la mida i les ombres. El lloc i l'orientació són els de l'habitació. Amb EEVEE, o amb Cycles si la llum té una forma pròpia (IES), que només es veu amb Cycles."
+"The light alone in a small room, rendered by Blender: its beam, colour, brightness, size and shadows. Its place and heading are the room's. With EEVEE, or with Cycles when the light has a shape of its own (IES), which only Cycles shows.": "La llum sola en una petita habitació, renderitzada pel Blender: el feix, el color, la intensitat, la mida i les ombres. El lloc i l'orientació són els de l'habitació. Amb EEVEE, o amb Cycles si la llum té una forma pròpia (IES), que només es veu amb Cycles.",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "Porta a aquest dibuix una llum desada, o les llums d'un fitxer de Blender (.blend): clica on van.",
+"{file} has {n} lights. Choose which to load:": "{file} té {n} llums. Tria quines vols carregar:",
+"{name} has no lights.": "{name} no té llums.",
+"{n} lights loaded.": "{n} llums carregades.",
+"Click the floor in the middle of where the lights go": "Clica al terra, al mig d'on van les llums"
 }
