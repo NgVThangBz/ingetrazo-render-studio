@@ -5,8 +5,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 SRC, REPO = [os.path.abspath(a) for a in sys.argv[1:3]]
 sys.path[:0] = [SRC, REPO]
 from pathlib import Path
-from PySide6.QtCore import QCoreApplication, QPoint, QPointF, QSettings, Qt
+from PySide6.QtCore import QCoreApplication, QLocale, QPoint, QSettings, Qt
 from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSlider
+QLocale.setDefault(QLocale.c())            # «2.5» is typed below, whatever the system's decimal sign
 qa = QApplication.instance() or QApplication([])
 QCoreApplication.setOrganizationName("rs-test")
 QCoreApplication.setApplicationName(f"settle-{os.getpid()}")
