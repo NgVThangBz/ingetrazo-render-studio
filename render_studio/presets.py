@@ -161,7 +161,8 @@ SLIDER_HINTS = {
     "warmth": "Colour of the light: cooler, bluish ← → warmer, yellowish",
     "saturation": "How vivid the colours are in the render",
     "vignette": "Darkens the corners of the render",
-    "dof": "Blurs what is nearer or farther than the middle of the view (0 = everything sharp)",
+    "dof": "Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means "
+           "with this camera: the smaller, the stronger the blur.",
     "ao": "Darkens the corners and the contact of things: where surfaces meet and the light hardly reaches (0 = off)",
     "ao_distance": "How far from a surface the occlusion reaches, in metres: small for crevices, large for broad shade",
     "fog": "How thick the fog is: it veils what is far (0 = none, 100 % = the farthest things vanish into it)",

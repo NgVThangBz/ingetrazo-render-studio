@@ -68,3 +68,33 @@ def camera_key(camera) -> tuple:
     d = camera_dict(camera)
     return (rb.camera_key(camera), tuple(round(v, 3) for v in d["target"] + d["up"]),
             tuple(round(v, 4) for v in d.get("frame_shift", (0.0, 0.0))))
+
+
+#: Blender's own: the height of the sensor the 3D view's angle is set on (``angle_y``, fitted to the height), and the width that
+#: Render Studio's depth of field reads (``sensor_width``). Both Blender's defaults; IngeTrazo does not change them.
+SENSOR_HEIGHT_MM = 24.0
+SENSOR_WIDTH_MM = 36.0
+
+
+def dof_fstop(lens_mm, sensor_mm, focus, amount, width=16.0, height=9.0, fit="AUTO", share=0.004):
+    """The f-stop «Depth of field» ``amount`` gives (``blender/studio_scene.py``'s ``dof_fstop``, which Blender runs: the two must
+    say the same, a test checks it). Between f/0.1 and f/32."""
+    f, sensor, s = lens_mm / 1000.0, sensor_mm / 1000.0, max(float(focus), 1.5 * lens_mm / 1000.0)
+    side = width if fit == "HORIZONTAL" else height if fit == "VERTICAL" else max(width, height)
+    frac = max(float(amount), 0.01) * share * width / max(side, 1.0)
+    n = f * f / ((s - f) * sensor * 2.0 * frac)
+    return max(0.1, min(32.0, n))
+
+
+def equivalent_fstop(cam: dict, amount: float, focus: float = 0.0, aspect: float = 16 / 9) -> float | None:
+    """The lens's f-number the picture will have with «Depth of field» at ``amount`` (0..1), for ``cam`` (a :func:`camera_dict`)
+    focused at ``focus`` metres (0: the middle of the view) and a picture ``aspect`` wide. None with no depth of field: a
+    parallel view, or no amount."""
+    import math
+    if not cam.get("perspective", True) or float(amount or 0.0) <= 0.01:
+        return None
+    fov = math.radians(max(1e-3, min(179.0, float(cam["fov_deg"]))))
+    lens = SENSOR_HEIGHT_MM / (2.0 * math.tan(fov / 2.0))              # Blender's ``angle_y``, on the sensor's height
+    if float(focus or 0.0) <= 0.0:
+        focus = math.dist(cam["eye"], cam["target"])
+    return dof_fstop(lens, SENSOR_WIDTH_MM, max(0.05, float(focus)), amount, 1000.0 * float(aspect), 1000.0, "VERTICAL")

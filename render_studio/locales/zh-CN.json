@@ -726,7 +726,7 @@
 "Effects": "效果",
 "More": "更多",
 "Depth of field": "景深",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "使比视图中心更近或更远的内容模糊（0 = 全部清晰）",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "使比视图中心更近或更远的内容模糊（0 = 全部清晰） 旁边是此相机产生这种模糊所需的镜头 f 值：越小越模糊。",
 "Sky and sun": "天空和太阳",
 "Sun position and date": "太阳位置和日期",
 "My presets…": "我的预设…",

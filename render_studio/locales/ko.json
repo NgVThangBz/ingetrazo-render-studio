@@ -726,7 +726,7 @@
 "Effects": "효과",
 "More": "더 보기",
 "Depth of field": "피사계 심도",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "뷰 중앙보다 가깝거나 먼 부분을 흐리게 합니다(0 = 모두 선명)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "뷰 중앙보다 가깝거나 먼 부분을 흐리게 합니다(0 = 모두 선명). 옆의 값은 이 카메라에서 이 흐림을 내는 렌즈의 F값입니다(작을수록 더 흐려집니다).",
 "Sky and sun": "하늘과 태양",
 "Sun position and date": "태양 위치와 날짜",
 "My presets…": "내 프리셋…",

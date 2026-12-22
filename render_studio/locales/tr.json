@@ -726,7 +726,7 @@
 "Effects": "Efektler",
 "More": "Diğer",
 "Depth of field": "Alan derinliği",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "Görünümün ortasından daha yakın veya daha uzak olanı bulanıklaştırır (0 = her şey net)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "Görünümün ortasından daha yakın veya daha uzak olanı bulanıklaştırır (0 = her şey net). Yanında, bu kamerayla bu bulanıklığı veren objektifin f sayısı: ne kadar küçükse o kadar güçlü.",
 "Sky and sun": "Gökyüzü ve güneş",
 "Sun position and date": "Güneş konumu ve tarih",
 "My presets…": "Hazır ayarlarım…",

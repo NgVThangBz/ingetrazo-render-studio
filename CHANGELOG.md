@@ -2,6 +2,13 @@
 
 The newest first. Versions before 0.29.0 are told in the git history and in the release notes on GitHub.
 
+## Unreleased
+
+- **Depth of field in f-numbers** (Main ▸ Camera): beside the amount, the slider says the lens's f-number that gives that blur with this camera
+  and focal point («60% · f/0.69»); it changes with the angle of view, the focal point and the picture's shape. With *Aperture (f-stop)* set
+  (Expert) the slider says that f-number and is greyed, since the amount does nothing then. At the distances of a building the f-numbers are
+  often below f/1, which no real lens has: that is why the amount, not the f-number, is the main control.
+
 ## 0.37.0
 
 - **Right-click menu in the material editor's list:** **Select all** selects in the model everything painted with that material, in what is being

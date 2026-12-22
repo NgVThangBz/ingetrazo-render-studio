@@ -726,7 +726,7 @@
 "Effects": "التأثيرات",
 "More": "المزيد",
 "Depth of field": "عمق المجال",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "يطمس ما هو أقرب أو أبعد من منتصف المنظر (0 = كل شيء حاد)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "يطمس ما هو أقرب أو أبعد من منتصف المنظر (0 = كل شيء حاد). بجانبه رقم البؤرة (f) للعدسة الذي يعطي هذا الطمس مع هذه الكاميرا: كلما صغر زاد الطمس.",
 "Sky and sun": "السماء والشمس",
 "Sun position and date": "موضع الشمس والتاريخ",
 "My presets…": "إعداداتي المسبقة…",

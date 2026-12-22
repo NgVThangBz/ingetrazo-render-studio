@@ -726,7 +726,7 @@
 "Effects": "ເອັບເຟັກ",
 "More": "ເພີ່ມເຕີມ",
 "Depth of field": "ຄວາມເລິກຂອງສະໜາມ",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "ເຮັດໃຫ້ສິ່ງທີ່ໃກ້ ຫຼື ໄກກວ່າກາງມຸມມອງມົວ (0 = ຄົມຊັດທັງໝົດ)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "ເຮັດໃຫ້ສິ່ງທີ່ໃກ້ ຫຼື ໄກກວ່າກາງມຸມມອງມົວ (0 = ຄົມຊັດທັງໝົດ). ຂ້າງໆແມ່ນຄ່າ f ຂອງເລນທີ່ໃຫ້ຄວາມມົວນີ້ກັບກ້ອງນີ້: ຍິ່ງນ້ອຍ ຍິ່ງມົວຫຼາຍ.",
 "Sky and sun": "ທ້ອງຟ້າ ແລະ ແສງຕາເວັນ",
 "Sun position and date": "ຕຳແໜ່ງແສງຕາເວັນ ແລະ ວັນທີ",
 "My presets…": "ຄ່າທີ່ຕັ້ງໄວ້ຂອງຂ້ອຍ…",

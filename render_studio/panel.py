@@ -1260,6 +1260,13 @@ class StudioPanel(QWidget):
                    "image": self.sliders["exposure_bias"], "sky": self.sliders["clouds"], "shadows": self.shadow_draw}
         self.fine = FineControls(self, {group: bindings.row_of(anchor)[0] for group, anchor in anchors.items()})
         self.fine.changed.connect(self._fine_changed)
+        dof_row = self.slider_rows["dof"]
+        dof_row.describe = self._dof_text                             # «Depth of field» says its f-number too
+        dof_row.value_label.setMinimumWidth(dof_row.value_label.fontMetrics().horizontalAdvance("100% · f/0.10") + 6)
+        for key in ("dof", "focus"):
+            self.sliders[key].valueChanged.connect(self._dof_readout)
+        self.fine.changed.connect(self._dof_readout)
+        self._dof_readout()
         # Every setting's control is in place: the layout takes out of the pages what it does not show (expert.py).
         self.section_tab.after_paint = self._filter_layout
         self.expert = ExpertTab(self, layouts.Folder(presets_folder().parent / "layouts"))
@@ -2009,6 +2016,42 @@ class StudioPanel(QWidget):
         self.refresh_camera()
         return box
 
+    def _dof_fstop(self) -> tuple:
+        """The f-number the picture will have and whether it is the Aperture setting's (Expert) rather than the «Depth of field»
+        amount's; (None, False) with no depth of field or no camera to work it out from."""
+        fixed = float(self.fine_settings().get("camera.fstop") or 0.0)
+        if fixed > 0.0:
+            return fixed, True
+        cam = getattr(getattr(self.app, "viewport", None), "camera", None)
+        if cam is None or not hasattr(cam, "fov_deg"):
+            return None, False
+        try:
+            d = view_camera.camera_dict(cam)
+            return view_camera.equivalent_fstop(d, widgets.value(self.sliders["dof"]), widgets.value(self.sliders["focus"]),
+                                                self._aspect()), False
+        except Exception:  # noqa: BLE001 - a camera that cannot say: the amount alone
+            return None, False
+
+    def _dof_text(self, amount: float) -> str:
+        """«Depth of field»'s value: the amount and the lens's f-number it means for this camera («60% · f/0.7»); the
+        f-number alone when the Aperture is set (the amount does nothing then)."""
+        n, fixed = self._dof_fstop() if hasattr(self, "fine") else (None, False)
+        if fixed:
+            return f"f/{n:.1f}"
+        if n is None:
+            return f"{amount:.0%}"
+        return f"{amount:.0%} · " + (f"f/{n:.1f}" if n >= 1.0 else f"f/{n:.2f}")
+
+    def _dof_readout(self, *_a) -> None:
+        """Say the f-number on «Depth of field»; with the Aperture set (Expert) the slider has nothing to do and is greyed."""
+        row = self.slider_rows.get("dof")
+        if row is None:
+            return
+        row.update_value()
+        fixed = float(self.fine_settings().get("camera.fstop") or 0.0) > 0.0
+        if row.slider.isEnabled() == fixed:
+            row.setEnabled(not fixed)
+
     def _sync_focus_row(self, *_a) -> None:
         """The focal point's slider only shows once there is one (0 = Auto: the middle of the view)."""
         manual = widgets.value(self.sliders["focus"]) > 0.0
@@ -2086,6 +2129,7 @@ class StudioPanel(QWidget):
             self.fov.setValue(max(10.0, min(120.0, float(cam.fov_deg))))
             self.fov.blockSignals(False)
         self.fov_note.setText(tr("{mm:.0f} mm lens on a full-frame camera's picture", mm=cam.focal_mm) if persp else tr("A parallel view has no angle of view."))
+        self._dof_readout()
 
     def _set_projection(self, mode: str) -> None:
         vp = self.app.viewport

@@ -726,7 +726,7 @@
 "Effects": "Hiệu ứng",
 "More": "Thêm",
 "Depth of field": "Độ sâu trường ảnh",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "Làm mờ những gì gần hơn hoặc xa hơn giữa khung nhìn (0 = mọi thứ đều nét)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "Làm mờ những gì gần hơn hoặc xa hơn giữa khung nhìn (0 = mọi thứ đều nét). Bên cạnh là số f của ống kính cho độ mờ này với máy ảnh này: càng nhỏ càng mờ.",
 "Sky and sun": "Bầu trời và mặt trời",
 "Sun position and date": "Vị trí mặt trời và ngày",
 "My presets…": "Cài đặt sẵn của tôi…",

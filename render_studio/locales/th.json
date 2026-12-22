@@ -726,7 +726,7 @@
 "Effects": "เอฟเฟกต์",
 "More": "เพิ่มเติม",
 "Depth of field": "ความชัดลึก",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "ทำให้สิ่งที่อยู่ใกล้หรือไกลกว่ากึ่งกลางมุมมองเบลอ (0 = ชัดทุกอย่าง)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "ทำให้สิ่งที่อยู่ใกล้หรือไกลกว่ากึ่งกลางมุมมองเบลอ (0 = ชัดทุกอย่าง). ข้างๆ คือค่า f ของเลนส์ที่ให้ความเบลอนี้กับกล้องนี้: ยิ่งน้อย ยิ่งเบลอมาก",
 "Sky and sun": "ท้องฟ้าและดวงอาทิตย์",
 "Sun position and date": "ตำแหน่งดวงอาทิตย์และวันที่",
 "My presets…": "ค่าที่ตั้งไว้ของฉัน…",

@@ -705,7 +705,7 @@
 "Effects": "Efectes",
 "More": "Més",
 "Depth of field": "Profunditat de camp",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "Esvaeix el que és més a prop o més lluny del centre de la vista (0 = tot nítid)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "Esvaeix el que és més a prop o més lluny del centre de la vista (0 = tot nítid). Al costat, el nombre f de l'objectiu que dona aquest desenfocament amb aquesta càmera: com més petit, més desenfocament.",
 "Sky and sun": "Cel i sol",
 "Sun position and date": "Lloc i data del sol",
 "My presets…": "Els meus predefinits…",

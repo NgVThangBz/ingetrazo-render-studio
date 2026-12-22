@@ -726,7 +726,7 @@
 "Effects": "Effekte",
 "More": "Mehr",
 "Depth of field": "Tiefenschärfe",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "Verwischt, was näher oder weiter als die Bildmitte liegt (0 = alles scharf)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "Verwischt, was näher oder weiter als die Bildmitte liegt (0 = alles scharf). Daneben die Blendenzahl des Objektivs, die diese Unschärfe mit dieser Kamera ergibt: je kleiner, desto stärker.",
 "Sky and sun": "Himmel und Sonne",
 "Sun position and date": "Sonnenstand und Datum",
 "My presets…": "Meine Voreinstellungen…",

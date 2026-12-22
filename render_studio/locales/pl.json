@@ -726,7 +726,7 @@
 "Effects": "Efekty",
 "More": "Więcej",
 "Depth of field": "Głębia ostrości",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "Rozmywa to, co jest bliżej lub dalej niż środek widoku (0 = wszystko ostre)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "Rozmywa to, co jest bliżej lub dalej niż środek widoku (0 = wszystko ostre). Obok liczba przysłony obiektywu, która daje to rozmycie w tym aparacie: im mniejsza, tym silniejsze.",
 "Sky and sun": "Niebo i słońce",
 "Sun position and date": "Położenie słońca i data",
 "My presets…": "Moje ustawienia wstępne…",

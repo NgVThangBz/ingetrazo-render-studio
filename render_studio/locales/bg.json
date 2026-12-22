@@ -726,7 +726,7 @@
 "Effects": "Ефекти",
 "More": "Още",
 "Depth of field": "Дълбочина на рязкост",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "Размазва това, което е по-близо или по-далеч от средата на изгледа (0 = всичко е рязко)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "Размазва това, което е по-близо или по-далеч от средата на изгледа (0 = всичко е рязко). До него е f-числото на обектива, което дава това размазване с тази камера: колкото по-малко, толкова по-силно.",
 "Sky and sun": "Небе и слънце",
 "Sun position and date": "Положение на слънцето и дата",
 "My presets…": "Моите предварителни настройки…",

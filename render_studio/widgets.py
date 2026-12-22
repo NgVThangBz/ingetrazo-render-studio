@@ -35,6 +35,7 @@ class SliderRow(QWidget):
     def __init__(self, s: QSlider, fmt: str = "{:.2f}", hint: str = "", parent=None):
         super().__init__(parent)
         self.slider, self.fmt = s, fmt
+        self.describe = None                     # value -> the text shown, when ``fmt`` is not enough (set it, then update_value)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 2)
         lay.setSpacing(0)
@@ -59,6 +60,9 @@ class SliderRow(QWidget):
 
     def update_value(self, *_a) -> None:
         v = value(self.slider)
+        if self.describe is not None:
+            self.value_label.setText(self.describe(v))
+            return
         if self.fmt.startswith("auto|"):                 # «auto|{:.1f} m»: the lowest value reads «Auto»
             self.value_label.setText(tr("Auto") if v <= 1e-6 else self.fmt[5:].format(v))
             return

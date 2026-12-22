@@ -726,7 +726,7 @@
 "Effects": "Efek",
 "More": "Lainnya",
 "Depth of field": "Kedalaman bidang",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "Mengaburkan yang lebih dekat atau lebih jauh dari tengah tampilan (0 = semua tajam)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "Mengaburkan yang lebih dekat atau lebih jauh dari tengah tampilan (0 = semua tajam). Di sebelahnya, angka f lensa yang menghasilkan keburaman ini dengan kamera ini: makin kecil, makin kuat.",
 "Sky and sun": "Langit dan matahari",
 "Sun position and date": "Posisi dan tanggal matahari",
 "My presets…": "Preset saya…",

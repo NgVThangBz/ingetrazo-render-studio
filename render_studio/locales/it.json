@@ -726,7 +726,7 @@
 "Effects": "Effetti",
 "More": "Altro",
 "Depth of field": "Profondità di campo",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "Sfoca ciò che è più vicino o più lontano del centro della vista (0 = tutto nitido)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "Sfoca ciò che è più vicino o più lontano del centro della vista (0 = tutto nitido). Accanto, il numero f dell'obiettivo che dà questa sfocatura con questa fotocamera: più è piccolo, più sfoca.",
 "Sky and sun": "Cielo e sole",
 "Sun position and date": "Posizione del sole e data",
 "My presets…": "I miei preset…",

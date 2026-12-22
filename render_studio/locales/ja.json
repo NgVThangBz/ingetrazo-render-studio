@@ -726,7 +726,7 @@
 "Effects": "エフェクト",
 "More": "その他",
 "Depth of field": "被写界深度",
-"Blurs what is nearer or farther than the middle of the view (0 = everything sharp)": "視界の中心より手前や奥をぼかします(0 = すべてシャープ)",
+"Blurs what is nearer or farther than the middle of the view (0 = everything sharp). Beside it, the lens's f-number this blur means with this camera: the smaller, the stronger the blur.": "視界の中心より手前や奥をぼかします(0 = すべてシャープ) 横の数値は、このカメラでこのぼけになるレンズのF値です(小さいほど強くぼけます)。",
 "Sky and sun": "空と太陽",
 "Sun position and date": "太陽の位置と日付",
 "My presets…": "マイプリセット…",

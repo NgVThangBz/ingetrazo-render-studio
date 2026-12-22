@@ -109,7 +109,7 @@ it, up to 2. Not available while a 360° background lights the scene.</td></tr>
 <tr><td valign='top'><b>Saturation</b></td><td>Intensity of the colours in the render: 0 is black and white, 1.6 is vivid.</td></tr>
 <tr><td valign='top'><b>Vignette</b></td><td>Darkens the corners of the render to draw the eye to the centre.</td></tr>
 <tr><td valign='top'><b>Depth of field</b></td><td>Blurs what is nearer or farther than the middle of the view, 0 to 100 % (0 =
-everything sharp). It focuses on the point the camera looks at.</td></tr>
+everything sharp). It focuses on the point the camera looks at. Beside the amount, the lens's f-number that gives this blur with this camera (the smaller, the stronger the blur); <i>Expert ▸ Camera ▸ Aperture</i> sets an f-number of its own.</td></tr>
 <tr><td valign='top'><b>Focal point</b></td><td>The distance, in metres, that is in focus. <i>Auto</i>: the middle of the view. It matters only with depth of field.</td></tr>
 <tr><td valign='top'><b>Ambient occlusion</b></td><td>Darkens the corners and the contact of things, where surfaces meet and the light hardly reaches, 0 to 100 % (0 = off). <i>Occlusion reach</i> is how far from a surface it reaches, in metres.</td></tr>
 <tr><td valign='top'><b>Occlusion reach</b></td><td>How far from a surface the occlusion reaches, in metres: small for crevices, large for broad shade.</td></tr>
