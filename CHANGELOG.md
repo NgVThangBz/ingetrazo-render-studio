@@ -4,6 +4,8 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 
 ## Unreleased
 
+- **The styles with EEVEE:** *Sketch* came out blue and without its hatching, and the shadow of *Plan on white* was missing beside the walls.
+  They now look as with Cycles: the light of the invisible floor reaches the walls, and the shadows are found without the bounced light.
 - **Depth of field in f-numbers** (Main ▸ Camera): beside the amount, the slider says the lens's f-number that gives that blur with this camera
   and focal point («60% · f/0.69»); it changes with the angle of view, the focal point and the picture's shape. With *Aperture (f-stop)* set
   (Expert) the slider says that f-number and is greyed, since the amount does nothing then. At the distances of a building the f-numbers are

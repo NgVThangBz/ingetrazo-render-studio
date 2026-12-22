@@ -825,7 +825,7 @@ def _model_radius(ground, centre):
 
 def _unshadowed_light(scene, z, where):
     """How lit a bare floor is where nothing shades it (a small probe floor far from the model, rendered
-    once): the value the shadow is measured against, in EEVEE."""
+    once), as linear red, green and blue: what the shadow is measured against, in EEVEE."""
     import numpy as np
     r = scene.render
     keep = (r.resolution_x, r.resolution_y, r.resolution_percentage, r.filepath, r.image_settings.file_format,
@@ -853,7 +853,7 @@ def _unshadowed_light(scene, z, where):
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = 1.0
     cam.location = (where, where, z + 5.0)
-    value = 1.0
+    value = (1.0, 1.0, 1.0)
     try:
         scene.camera = cam
         r.resolution_x = r.resolution_y = 4
@@ -868,7 +868,7 @@ def _unshadowed_light(scene, z, where):
         px = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
         img.pixels.foreach_get(px)
         px = px.reshape(-1, 4)[:, :3]
-        value = float(px.mean(axis=0) @ np.array([0.2126, 0.7152, 0.0722]))
+        value = tuple(float(c) for c in px.mean(axis=0))
         bpy.data.images.remove(img)
     finally:
         r.resolution_x, r.resolution_y, r.resolution_percentage, r.filepath, r.image_settings.file_format = keep[:5]
@@ -882,7 +882,7 @@ def _unshadowed_light(scene, z, where):
             if data is not None and data.users == 0:
                 store.remove(data)
         bpy.data.materials.remove(mat)
-    return max(value, 1e-4)
+    return value
 
 
 def set_view(scene, cfg, width, height):
@@ -916,7 +916,8 @@ def add_shadow_floor(scene, z, size):
     if scene.render.engine == "CYCLES":
         say("shadow floor", f"z {z:.2f}", "catcher")
         return floor
-    lit = _unshadowed_light(scene, float(z), float(size) * 0.05)
+    r, g, b = _unshadowed_light(scene, float(z), float(size) * 0.05)
+    lit = max(0.2126 * r + 0.7152 * g + 0.0722 * b, 1e-4)
     mat = bpy.data.materials.new("IngeTrazo shadow floor")
     if hasattr(mat, "use_nodes"):
         mat.use_nodes = True
@@ -3813,6 +3814,8 @@ BOUNCE_REACH = 120.0
 #: The patches of surface that send the light on, along a metre. Blender counts them along half a side of the grid.
 BOUNCE_PATCHES = 2.0
 BOUNCE_NAME = "Render Studio bounced light"
+#: The floors nobody sees, only their shadows.
+FILMS = ("IngeTrazo shadow floor", "IngeTrazo ground flat floor")
 #: How much of the water's colour the light that bounces off it keeps (its colour is the depth's, not a paint's).
 BOUNCE_WATER = 0.4
 
@@ -3882,6 +3885,61 @@ def _pale_water(scene):
     return kept
 
 
+#: What the invisible floor sends back of the light it gets: as Cycles' shadow catcher, which is a surface with no material.
+FLOOR_ALBEDO = 0.8
+
+
+def _lit_floor(scene):
+    """With no ground made but the shadows on an invisible floor: while the light is measured the floor is there, white, and
+    as lit as it is to the horizon, or the walls would get the blue of a sky all round them (Cycles' floor lights them).
+    Returns what to call to take it away."""
+    floor = _STATE.get("light_floor")
+    if not floor:
+        return lambda: None
+    colour = [FLOOR_ALBEDO * c for c in _unshadowed_light(scene, floor["z"] + 0.01, floor["size"] * 0.05)]
+    was, world = scene.world, None
+    lo, hi = _bounce_box(scene)
+    mesh = bpy.data.meshes.new("Render Studio lit floor")
+    mesh.from_pydata([(x, y, floor["z"]) for x, y in ((lo.x - 1, lo.y - 1), (hi.x + 1, lo.y - 1), (hi.x + 1, hi.y + 1), (lo.x - 1, hi.y + 1))],
+                     [], [(0, 1, 2, 3)])
+    mat = bpy.data.materials.new("Render Studio lit floor")
+    if mat.node_tree is None:
+        mat.use_nodes = True
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (FLOOR_ALBEDO,) * 3 + (1.0,)
+    bsdf.inputs["Roughness"].default_value = 1.0
+    mesh.materials.append(mat)
+    near = bpy.data.objects.new("Render Studio lit floor", mesh)
+    scene.collection.objects.link(near)
+    if was is not None and was.node_tree:                  # beyond the grid: below the horizon, the world is that floor
+        world = was.copy()
+        nodes, links = world.node_tree.nodes, world.node_tree.links
+        out = next((n for n in nodes if n.type == "OUTPUT_WORLD" and n.is_active_output), None)
+        src = next(iter(out.inputs["Surface"].links), None) if out is not None else None
+        if src is not None:
+            coord, sep = nodes.new("ShaderNodeTexCoord"), nodes.new("ShaderNodeSeparateXYZ")
+            below, far, mix = nodes.new("ShaderNodeMath"), nodes.new("ShaderNodeBackground"), nodes.new("ShaderNodeMixShader")
+            below.operation = "LESS_THAN"
+            below.inputs[1].default_value = 0.0
+            far.inputs["Color"].default_value = (*colour, 1.0)
+            links.new(coord.outputs["Generated"], sep.inputs["Vector"])
+            links.new(sep.outputs["Z"], below.inputs[0])
+            links.new(below.outputs["Value"], mix.inputs["Fac"])
+            links.new(src.from_socket, mix.inputs[1])
+            links.new(far.outputs["Background"], mix.inputs[2])
+            links.new(mix.outputs["Shader"], out.inputs["Surface"])
+        scene.world = world
+
+    def away():
+        scene.world = was
+        bpy.data.objects.remove(near, do_unlink=True)
+        bpy.data.meshes.remove(mesh)
+        bpy.data.materials.remove(mat)
+        if world is not None:
+            bpy.data.worlds.remove(world)
+    return away
+
+
 def bounced_light(scene, st):
     """Measures the light that bounces around the model (EEVEE only; see above). Called again when the model or the lights
     change. Never stops a render: without it the picture is as EEVEE alone makes it."""
@@ -3898,6 +3956,11 @@ def bounced_light(scene, st):
     if box is None:
         return False
     lo, hi = box
+    try:
+        away = _lit_floor(scene)
+    except Exception as exc:                           # never lose the render over it
+        say("lit floor failed", exc)
+        away = lambda: None                            # noqa: E731
     data = bpy.data.lightprobes.new(BOUNCE_NAME, "VOLUME")
     probe = bpy.data.objects.new(BOUNCE_NAME, data)
     scene.collection.objects.link(probe)
@@ -3917,7 +3980,10 @@ def bounced_light(scene, st):
     if hasattr(scene.eevee, "gi_irradiance_pool_size"):
         scene.eevee.gi_irradiance_pool_size = "256"
     resting, water, walking = [], [], []
+    films = [ob for ob in scene.objects if ob.name.startswith(FILMS) and not ob.hide_render]
     try:
+        for ob in films:                               # nor the floors that only show shadows
+            ob.hide_viewport = ob.hide_render = True
         for w in _STATE.get("walkers") or ():         # nor who walks in a video: their shade would stay where they started
             for ob in w["holder"].children_recursive:
                 walking.append((ob, ob.hide_viewport, ob.hide_render))
@@ -3937,6 +4003,9 @@ def bounced_light(scene, st):
         bpy.data.objects.remove(probe, do_unlink=True)
         return False
     finally:
+        for ob in films:
+            ob.hide_viewport = ob.hide_render = False
+        away()
         for slot, mat, pale in water:
             slot.material = mat
             bpy.data.materials.remove(pale)
@@ -5076,6 +5145,8 @@ def build(job):
     scene["rs_shadow_ink"] = json.dumps(st.get("shadow_ink"))
     set_look(scene, st.get("looks") or ["AgX - Medium High Contrast", "Medium High Contrast"],
              st.get("white_balance"), st.get("tint"))
+    # (Over a plain colour the floor gives no light, in either engine: see add_flat_floor.)
+    _STATE["light_floor"] = st.get("shadow_catcher") if not ground and not st.get("flat") else None
     bounced_light(scene, st)                             # (before the exposure: the shadows it darkens are metered)
     _expose(scene, job)
     if is_xray(st.get("style")) and not st.get("live"):
@@ -5741,6 +5812,11 @@ def _restore_slots(white, undo):
     bpy.data.materials.remove(white)
 
 
+def cycles_of(scene):
+    """Cycles' settings when it is what renders the scene, or None."""
+    return getattr(scene, "cycles", None) if scene.render.engine == "CYCLES" else None
+
+
 def shadow_mask(scene, path):
     """Where the sun does not reach, as the camera sees it (H×W, 0..1, rows from the top): a second render with the sun alone —
     its own light only, no sky, no lamps, no tone mapping, opaque things in white — in which what is black is in shadow or
@@ -5757,13 +5833,15 @@ def shadow_mask(scene, path):
     keep_look = vs.look
     keep_world = scene.world
     keep_comp = compositor_of(scene)
-    hidden = [ob for ob in bpy.data.objects if ob.type == "LIGHT" and ob not in suns and not ob.hide_render]
+    # (the bounced light measured for EEVEE too: it would fill the shadows)
+    hidden = [ob for ob in bpy.data.objects if (ob.type == "LIGHT" and ob not in suns or ob.name == BOUNCE_NAME) and not ob.hide_render]
+    rays = scene.eevee.use_raytracing if cycles_of(scene) is None and hasattr(scene.eevee, "use_raytracing") else None
     tmp = path + ".shadows.png"
     swapped = None
     # The invisible floor that only shows shadows would read as shadow all over: for the mask a plain floor stands in its place.
     catchers = [ob for ob in bpy.data.objects if ob.name.startswith("IngeTrazo shadow floor") and not ob.hide_render]
     stand_ins = []
-    cycles = getattr(scene, "cycles", None) if r.engine == "CYCLES" else None
+    cycles = cycles_of(scene)
     keep_samples = cycles.samples if cycles is not None else None
     keep_bounces = cycles.max_bounces if cycles is not None else None
     # Exposed well over white for what faces the sun (clipping does not matter): only what gets no sun stays dark.
@@ -5772,6 +5850,8 @@ def shadow_mask(scene, path):
         if cycles is not None:
             cycles.samples = min(keep_samples, 16)       # a mask needs no more
             cycles.max_bounces = 0                       # the sun's own light only: no bounce filling the shadows
+        if rays:
+            scene.eevee.use_raytracing = False           # (nor EEVEE's)
         for ob in hidden:
             ob.hide_render = True
         scene.world = None
@@ -5812,6 +5892,8 @@ def shadow_mask(scene, path):
         if cycles is not None:
             cycles.samples = keep_samples
             cycles.max_bounces = keep_bounces
+        if rays:
+            scene.eevee.use_raytracing = True
         scene.world = keep_world
         use_compositor(scene, keep_comp)
         vs.view_transform, vs.exposure = keep_view
