@@ -28,7 +28,12 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
   (a double click gives the first one back). It is rendered at the size it is shown, and the size is kept.
 - **Save goes to the Library:** in both windows **Save** keeps the material or the light in the Library, and its arrow also has **Save to
   disk…**; the separate *Library* button is gone. Without the Library installed it still offers the extension manager. A light saved to disk
-  is a `.rslight`, the Library's own file; **Add a ready-made light… ▸ From a file…** brings it back.
+  is a `.iglight`: one file with its settings and its `.ies` profile inside, as `.igmat` is for a material. **Load…** brings it back, and also
+  opens the Library's `.rslight`.
+- **The lights window works as the materials one:** a search on top of the list, each light's colour and kind in it, the same buttons in the same
+  places (*Load…* is new; the ready-made lights are a button), the light's name as the title, and **Default values** beside *Edit in Blender…*.
+  A **right click** on a light has the quick tools: switch it off, move, aim, rename, duplicate, save, put it on an object, free it, delete. Its
+  *Name* box is now in Expert.
 - **An opacity map passed from one material to the next:** the material editor kept the last one's map options on choosing another material,
   and wrote them to it on its next change.
 - **The styles with EEVEE:** *Sketch* came out blue and without its hatching, and the shadow of *Plan on white* was missing beside the walls.
