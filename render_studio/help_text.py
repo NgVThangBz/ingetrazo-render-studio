@@ -350,14 +350,14 @@ view</b> goes back. The eyes change what is in view, never a value. The finer se
 <b>Relief height</b> in millimetres. Also: the <b>lowest and highest roughness</b> a roughness map stands for, the
 <b>ambient occlusion</b> strength of a texture set, <b>Tone variation</b> and <b>Translucency</b>. <b>Break the
 repetition</b> (Variation group) hides a picture's repeat on irregular surfaces; not for bricks or tiles with joints.
-The <b>Foliage</b> type is for leaves and thin cloth: light comes through them. A normal map chosen by hand has <b>Green inverted (DirectX)</b>; choosing a relief
-source with the amount at 0 sets it to 0.5. With a texture set's relief, <b>Amount</b> is its strength.</p>
+The <b>Foliage</b> type is for leaves and thin cloth: light comes through them. <b>Normals</b> also say there whether the map
+is <b>OpenGL</b> or <b>DirectX</b>, and every black-and-white map has <b>Invert</b> and its contrast. Choosing a
+displacement with the amount at 0 sets it to 0.5.</p>
 <p>Controls how each material of the model <b>renders</b>, in a few simple settings. The list shows the
 materials used in the model (hover one for its number of faces). The window opens on the material of what is <b>selected</b> in the model. Changes apply to the <b>next render</b>, are saved in the document, and each one is an undo step.
 The editor shows only the settings that change the render of the material as it is: those of its <b>type</b> (Metal for
 generic materials, Ripple size for water, Glow for glowing ones, the grass's height and density for grass), <b>Change
-picture…</b> only when it has a picture, and no Relief slider while its texture set gives the relief (choose a relief map
-and the slider comes back to scale it).</p>
+picture…</b> only when it has a picture, and an <b>Amount</b> only for the normals or the displacement in use.</p>
 <p><b>Recognised by the name.</b> A material without settings of its own whose name (or picture's file name) says what
 it is starts as that preset, in the editor <i>and</i> in the render: water (aigua, agua, water, piscina, mar, llac…),
 glass (vidre, vidrio, glass, cristal…), grass (gespa, césped, grass, herba, lawn…; «herba alta», «tall grass», prat or
@@ -425,7 +425,8 @@ the material has no picture of its own; with a picture, the maps follow its size
 <ul>
 <li><b>Picture (B/W)</b>: the material's own texture in black and white (a wood's grain for its roughness and relief).</li>
 <li><b>Image file…</b>: a roughness or metal map, or a mask of where it glows (png, jpg, tif, bmp, exr, hdr, tga).</li>
-<li>For <b>Relief</b>: <b>Automatic</b>, <b>Fine grain</b>, <b>Woven threads</b> (a cloth, with its own <b>Thread size</b>), <b>Picture</b>, a <b>Height map file</b> or a <b>Normal map file</b>.</li>
+<li><b>Relief</b> has two, each with its <b>Amount</b>; with both in use they add up. <b>Normals</b>: a normal map (a bluish picture), the finest detail.
+<b>Displacement</b>: a height map (white is high), or <b>Fine grain</b>, <b>Woven threads</b> (a cloth, with its own <b>Thread size</b>) or the picture's light and dark.</li>
 <li><b>Invert</b>: white becomes black, for a picture whose dark parts should be the rough, raised or glowing ones.</li>
 <li><b>Contrast</b> slider: 0 the map as it is, 100 pure black or white.</li>
 <li>The small <b>preview</b> shows what the render will read. A material without a picture ignores a Picture map.</li>
@@ -447,10 +448,9 @@ when it downloads a set; the files it lists must be in the picture's folder);</l
 </ol>
 <p>A picture with none renders as before. With a set:</p>
 <ul>
-<li>The <b>normal map</b> replaces the <b>automatic</b> relief guessed from the picture; a relief source you chose
-(grain, woven threads, picture) still applies, on top; an <b>image file</b> of your own (heights or normals) replaces it. A normal map drawn the other common way (its green channel inverted) is turned the right way by itself.
-Without a normal map, the <b>displacement</b> map gives the relief (1 cm from black to white). With both, <b>Heights</b> uses the
-displacement instead, and <b>Normals</b> the normal map. To use a file of your own, <b>Image file…</b>.</li>
+<li>The <b>normal map</b> replaces the relief guessed from the picture. OpenGL or DirectX is told by itself from the files.</li>
+<li>The <b>displacement</b> map gives the relief (1 cm from black to white) when there is no normal map. With both, it is left out, since they
+draw the same relief: choose <b>Texture set: displacement</b> to add it. It shades the surface; the shape of the model does not change.</li>
 <li><b>Roughness</b>: the set's map, scaled by the slider (0.5 leaves it as it is; lower polishes it, higher roughens it).
 A roughness map you chose here wins.</li>
 <li><b>Metal</b>: the set's map; the slider raises its lowest value. A metal map you chose here wins.</li>
@@ -458,10 +458,8 @@ A roughness map you chose here wins.</li>
 (asphalt, bricks, paving and other solid surfaces leave it out unless you choose it under <b>Transparency</b>).</li>
 <li><b>Glass</b> and <b>Water</b> take only the normal map. <b>White model</b> ignores the sets.</li>
 </ul>
-<p>The editor shows the set: a line under the picture lists the maps found, and the first choice under <b>Roughness</b>,
-<b>Metal</b> and <b>Relief</b> reads <b>Texture set: …</b> with a small preview of that map (for a packed map, the channel used).
-Pick another map there to replace it, or <b>No map</b> to leave it out: every setting with a picture has it (in <b>Relief</b> the
-surface is then smooth).</p>
+<p>The editor shows the set: each map has one place of its own, and its first choice reads <b>Texture set: …</b> with a small preview of that map (for a packed map, the channel used).
+Pick another map there to replace it, or <b>No map</b> to leave it out: every setting with a picture has it.</p>
 
 <h4>Starting points</h4>
 {_material_presets()}

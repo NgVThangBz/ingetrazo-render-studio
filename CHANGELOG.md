@@ -7,16 +7,14 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 - **Texture sets that made a floor see-through:** some ambientCG surfaces that are solid (Asphalt012) bring an opacity map, and the render
   made holes with it. Asphalt, bricks, concrete, paving and the like now leave it out; choose «Texture set: opacity» to use it. Fences,
   leaves and decals use theirs as before.
-- **Any of a material's pictures can be taken away:** Relief has a **No map** button (smooth, without the texture set's relief either), and
-  Transparency, Roughness, Metal and Ambient occlusion offer **No map** beside «Texture set». Glow had it, and the colour picture goes with
-  *Colour*. The transparency's map
-  options are open when the set has an opacity map. An opacity picture of your own now replaces the set's; they were multiplied.
-- **An image of your own for the relief:** the Relief group has an **Image file…** button. It takes a height map or a normal map and tells them
-  apart by their colours, and is the only one that asks for a file: *Heights* and *Normals* choose which of the texture set's maps gives the
-  relief, or how your image is read, and are greyed when there is neither. It replaces the texture set's relief; a height map used to
-  be added on top of it.
-- **A texture set's displacement map can be chosen:** a set with a normal map takes its relief from it and leaves its displacement map out,
-  but the editor said it was used. Relief ▸ **Heights** now takes the set's displacement by itself; *Image file…* is for one of your own.
+- **One place for each map of a material:** colour, **Normals**, **Displacement**, Roughness, Metal and Transparency have one row each, all alike:
+  the texture set's map, **No map** or **Image file…**, with a preview. Normals and displacement were mixed in one Relief control; now each has
+  its amount and with both in use they add up. A set that brings both uses its normals; choose «Texture set: displacement» to add the other.
+  *Fine grain* and *Woven threads* are shapes of the displacement. Expert has the rest: normals as **OpenGL** or **DirectX** (told by itself
+  from the file's name), Invert, contrast and Ambient occlusion. Earlier materials render the same. One case changes when such a material is
+  edited: a grain, weave or picture on a set with a displacement map and no normal map now replaces that map instead of adding to it.
+- **Any of a material's pictures can be taken away.** The transparency's map options are open when the set has an opacity map. An opacity
+  picture of your own now replaces the set's; they were multiplied.
 - **An opacity map passed from one material to the next:** the material editor kept the last one's map options on choosing another material,
   and wrote them to it on its next change.
 - **The styles with EEVEE:** *Sketch* came out blue and without its hatching, and the shadow of *Plan on white* was missing beside the walls.

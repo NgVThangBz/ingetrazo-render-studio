@@ -131,30 +131,29 @@ PRESETS = {
 DEFAULT = {"type": "generic", "roughness": 0.5, "metallic": 0.0, "bump": 0.0, "glow": 0.0}
 
 
-def shown_controls(kind: str, *, picture: bool = False, set_relief: bool = False,
-                   relief_source: str = "", file_maps: bool = False, normal_by_hand: bool = False,
+def shown_controls(kind: str, *, picture: bool = False, normal: bool = False,
+                   set_normal: bool = False, set_heights: bool = False, relief_source: str = "", file_maps: bool = False,
                    rough_map: bool = False, set_ao: bool = False,
                    no_ao: bool = False) -> set:
     """The editor's controls that change the render of a material of type ``kind``
-    (the rest are hidden). ``picture``: it has a picture of its own; ``set_relief``:
-    its texture set gives the relief (a normal or displacement map); ``relief_source``:
-    the relief map chosen in the editor ("" = automatic); ``file_maps``: some
+    (the rest are hidden). ``picture``: it has a picture of its own; ``normal``: a normal
+    map is in use; ``set_normal``, ``set_heights``: its texture set has a normal map, a
+    displacement map; ``relief_source``: the displacement chosen in the editor ("" = by itself:
+    the set's when it has no normal map, else none; with no set, guessed); ``file_maps``: some
     setting follows an image file. What the render does with each (studio_scene):
 
     * Metal: generic only (other types have no metal).
-    * Relief: the waves' height for water (its own ripples, no map); with a
-      texture set that gives the relief and no map chosen, the slider does
-      nothing (the set's map is used as it is), so only its map row shows.
+    * Normals: every type; how strong, when a normal map is in use.
+    * Displacement: the waves' height for water (its own ripples, no map). Its amount only when there is one: the
+      set's own (``set_heights``) or a shape drawn from heights, a grain or threads (``bump``).
     * Glow: glowing only. Ripple size: water. Grass height and density: grass.
     * Transparency and its map (white opaque, black transparent): not grass (the blades cover the
       face). Picture adjustments: the same.
 
-    * The set's own relief strength: when the set gives the relief and no map is chosen.
-    * Relief height: a relief drawn from heights (not water, not a normal map chosen by hand, not woven
+    * Relief height: a relief drawn from heights (not water, not the set's, not woven
       threads: their depth goes with the thread's size, which is their own control).
     * Refraction index: generic, glass and water. Varnish and sheen: generic.
     * Roughness lowest and highest: when a map drives the roughness (``rough_map``).
-    * Relief «none»: smooth, without the set's own relief either; only the choice shows.
     * Ambient occlusion: when the texture set has one (``set_ao``); not glass or water. How strong it is, unless
       it is left out (``no_ao``).
     * Breaking the repetition: generic with a picture. Tone variation: generic.
@@ -166,20 +165,20 @@ def shown_controls(kind: str, *, picture: bool = False, set_relief: bool = False
     shown = {"roughness", "map:roughness"}
     if kind == "generic":
         shown |= {"metallic", "map:metallic"}
+    shown.add("map:normal")
+    if normal:
+        shown.add("set_relief")
     if kind == "water":
         shown |= {"bump", "ripple_size", "water_body", "waves"}
     else:
         shown.add("map:bump")
-        if relief_source != "none" and not (set_relief and not relief_source):
-            shown.add("bump")
-    if kind != "water" and relief_source == "none":
-        pass                                           # no relief at all: nothing to set
-    elif set_relief and not relief_source:
-        shown.add("set_relief")
-    elif kind != "water" and relief_source == "weave":
-        shown.add("weave_size")
-    elif kind != "water" and not normal_by_hand:
-        shown.add("relief_height")
+        if relief_source == "set" or (not relief_source and set_heights and not set_normal):
+            shown.add("set_heights")
+        elif relief_source == "weave":
+            shown |= {"bump", "weave_size"}
+        elif relief_source or not (set_normal or set_heights):
+            if relief_source != "none":
+                shown |= {"bump", "relief_height"}
     if kind in ("generic", "glass", "water"):
         shown.add("ior")
     if kind == "generic":
@@ -204,6 +203,32 @@ def shown_controls(kind: str, *, picture: bool = False, set_relief: bool = False
         shown.add("map_size")
     shown.add("picture" if picture else "colour")      # what the material is made of: its picture's tools, or its colour
     return shown
+
+
+def split_relief(spec: dict, texture_set=None) -> dict:
+    """A material's settings as the editor shows them, with the normal map and the displacement apart. Those kept before
+    had one relief: a normal map chosen by hand was its source and its amount, and one amount served the texture set's
+    normals and its heights. The render reads both ways and gives the same picture."""
+    ts, spec = texture_set or {}, dict(spec)
+    if spec.get("type") == "water":                     # (its ripples are its relief)
+        return spec
+    maps = {k: dict(m) for k, m in (spec.get("maps") or {}).items() if isinstance(m, dict)}
+    bump = maps.get("bump") or {}
+    if bump.get("source") == "normal":
+        del maps["bump"]
+        if float(spec.get("bump", 0.0)) > 0.0:
+            maps["normal"] = {**bump, "source": "file"}
+            spec["set_relief"] = min(2.0, 2.0 * float(spec["bump"]))
+            if not ts.get("normal"):
+                maps["bump"] = {"source": "none"}
+        spec["bump"] = 0.0
+    elif bump.get("source") == "none" and "normal" not in maps and ts.get("normal"):
+        maps["normal"] = {"source": "none"}
+    if ts.get("displacement") and not ts.get("normal") and "set_relief" in spec and "normal" not in maps:
+        spec.setdefault("set_heights", spec.pop("set_relief"))
+    if maps or "maps" in spec:
+        spec["maps"] = maps
+    return spec
 
 
 #: Names that say what a material is, in Catalan, Spanish, English, Portuguese, French, Italian and

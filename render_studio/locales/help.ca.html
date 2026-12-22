@@ -245,15 +245,14 @@ Els ajustos fins comencen amagats i diuen <i>Automàtic</i> fins que els mous: <
 rugositat, la força de l'<b>oclusió ambiental</b> d'un joc de textures, la <b>Variació de to</b> i la
 <b>Translucidesa</b>. <b>Trenca la repetició</b> (grup Variació) dissimula la repetició de la imatge en superfícies
 irregulars; no és per a maons o rajoles amb juntes. El tipus <b>Fullatge</b> és per a fulles i teles primes: la llum
-les travessa. Un mapa de normals
-triat a mà té <b>Verd invertit (DirectX)</b>; si tries d'on surt el relleu amb la quantitat a 0, puja a 0,5. Amb el
-relleu d'un joc de textures, <b>Quantitat</b> n'és la força.</p>
+les travessa. Les <b>Normals</b> hi diuen
+també si el mapa és <b>OpenGL</b> o <b>DirectX</b>, i cada mapa en blanc i negre hi té <b>Invertit</b> i el contrast. Si tries un
+desplaçament amb la quantitat a 0, puja a 0,5.</p>
 <p>Controla com es <b>renderitza</b> cada material del model, en uns quants ajustos senzills. La llista mostra els
 materials usats al model (posa-hi el cursor al damunt per veure'n el nombre de cares). La finestra s'obre amb el material del que hi ha <b>seleccionat</b> al model. Els canvis s'apliquen al <b>render següent</b>, es desen al document, i cadascun és un pas de desfer.
 L'editor només mostra els ajustos que canvien el render del material tal com és: els del seu <b>tipus</b> (Metall per als
 materials genèrics, Mida de l'ondulació per a l'aigua, Brillantor pròpia per als lluminosos, l'alçada i la densitat de la gespa per a la gespa), <b>Canvia la
-imatge…</b> només quan té una imatge, i cap control de Relleu mentre el seu joc de textures dona el relleu (tria un mapa de relleu
-i el control torna per escalar-lo).</p>
+imatge…</b> només quan té una imatge, i una <b>Quantitat</b> només per a les normals o el desplaçament que fas servir.</p>
 <p><b>Reconegut pel nom.</b> Un material sense ajustos propis el nom del qual (o el nom del fitxer de la seva imatge) diu què
 és comença com aquell predefinit, a l'editor <i>i</i> al render: aigua (aigua, agua, water, piscina, mar, llac…),
 vidre (vidre, vidrio, glass, cristal…), gespa (gespa, césped, grass, herba, lawn…; «herba alta», «tall grass», prat o
@@ -321,7 +320,8 @@ el material no té imatge pròpia; amb una imatge, els mapes en segueixen la mid
 <ul>
 <li><b>Imatge (B/N)</b>: la textura pròpia del material en blanc i negre (la veta d'una fusta per a la seva rugositat i relleu).</li>
 <li><b>Fitxer d'imatge…</b>: un mapa de rugositat o de metall, o una màscara de on brilla (png, jpg, tif, bmp, exr, hdr, tga).</li>
-<li>Per al <b>Relleu</b>: <b>Automàtic</b>, <b>Gra fi</b>, <b>Imatge</b>, un <b>fitxer de mapa d'alçades</b> o un <b>fitxer de mapa de normals</b>.</li>
+<li>El <b>Relleu</b> en té dos, cadascun amb la seva <b>Quantitat</b>; si els fas servir tots dos, se sumen. <b>Normals</b>: un mapa de normals (una imatge blavosa), el detall més fi.
+<b>Desplaçament</b>: un mapa d'alçades (el blanc és alt), o <b>Gra fi</b>, <b>Fils teixits</b> (una tela, amb el seu <b>Gruix del fil</b>) o les parts clares i fosques de la imatge.</li>
 <li><b>Invertit</b>: el blanc es torna negre, per a una imatge les parts fosques de la qual han de ser les rugoses, en relleu o lluminoses.</li>
 <li>El control de <b>Contrast</b>: 0 el mapa tal com és, 100 negre o blanc pur.</li>
 <li>La petita <b>vista prèvia</b> mostra el que llegirà el render. Un material sense imatge ignora un mapa d'Imatge.</li>
@@ -343,10 +343,9 @@ quan baixa un joc; els fitxers que llista han de ser a la carpeta de la imatge);
 </ol>
 <p>Una imatge sense cap es renderitza com abans. Amb un joc:</p>
 <ul>
-<li>El <b>mapa de normals</b> substitueix el relleu <b>automàtic</b> endevinat de la imatge; una font de relleu que hagis triat
-(gra, trama, imatge) encara s'aplica, a sobre; un <b>fitxer d'imatge</b> teu (alçades o normals) el substitueix. Un mapa de normals dibuixat de l'altra manera habitual (amb el canal verd invertit) es gira sol.
-Sense mapa de normals, el mapa de <b>desplaçament</b> dona el relleu (1 cm del negre al blanc). Si hi són tots dos, <b>Alçades</b> fa servir el
-desplaçament i <b>Normals</b>, el mapa de normals. Per a un fitxer teu, <b>Fitxer d'imatge…</b>.</li>
+<li>El <b>mapa de normals</b> substitueix el relleu endevinat de la imatge. Si és OpenGL o DirectX se sap sol pels fitxers.</li>
+<li>El mapa de <b>desplaçament</b> dona el relleu (1 cm del negre al blanc) quan no hi ha mapa de normals. Si hi són tots dos no es fa servir, perquè
+dibuixen el mateix relleu: tria <b>Joc de textures: desplaçament</b> per afegir-lo. Ombreja la superfície; la forma del model no canvia.</li>
 <li><b>Rugositat</b>: el mapa del joc, escalat pel control lliscant (0,5 el deixa com és; més baix el poleix, més alt l'arrugueix).
 Un mapa de rugositat que triïs aquí guanya.</li>
 <li><b>Metall</b>: el mapa del joc; el control en puja el valor més baix. Un mapa de metall que triïs aquí guanya.</li>
@@ -354,10 +353,8 @@ Un mapa de rugositat que triïs aquí guanya.</li>
 (l'asfalt, els maons, els paviments i altres superfícies massisses no la fan servir si no la tries a <b>Transparència</b>).</li>
 <li>El <b>Vidre</b> i l'<b>Aigua</b> només prenen el mapa de normals. La <b>Maqueta blanca</b> ignora els jocs.</li>
 </ul>
-<p>L'editor mostra el joc: una línia sota la imatge llista els mapes trobats, i la primera opció sota <b>Rugositat</b>,
-<b>Metall</b> i <b>Relleu</b> diu <b>Joc de textures: …</b> amb una petita vista prèvia d'aquell mapa (per a un mapa empaquetat, el canal usat).
-Tria-hi un altre mapa per substituir-lo, o <b>Sense mapa</b> per no fer-lo servir: ho té cada paràmetre amb imatge (a <b>Relleu</b>, la
-superfície queda llisa).</p>
+<p>L'editor mostra el joc: cada mapa té un sol lloc, i la primera opció hi diu <b>Joc de textures: …</b> amb una petita vista prèvia d'aquell mapa (per a un mapa empaquetat, el canal usat).
+Tria-hi un altre mapa per substituir-lo, o <b>Sense mapa</b> per no fer-lo servir: ho té cada paràmetre amb imatge.</p>
 
 <h4>Punts de partida</h4>
 {PRESETS}

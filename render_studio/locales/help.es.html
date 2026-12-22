@@ -246,15 +246,14 @@ Los ajustes finos empiezan ocultos y dicen <i>Automático</i> hasta que los muev
 rugosidad, la fuerza de la <b>oclusión ambiental</b> de un juego de texturas, la <b>Variación de tono</b> y la
 <b>Translucidez</b>. <b>Romper la repetición</b> (grupo Variación) disimula la repetición de la imagen en superficies
 irregulares; no es para ladrillos o baldosas con juntas. El tipo <b>Follaje</b> es para hojas y telas finas: la luz
-las atraviesa. Un mapa de normales elegido a
-mano tiene <b>Verde invertido (DirectX)</b>; si eliges el origen del relieve con la cantidad a 0, sube a 0,5. Con el
-relieve de un juego de texturas, <b>Cantidad</b> es su fuerza.</p>
+las atraviesa. Las <b>Normales</b> dicen
+ahí también si el mapa es <b>OpenGL</b> o <b>DirectX</b>, y cada mapa en blanco y negro tiene <b>Invertido</b> y el contraste. Si eliges un
+desplazamiento con la cantidad a 0, sube a 0,5.</p>
 <p>Controla cómo se <b>renderiza</b> cada material del modelo, en unos pocos ajustes sencillos. La lista muestra los
 materiales usados en el modelo (pasa el cursor por encima para ver su número de caras). La ventana se abre con el material de lo que está <b>seleccionado</b> en el modelo. Los cambios se aplican al <b>siguiente render</b>, se guardan en el documento, y cada uno es un paso de deshacer.
 El editor solo muestra los ajustes que cambian el render del material tal como es: los de su <b>tipo</b> (Metal para los
 materiales genéricos, Tamaño de la ondulación para el agua, Brillo propio para los luminosos, la altura y la densidad del césped para el césped), <b>Cambiar la
-imagen…</b> solo cuando tiene una imagen, y ningún control de Relieve mientras su juego de texturas da el relieve (elige un mapa de relieve
-y el control vuelve para escalarlo).</p>
+imagen…</b> solo cuando tiene una imagen, y una <b>Cantidad</b> solo para las normales o el desplazamiento que usas.</p>
 <p><b>Reconocido por el nombre.</b> Un material sin ajustes propios cuyo nombre (o el nombre del archivo de su imagen) dice qué
 es empieza como ese predefinido, en el editor <i>y</i> en el render: agua (aigua, agua, water, piscina, mar, llac…),
 vidrio (vidre, vidrio, glass, cristal…), césped (gespa, césped, grass, herba, lawn…; «herba alta», «tall grass», prat o
@@ -322,7 +321,8 @@ el material no tiene imagen propia; con una imagen, los mapas siguen su tamaño 
 <ul>
 <li><b>Imagen (B/N)</b>: la textura propia del material en blanco y negro (la veta de una madera para su rugosidad y relieve).</li>
 <li><b>Archivo de imagen…</b>: un mapa de rugosidad o de metal, o una máscara de dónde brilla (png, jpg, tif, bmp, exr, hdr, tga).</li>
-<li>Para el <b>Relieve</b>: <b>Automático</b>, <b>Grano fino</b>, <b>Imagen</b>, un <b>archivo de mapa de alturas</b> o un <b>archivo de mapa de normales</b>.</li>
+<li>El <b>Relieve</b> tiene dos, cada uno con su <b>Cantidad</b>; si usas los dos, se suman. <b>Normales</b>: un mapa de normales (una imagen azulada), el detalle más fino.
+<b>Desplazamiento</b>: un mapa de alturas (el blanco es alto), o <b>Grano fino</b>, <b>Hilos tejidos</b> (una tela, con su <b>Grosor del hilo</b>) o las partes claras y oscuras de la imagen.</li>
 <li><b>Invertido</b>: el blanco se vuelve negro, para una imagen cuyas partes oscuras deban ser las rugosas, en relieve o luminosas.</li>
 <li>El control de <b>Contraste</b>: 0 el mapa tal como es, 100 negro o blanco puro.</li>
 <li>La pequeña <b>vista previa</b> muestra lo que leerá el render. Un material sin imagen ignora un mapa de Imagen.</li>
@@ -344,10 +344,9 @@ cuando descarga un juego; los archivos que lista deben estar en la carpeta de la
 </ol>
 <p>Una imagen sin ninguno se renderiza como antes. Con un juego:</p>
 <ul>
-<li>El <b>mapa de normales</b> sustituye el relieve <b>automático</b> adivinado de la imagen; una fuente de relieve que hayas elegido
-(grano, trama, imagen) todavía se aplica, encima; un <b>archivo de imagen</b> tuyo (alturas o normales) lo sustituye. Un mapa de normales dibujado de la otra manera habitual (con el canal verde invertido) se gira solo.
-Sin mapa de normales, el mapa de <b>desplazamiento</b> da el relieve (1 cm del negro al blanco). Si están los dos, <b>Alturas</b> usa el
-desplazamiento y <b>Normales</b>, el mapa de normales. Para un archivo tuyo, <b>Archivo de imagen…</b>.</li>
+<li>El <b>mapa de normales</b> sustituye el relieve adivinado de la imagen. Si es OpenGL o DirectX se sabe solo por los archivos.</li>
+<li>El mapa de <b>desplazamiento</b> da el relieve (1 cm del negro al blanco) cuando no hay mapa de normales. Si están los dos no se usa, porque
+dibujan el mismo relieve: elige <b>Juego de texturas: desplazamiento</b> para añadirlo. Sombrea la superficie; la forma del modelo no cambia.</li>
 <li><b>Rugosidad</b>: el mapa del juego, escalado por el control deslizante (0,5 lo deja como está; más bajo lo pule, más alto lo vuelve rugoso).
 Un mapa de rugosidad que elijas aquí gana.</li>
 <li><b>Metal</b>: el mapa del juego; el control sube su valor más bajo. Un mapa de metal que elijas aquí gana.</li>
@@ -355,10 +354,8 @@ Un mapa de rugosidad que elijas aquí gana.</li>
 (el asfalto, los ladrillos, los pavimentos y otras superficies macizas no la usan si no la eliges en <b>Transparencia</b>).</li>
 <li>El <b>Vidrio</b> y el <b>Agua</b> solo toman el mapa de normales. La <b>Maqueta blanca</b> ignora los juegos.</li>
 </ul>
-<p>El editor muestra el juego: una línea bajo la imagen lista los mapas encontrados, y la primera opción bajo <b>Rugosidad</b>,
-<b>Metal</b> y <b>Relieve</b> dice <b>Juego de texturas: …</b> con una pequeña vista previa de ese mapa (para un mapa empaquetado, el canal usado).
-Elige otro mapa ahí para sustituirlo, o <b>Sin mapa</b> para no usarlo: lo tiene cada parámetro con imagen (en <b>Relieve</b>, la
-superficie queda lisa).</p>
+<p>El editor muestra el juego: cada mapa tiene un solo lugar, y su primera opción dice <b>Juego de texturas: …</b> con una pequeña vista previa de ese mapa (para un mapa empaquetado, el canal usado).
+Elige otro mapa ahí para sustituirlo, o <b>Sin mapa</b> para no usarlo: lo tiene cada parámetro con imagen.</p>
 
 <h4>Puntos de partida</h4>
 {PRESETS}

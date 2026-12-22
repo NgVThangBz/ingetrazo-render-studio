@@ -51,13 +51,15 @@ ed.select("Sofa")
 seen = lambda key: ed.blocks[key].isVisibleTo(ed)
 spec = lambda: (app.data.get("materials") or {}).get("Sofa") or {}
 row = ed.maps["bump"]
+def shape(kind):
+    row.source.setCurrentIndex(row.source.findData(kind)); row._source_chosen(0)
 def preset(key):
     ed.preset.setCurrentIndex(ed.preset.findData(key)); ed._preset(0); ed._flush()
 
 ok(not seen("weave_size"), "no thread size before")
-row.buttons.button("weave").click(); ed._flush()
+shape("weave"); ed._flush()
 ok(spec()["maps"]["bump"] == {"source": "weave"} and ed._get("bump") == 0.5 and seen("weave_size"),
-   "the Weave button: the relief is woven threads, at 0.5, and its thread size is in view")
+   "Woven threads: the displacement is woven threads, at 0.5, and its thread size is in view")
 ok("weave_size" not in spec(), "…by itself until chosen")
 ed.sliders["weave_size"].setValue(ed.sliders["weave_size"].value() + 20); ed._flush()
 ok(spec().get("weave_size", 0) > 3.0, "…and kept once chosen")
@@ -70,7 +72,7 @@ ed._show(ed.list.currentItem())
 ok(row.source.currentData() == "weave" and ed.preset.currentData() == "fabric_natural", "it comes back as it was kept")
 preset("fabric")
 ok("maps" not in spec() and spec()["sheen"] == 0.6, "Fabric (velvet) as it always was")
-row.buttons.button("grain").click(); ed._flush(); preset("concrete")
+shape("grain"); ed._flush(); preset("concrete")
 ok(spec()["maps"]["bump"] == {"source": "grain"}, "a preset still leaves a relief chosen by hand (other than threads)")
 
 print(f"\n{len(fails)} failure(s)")

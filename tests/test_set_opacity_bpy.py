@@ -66,8 +66,25 @@ b = build({**src("bump", "none"), "bump": 0.5})
 ok(b[2] == set() and b[0] == {"opacity.png"}, "relief without a map: smooth, the other maps stay")
 ok(build({"bump": 0.5}, normal="")[2] == set(), "(a set with no normal map has none to start)")
 ok(build(src("bump", "none"), normal="", displacement=maps["normal"])[2] == set(), "…the set's displacement is left out too")
-ok(build({**src("bump", "file", path=own.filepath_raw), "bump": 0.5})[2] == {"own.png"}, "a height map of one's own replaces the set's relief")
-ok(build({**src("bump", "normal", path=own.filepath_raw), "bump": 0.5})[2] == {"own.png"}, "…a normal map too")
-ok("normal.png" in build({**src("bump", "grain"), "bump": 0.5})[2], "a grain goes on top of the set's")
+grey, blue = own.filepath_raw, picture("blue.png").filepath_raw
+both = {"displacement": picture("displacement.png").filepath_raw}
+relief = lambda spec, **extra: build(spec, **extra)[2]
+def kept(bump, normal=None, **more):
+    return {"bump": 0.5, "maps": {k: v for k, v in (("bump", bump), ("normal", normal)) if v}, **more}
+ok(relief({}, **both) == {"normal.png"}, "a set with normals and displacement: the normals by themselves")
+ok(relief(kept({"source": "set"}), **both) == {"normal.png", "displacement.png"}, "…and the displacement on top when asked for")
+ok(relief(kept({"source": "set"}, {"source": "none"}), **both) == {"displacement.png"}, "…or alone")
+ok(relief(kept(None, {"source": "none"}), **both) == set(), "no normals and no displacement: smooth")
+ok(relief(kept(None, {"source": "file", "path": blue}), **both) == {"blue.png"}, "normals of one's own replace the set's")
+ok(relief(kept({"source": "set"}, {"source": "file", "path": blue}), **both) == {"blue.png", "displacement.png"}, "…under the set's displacement")
+ok(relief(kept({"source": "file", "path": grey}, {"source": "file", "path": blue})) == {"own.png", "blue.png"}, "both of one's own")
+ok(relief(kept(None, {"source": "file", "path": blue}), normal="", **both) == {"blue.png", "displacement.png"},
+   "a set with only a displacement, and normals of one's own")
+ok(relief(kept({"source": "file", "path": grey, "alone": True}), normal="", **both) == {"own.png"}, "heights of one's own replace the set's")
+# as they were kept before the two were apart
+ok(relief(kept({"source": "normal", "path": blue})) == {"blue.png"}, "earlier: a normal map chosen as the relief")
+ok(relief(kept({"source": "file", "path": grey})) == {"normal.png", "own.png"}, "earlier: heights on top of the set's normals")
+ok(relief(kept({"source": "file", "path": grey}), normal="", **both) == {"own.png", "displacement.png"}, "earlier: on top of its displacement too")
+ok("normal.png" in relief(kept({"source": "grain"})), "a grain goes on top of the set's")
 print("FAILED" if fails else "ALL PASSED", len(fails))
 sys.exit(1 if fails else 0)
