@@ -14,6 +14,7 @@ QSettings.setDefaultFormat(QSettings.IniFormat)
 QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, tempfile.mkdtemp())
 qa.setOrganizationName("RenderStudioTest"); qa.setApplicationName("depthwin")
 from PySide6.QtGui import QImage
+from render_studio import material_fx as M_fx
 from render_studio import depth_fx, output as O
 from render_studio.preview import ImageWindow
 
@@ -130,6 +131,17 @@ set_value(w.mat_sl["saturation"], 0.0); qa.processEvents()
 ok(sorted(w.mat_adj) == [1, 2], "…and the first one keeps its retouch")
 w.mat_pick.setChecked(True); w._material_picked(0.8, 0.8); qa.processEvents()
 ok(abs(value(w.mat_sl["exposure"]) - 1.5) < 0.05, "going back to the first shows what it had")
+hs = w.mat_sl["hue"]
+from render_studio import colour_scale as CS
+own = CS.main_colour(w.original[w.ids == 2])
+ok(all(isinstance(w.mat_sl[k], CS.ReferenceSlider) and w.mat_sl[k].reference == hs.reference for k in ("saturation", "warmth"))
+   and isinstance(w.adj["saturation"], CS.ReferenceSlider) and isinstance(w.adj["warmth"], CS.ReferenceSlider),
+   "saturation and warmth, of the material and of the whole picture, are colour scales too")
+ok(isinstance(hs, CS.ReferenceSlider) and all(abs(a - b) < 1e-6 for a, b in zip(hs.reference, own)),
+   "the hue's scale turns the picked material's main colour")
+at0 = hs.colour_at(hs.maximum() // 2)
+want = M_fx.retouched_colour(own, dict(M_fx.NEUTRAL, exposure=value(w.mat_sl["exposure"])))
+ok(max(abs(a - b) for a, b in zip(at0.getRgbF()[:3], want)) < 0.02, "…with the other retouches of the card in it (the exposure)")
 w.mat_pick.setChecked(True); w._material_picked(0.5, 0.1); qa.processEvents()
 ok(w.mat_sel == 2 and "sky" in w.status.text().lower(), "a click on the sky picks nothing, and says so")
 out = tmp / "mat_saved.png"

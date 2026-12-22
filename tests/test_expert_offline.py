@@ -422,4 +422,21 @@ ok("Expert" not in names() and row_visible("image.ao"), "without expert mode the
 panel.expert_mode.setChecked(True)
 ok(names()[-1] == "Expert", "expert mode adds it at the end")
 panel.expert_mode.setChecked(False)
+# -- the settings that change colours are drawn as colour scales, and so are their mirrors
+from render_studio import colour_scale as CS
+w_ = panel.sliders["warmth"]
+ok(isinstance(w_, CS.ColourScaleSlider) and isinstance(panel.sliders["saturation"], CS.ColourScaleSlider),
+   "Warmth and Saturation are colour scales")
+cool, warm = w_.colour_at(w_.minimum()), w_.colour_at(w_.maximum())
+ok(cool.blue() > cool.red() and warm.red() > warm.blue(), f"…cooler on the left, warmer on the right ({cool.name()} {warm.name()})")
+k = panel.fine.control("image.kelvin")
+ok(isinstance(k.slider, CS.ColourScaleSlider) and k.slider.colour_at(k.slider.maximum()).red() > k.slider.colour_at(k.slider.maximum()).blue(),
+   "the white balance is one too: a higher temperature, a warmer picture")
+t = panel.fine.control("image.tint").slider
+ok(t.colour_at(t.minimum()).green() > t.colour_at(t.minimum()).red() and t.colour_at(t.maximum()).red() > t.colour_at(t.maximum()).green(),
+   "the tint goes from green to magenta")
+for key in ("image.warmth", "image.kelvin"):
+    mirror(key).pull()
+    got = mirror(key).widget.findChild(CS.ColourScaleSlider) or mirror(key).widget
+    ok(isinstance(got, CS.ColourScaleSlider), f"the Expert page's {key} is a colour scale too")
 print("FAILED" if fails else "ALL OK"); sys.exit(1 if fails else 0)

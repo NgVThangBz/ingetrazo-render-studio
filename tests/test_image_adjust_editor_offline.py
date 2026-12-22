@@ -75,6 +75,47 @@ ok(ed.image_adj.sliders["hue"].value() == 60 and ed.image_adj.header.isChecked()
    "they come back when the material is selected, with the section open")
 ed.select("Plain")
 ok(ed.image_adj.spec() is None, "another material shows its own (none)")
+
+# the hue's groove is a colour scale of what the material's main colour becomes
+from render_studio import colour_scale as CS
+hs = ed.image_adj.sliders["hue"]
+ok(all(isinstance(x, CS.ReferenceSlider) for x in (hs, ed.image_adj.sliders["saturation"], ed.image_adj.tint_strength)),
+   "the hue, the saturation and the tint are colour scales")
+ok(tuple(round(c, 2) for c in hs.reference) == (0.5, 0.5, 0.5), f"without a picture it turns the material's colour ({hs.reference})")
+ed.select("Brick"); ed.image_adj.reset()
+br = hs.colour_at(0)
+ok(abs(br.red() - 200) <= 2 and abs(br.green() - 60) <= 2 and abs(br.blue() - 40) <= 2,
+   f"with a picture, its main colour, as it is at 0° ({br.name()})")
+far = hs.colour_at(120)
+ok(far.green() > far.red() and far.green() > far.blue(), f"…and turned 120° it is green ({far.name()})")
+ed.image_adj.set_colour("flat", (0.1, 0.2, 0.9))
+ok(hs.colour_at(0).blue() > 200, "a flat colour instead of the picture is what turns then")
+ed.image_adj.flat_check.setChecked(False)
+ok(hs.colour_at(0).red() > 190, "unticked, the picture's colour again")
+hs.resize(220, 24); px = hs.grab().toImage()
+ys = px.height() // 2
+left, right = QColor(px.pixel(int(px.width() * 0.04), ys)), QColor(px.pixel(int(px.width() * 0.96), ys))
+ok(left.hue() >= 0 and right.hue() >= 0 and abs(left.hue() - right.hue()) < 40 and left.saturation() > 80,
+   f"the groove is drawn in colour, the same at both ends (±180°) ({left.name()} {right.name()})")
+def thickness(sl):
+    sl.resize(220, 24); im = sl.grab().toImage(); x = int(im.width() * 0.85); back = im.pixel(x, 0)
+    rows = [y for y in range(im.height()) if im.pixel(x, y) != back]
+    return rows[-1] - rows[0] + 1 if rows else 0
+plain = ed.image_adj.sliders["brightness"]
+ok(abs(thickness(hs) - thickness(plain)) <= 1, f"the coloured groove is as thick as a plain one ({thickness(hs)} / {thickness(plain)} px)")
+mid = QColor(px.pixel(int(px.width() * 0.3), ys))
+ok(abs(mid.hue() - left.hue()) > 40, f"…and other colours on the way ({mid.name()})")
+sat = ed.image_adj.sliders["saturation"]
+ok(sat.colour_at(0).saturation() < 5 and sat.colour_at(200).saturation() > sat.colour_at(100).saturation(),
+   "the saturation's scale goes from grey to more vivid than the picture")
+ed.image_adj.sliders["hue"].setValue(120)
+ok(sat.colour_at(100).green() > sat.colour_at(100).red(), "…and shows the hue as it is set (green)")
+ed.image_adj.sliders["hue"].setValue(0)
+ed.image_adj.set_colour("tint", (0.1, 0.4, 1.0))
+ts = ed.image_adj.tint_strength
+ok(ts.colour_at(0).red() > 190 and ts.colour_at(100).blue() > ts.colour_at(100).red(), "the tint's scale goes from the picture to the tinted colour")
+ed.image_adj.reset(); ed._flush()
+ed.select("Plain")
 ed.select("Brick"); ed.image_adj.sliders["hue"].setValue(0); ed.image_adj.reset(); ed._flush()
 ok("image" not in spec("Brick"), "resetting the picture removes them from the settings")
 ed.select("Brick"); ed.image_adj.sliders["brightness"].setValue(-30); ed._flush()

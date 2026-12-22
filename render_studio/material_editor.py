@@ -31,6 +31,7 @@ from . import blender_edit as BlenderEdit
 from . import material_view as MV
 from .material_preview import HEIGHT as SAMPLE_HEIGHT, WIDTH as SAMPLE_WIDTH, MaterialPreview
 from . import pbr, studio_data, widgets
+from . import colour_scale
 from .image_adjust import ImageAdjust
 
 _FIELDS = (  # key, label, lo, hi, tip
@@ -1768,6 +1769,9 @@ class MaterialEditor(QDialog):
             spec.get("grass_height", M.DEFAULT_GRASS_HEIGHT)))
         self._set_slider("transparency", 1.0 - opacity_mod.material_opacity(self.app.scene, name))
         self.image_adj.load(spec.get("image"), bool(picture))
+        mat = (getattr(self.app.scene, "materials", None) or {}).get(name)
+        self.image_adj.set_reference(colour_scale.main_colour_of_file(picture) if picture else
+                                     (getattr(mat, "color", None) if mat is not None else None))
         self.untile.setChecked(bool(spec.get("untile")))
         if spec.get("image"):
             self.cards["image"][0].set_open(True)

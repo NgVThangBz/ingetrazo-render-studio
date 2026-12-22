@@ -11,7 +11,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFileDialog
 
-from . import params, widgets
+from . import colour_scale, params, widgets
 from .i18n import tr
 from .section_panel import ColourButton
 
@@ -97,7 +97,10 @@ class FineControls(QObject):
             button.changed.connect(self._changed)
             return button
         step, fmt, scale = p.step or 0.05, p.fmt or "{:.2f}", None
-        slider = widgets.NumberSlider(p.lo, p.hi, step, fmt, special=p.special)
+        scale = colour_scale.panel_scale(p.key)             # the white balance and its tint: drawn as a colour scale
+        slider = widgets.NumberSlider(p.lo, p.hi, step, fmt, special=p.special,
+                                      make=(lambda: colour_scale.ColourScaleSlider(
+                                          lambda u: scale(p.lo + u * step))) if scale else None)
         slider.valueChanged.connect(self._changed)
         return slider
 

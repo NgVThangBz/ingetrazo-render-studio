@@ -29,10 +29,10 @@ from PySide6.QtCore import QSettings, QSize, Qt, QTimer
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QDialog,
                                QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
-                               QScrollArea, QSizePolicy, QSlider, QSpinBox, QStyle, QTabBar, QToolButton,
+                               QScrollArea, QSizePolicy, QSpinBox, QStyle, QTabBar, QToolButton,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from . import icons, wheel_guard, widgets
+from . import colour_scale, icons, wheel_guard, widgets
 from . import blender_edit as BlenderEdit
 from . import material_view as MV
 from .material_preview import MaterialPreview
@@ -95,18 +95,6 @@ def _spin(lo, hi, decimals, step, suffix="", tip=""):
     s.setKeyboardTracking(False)        # one change when the typing ends, not one per digit
     s.setToolTip(tip)
     return _narrow(s)
-
-
-def _kelvin_groove() -> str:
-    stops = []
-    for i in range(9):
-        k = L.MIN_KELVIN + (L.MAX_KELVIN - L.MIN_KELVIN) * i / 8
-        r, g, b = L.kelvin_to_rgb(k)
-        stops.append(f"stop:{i / 8:.3f} rgb({int(r * 255)},{int(g * 255)},{int(b * 255)})")
-    return ("QSlider::groove:horizontal { height: 8px; border-radius: 4px; background: "
-            "qlineargradient(x1:0, y1:0, x2:1, y2:0, " + ", ".join(stops) + "); }"
-            "QSlider::handle:horizontal { width: 10px; margin: -4px 0; border-radius: 5px; "
-            "background: palette(button); border: 1px solid palette(mid); }")
 
 
 def kelvin_name(k: int) -> str:
@@ -516,11 +504,10 @@ class LightsTab(QWidget):
         krow = QVBoxLayout()
         krow.setContentsMargins(0, 0, 0, 0)
         krow.setSpacing(2)
-        self.kelvin = QSlider(Qt.Horizontal)
+        self.kelvin = colour_scale.ColourScaleSlider(L.kelvin_to_rgb)    # the light's colour along it, as the other colour sliders
         self.kelvin.setRange(L.MIN_KELVIN, L.MAX_KELVIN)
         self.kelvin.setSingleStep(100)
         self.kelvin.setPageStep(500)
-        self.kelvin.setStyleSheet(_kelvin_groove())
         self.kelvin.setMinimumWidth(40)
         self.kelvin.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         self.kelvin_spin = QSpinBox()

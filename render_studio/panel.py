@@ -35,7 +35,7 @@ from .toolbar import Commands
 from . import preset_files
 from .ambient import AmbientBox
 from .preset_gallery import PresetGallery, presets_folder
-from . import bindings, engine_probe, icons, layouts
+from . import bindings, colour_scale, engine_probe, icons, layouts
 from . import blender_download, depth_fx, host_api
 from .blender_download_box import BlenderDownloadBox
 from .expert import ExpertTab
@@ -745,7 +745,8 @@ class StudioPanel(QWidget):
         for key, (label, lo, hi, default, _unit) in presets.SLIDERS.items():
             block, _amb = presets.studio(self.preset.currentData())
             value = default if default is not None else block.get(key, 0.0)
-            s_ = _slider(lo, hi, float(value))
+            scale = colour_scale.panel_scale(key)           # warmth, saturation: drawn as a colour scale
+            s_ = _slider(lo, hi, float(value), make=(lambda sc=scale: colour_scale.ColourScaleSlider(sc)) if scale else None)
             row = SliderRow(s_, presets.SLIDER_FORMATS[key], presets.SLIDER_HINTS[key])
             self.sliders[key], self.slider_rows[key] = s_, row
             if presets.SLIDER_PAGE[key] == "sky":

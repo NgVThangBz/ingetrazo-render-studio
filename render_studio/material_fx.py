@@ -47,6 +47,12 @@ def retouch_region(rgb: np.ndarray, values: dict) -> np.ndarray:
     return out
 
 
+def retouched_colour(rgb, values: dict) -> tuple[float, float, float]:
+    """What one colour (floats 0..1) becomes with the retouch ``values`` (the same sums as the picture: for the hue's scale)."""
+    px = (np.clip(np.asarray(rgb[:3], np.float32), 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8).reshape(1, 1, 3)
+    return tuple(float(c) / 255.0 for c in retouch_region(px, values)[0, 0])
+
+
 def _soft(mask: np.ndarray) -> np.ndarray:
     """The mask with a one-pixel soft edge (the render's ids have none: the retouched material blends into its neighbours)."""
     m = mask.astype(np.float32)

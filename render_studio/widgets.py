@@ -9,8 +9,9 @@ from PySide6.QtWidgets import (QStyle, QStyleOptionToolButton, QStylePainter, QT
                                QLabel, QSizePolicy, QSlider, QVBoxLayout, QWidget)
 
 
-def slider(lo, hi, value, steps=200):
-    s = QSlider(Qt.Horizontal)
+def slider(lo, hi, value, steps=200, make=None):
+    """A slider over ``lo``…``hi`` in ``steps``; ``make`` builds it when it isn't a plain one (``HueSlider``)."""
+    s = make() if make else QSlider(Qt.Horizontal)
     s.setRange(0, steps)
     s.setProperty("lo", lo)
     s.setProperty("hi", hi)
@@ -373,13 +374,13 @@ class NumberSlider(QWidget):
     """A slider over a range of numbers with its value beside it (``fmt``): ``value()``, ``setValue()``, ``valueChanged``."""
     valueChanged = Signal(float)
 
-    def __init__(self, lo: float, hi: float, step: float, fmt: str = "{:.1f}", parent=None, special: str = ""):
+    def __init__(self, lo: float, hi: float, step: float, fmt: str = "{:.1f}", parent=None, special: str = "", make=None):
         super().__init__(parent)
         from PySide6.QtWidgets import QSlider
         self._lo, self._step, self._fmt, self._special = float(lo), float(step), fmt, special
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        self.slider = QSlider(Qt.Horizontal)
+        self.slider = make() if make else QSlider(Qt.Horizontal)      # ``make``: a ``ColourScaleSlider``, say
         self.slider.setRange(0, int(round((hi - lo) / step)))
         self.slider.valueChanged.connect(self._moved)
         self.label = QLabel("")

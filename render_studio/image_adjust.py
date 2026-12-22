@@ -15,6 +15,8 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QCheckBox, QColorDialog, QFormLayout, QHBoxLayout, QLabel, QPushButton,
                                QSlider, QToolButton, QVBoxLayout, QWidget)
 
+from . import colour_scale as CS
+
 #: key → (label, minimum, maximum, default, tooltip); the slider works in these units.
 SLIDERS = (
     ("hue", "Hue", -180, 180, 0, "Turn every colour of the picture round the colour wheel, in degrees."),
@@ -39,6 +41,7 @@ class ImageAdjust(QWidget):
         self._loading = False
         self.tint = None            # a colour (floats 0-1) or None
         self.flat = None            # the colour that replaces the picture, or None
+        self.own_colour = None      # the main colour of the picture (or the material's colour): what the hue scale turns
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         self.header = QToolButton()
@@ -57,7 +60,11 @@ class ImageAdjust(QWidget):
         self.form = form
         self.sliders, self.values, self._rows = {}, {}, {}
         for key, label, lo, hi, default, tip in SLIDERS:
-            s = QSlider(Qt.Horizontal)
+            if key in ("hue", "saturation"):                 # their groove is a colour scale of what the picture becomes
+                s = CS.ReferenceSlider(lambda ref, u, k=key: self._result(ref, {k: u}),
+                                       units=lambda raw, k=key: raw / _SCALE.get(k, 1.0))
+            else:
+                s = QSlider(Qt.Horizontal)
             s.setRange(lo, hi)
             s.setValue(default)
             s.setToolTip(tip)
@@ -76,7 +83,8 @@ class ImageAdjust(QWidget):
                                  "the slider is how much.")
         self.tint_btn.clicked.connect(lambda: self._pick("tint"))
         _swatch(self.tint_btn, None)
-        self.tint_strength = QSlider(Qt.Horizontal)
+        self.tint_strength = CS.ReferenceSlider(lambda ref, u: self._result(ref, {"tint_strength": u}),
+                                                units=lambda raw: raw / 100.0)
         self.tint_strength.setRange(0, 100)
         self.tint_strength.setValue(50)
         self.tint_strength.valueChanged.connect(self._tint_moved)
@@ -124,6 +132,8 @@ class ImageAdjust(QWidget):
         self._edited()
 
     def _edited(self, *_a):
+        if "saturation" in self.sliders and hasattr(self, "flat_check"):
+            self._update_scale()                       # (each scale shows the others too: all are drawn again)
         if not self._loading:
             self.changed.emit()
 
@@ -159,9 +169,33 @@ class ImageAdjust(QWidget):
         self.flat_check.setChecked(bool(spec.get("flat")))
         _swatch(self.flat_btn, self.flat)
         self._loading = False
+        self._update_scale()
         self.set_has_picture(has_picture)
         if spec:
             self.header.setChecked(True)               # something is set: show it
+
+    def set_reference(self, rgb):
+        """The main colour of the material's picture, or its colour without one (floats 0..1, or None): the hue's
+        scale shows what it becomes. The flat colour, when it replaces the picture, wins."""
+        self.own_colour = list(rgb[:3]) if rgb else None
+        self._update_scale()
+
+    def _update_scale(self):
+        flat = self.flat if self.flat_check.isChecked() and self.flat is not None else None
+        for s in (self.sliders["hue"], self.sliders["saturation"], self.tint_strength):
+            s.set_reference(flat or self.own_colour)
+
+    def _result(self, rgb, override):
+        """What the colour ``rgb`` becomes with the hue, saturation and tint as they are, ``override`` taking the place of
+        the one being drawn (in the spec's units): the colour scales of their grooves. In Blender's order; the brightness
+        and contrast are left out (they don't change the colour)."""
+        def now(key):
+            return override[key] if key in override else self.sliders[key].value() / _SCALE.get(key, 1.0)
+        out = CS.hsv_saturate(CS.hsv_turn(rgb, now("hue")), now("saturation"))
+        strength = override.get("tint_strength", self.tint_strength.value() / 100.0)
+        if self.tint is not None and strength > 0:
+            out = tuple(c * (1.0 - strength + strength * t) for c, t in zip(out, self.tint))
+        return out
 
     def set_has_picture(self, has_picture: bool):
         for key in ("rotation", "flat"):

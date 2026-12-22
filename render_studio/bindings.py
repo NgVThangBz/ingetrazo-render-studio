@@ -222,7 +222,8 @@ class Mirror:
             self.pull = lambda: self.widget.set_rgb(control.rgb())
         elif isinstance(control, widgets.NumberSlider):
             hi = control._lo + control.slider.maximum() * control._step
-            self.widget = widgets.NumberSlider(control._lo, hi, control._step, control._fmt, special=control._special)
+            twin = getattr(control.slider, "twin", None)     # a colour scale: the mirror is one too
+            self.widget = widgets.NumberSlider(control._lo, hi, control._step, control._fmt, special=control._special, make=twin)
             self.widget.valueChanged.connect(control.setValue)
             self.pull = lambda: self._quietly(lambda: (self.widget.setValue(control.value()), self.widget._moved()))
         elif isinstance(control, widgets.RadiusSlider):
@@ -336,7 +337,7 @@ class Mirror:
         row = control.parentWidget()
         while row is not None and not isinstance(row, widgets.SliderRow):
             row = row.parentWidget()
-        copy = QSlider(Qt.Horizontal)
+        copy = control.twin() if hasattr(control, "twin") else QSlider(Qt.Horizontal)     # a colour scale: the mirror is one too
         copy.setRange(control.minimum(), control.maximum())
         for name in ("lo", "hi"):                    # what the row reads its text from
             copy.setProperty(name, control.property(name))

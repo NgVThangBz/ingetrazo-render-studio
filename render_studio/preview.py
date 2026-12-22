@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QFormLayout
                                QWidget)
 
 from . import labels_above, icons, wheel_guard
-from . import depth_fx, light_fx, material_fx, post
+from . import colour_scale, depth_fx, light_fx, material_fx, post
 from .output import save_name
 from .preview_nav import Navigator, PreviewView
 from .widgets import Card, ChoiceButtons, SliderRow, flat_style, slider, split_button, value, set_value
@@ -69,6 +69,10 @@ NOTES = {
     "final": "Final picture. The sliders retouch it instantly (the scene is not rendered again); "
              "Save image… saves what you see.",
 }
+
+
+_MAT_SCALES = ("hue", "saturation", "warmth")      # the Material card's sliders drawn as colour scales
+_RETOUCH_SCALES = ("saturation", "warmth")         # the Retouch card's
 
 
 class ImageWindow(QWidget):
@@ -265,8 +269,9 @@ class ImageWindow(QWidget):
         form = box.body_layout
         self.adj, self.adj_rows = {}, {}
         for key, label, lo, hi, fmt, hint in post.ADJUSTMENTS:
-            s_ = slider(lo, hi, post.NEUTRAL[key])
+            s_ = slider(lo, hi, post.NEUTRAL[key], make=(lambda k=key: self._retouch_scale(k)) if key in _RETOUCH_SCALES else None)
             s_.valueChanged.connect(self._later)
+            s_.valueChanged.connect(self._retouch_scales)
             row = SliderRow(s_, fmt, hint)
             self.adj[key], self.adj_rows[key] = s_, row
             line = QHBoxLayout()
@@ -505,7 +510,7 @@ class ImageWindow(QWidget):
         form.addLayout(row)
         self.mat_sl, self.mat_rows = {}, {}
         for key, label, lo, hi, fmt, hint in material_fx.CONTROLS:
-            s_ = slider(lo, hi, material_fx.NEUTRAL[key])
+            s_ = slider(lo, hi, material_fx.NEUTRAL[key], make=(lambda k=key: self._material_scale(k)) if key in _MAT_SCALES else None)
             s_.valueChanged.connect(self._material_slider)
             r_ = SliderRow(s_, fmt, hint)
             self.mat_sl[key], self.mat_rows[key] = s_, r_
@@ -519,6 +524,30 @@ class ImageWindow(QWidget):
             s_.setEnabled(False)
         self.mat_box.setVisible(False)
         parent_layout.addWidget(self.mat_box)
+
+    def _retouch_scales(self, *_a) -> None:
+        for key in _RETOUCH_SCALES:
+            if key in self.adj:
+                self.adj[key].update()                   # each scale shows the other retouches too
+
+    def _material_scale(self, key):
+        """A colour slider of the Material card, drawn as a colour scale: what the material's main colour becomes at each place,
+        with the card's other retouches in it too (they are read when it is drawn)."""
+        def change(rgb, u):
+            vals = {k: value(s_) for k, s_ in self.mat_sl.items()}
+            return material_fx.retouched_colour(rgb, {**material_fx.NEUTRAL, **vals, key: u})
+        return colour_scale.ReferenceSlider(change)
+
+    def _retouch_scale(self, key):
+        """A colour slider of the Retouch card as a colour scale: the picture's main colour (the saturation) or a white wall
+        (the warmth), with the card's other retouches in it."""
+        def change(rgb, u):
+            vals = {k: value(s_) for k, s_ in self.adj.items()}
+            vals.update({"vignette": 0.0, key: u})
+            import numpy as np
+            px = (np.clip(np.asarray(rgb, np.float32), 0, 1) * 255 + 0.5).astype(np.uint8).reshape(1, 1, 3)
+            return tuple(float(c) / 255.0 for c in post.adjust(px, vals)[0, 0])
+        return colour_scale.ReferenceSlider(change, default=colour_scale.WHITE_WALL if key == "warmth" else colour_scale.DEFAULT_REFERENCE)
 
     def _material_picked(self, fx: float, fy: float) -> None:
         if not self.mat_pick.isChecked():
@@ -544,8 +573,15 @@ class ImageWindow(QWidget):
             s_.blockSignals(False)
             s_.setEnabled(bool(n))
             self.mat_rows[key].setEnabled(bool(n))
+        own = None
+        if n and self.original is not None and self.ids is not None and self.ids.shape == self.original.shape[:2]:
+            own = colour_scale.main_colour(self.original[self.ids == n])
+        for key in _MAT_SCALES:
+            self.mat_sl[key].set_reference(own)
 
     def _material_slider(self, *_a) -> None:
+        for key in _MAT_SCALES:
+            self.mat_sl[key].update()                    # each scale shows the other retouches too
         if not self.mat_sel:
             return
         vals = {k: value(s_) for k, s_ in self.mat_sl.items()}
@@ -1214,6 +1250,8 @@ class ImageWindow(QWidget):
             arr = np.frombuffer(ptr, dtype=np.uint8, count=img.bytesPerLine() * h)
             arr = arr.reshape(h, img.bytesPerLine())[:, : w * 3].reshape(h, w, 3)
             self.original = arr.copy()
+        if "saturation" in getattr(self, "adj", {}):
+            self.adj["saturation"].set_reference(colour_scale.main_colour(self.original))   # its scale: on the picture's colour
 
     def adjustments(self) -> dict:
         return {k: value(s) for k, s in self.adj.items()}
