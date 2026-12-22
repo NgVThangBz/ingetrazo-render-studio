@@ -1085,6 +1085,10 @@ class MaterialEditor(QDialog):
             if spec_sig != getattr(self, "_shown_specs", None):
                 self._shown_specs = spec_sig       # a setting changed (an undo, say): the pane only
                 self._show(self.list.currentItem())
+            elif not self._tile_timer.isActive() and self._tile_elsewhere(current):
+                self._sync_source(current)         # its size changed in Properties, or with an undo
+                self._update_cube()
+                self._request_sample()
             return
         self._shown_rows, self._shown_specs = shown, spec_sig
         self._loading = True
@@ -1294,6 +1298,13 @@ class MaterialEditor(QDialog):
                 self._tile_loading = False
         self._tile_timer.start()
 
+    def _tile_elsewhere(self, name) -> bool:
+        """The size the material has in the document is not the one shown here."""
+        mat = (getattr(self.app.scene, "materials", None) or {}).get(name) if name else None
+        tex = getattr(mat, "texture", None)
+        return bool(tex) and (abs(float(tex.get("sw", 1.0) or 1.0) - self.tile_w.value()) > 0.006
+                              or abs(float(tex.get("sh", 1.0) or 1.0) - self.tile_h.value()) > 0.006)
+
     def _apply_tile(self):
         """The size the picture has on the model, on every face and object that wears the material."""
         from . import material_tools
@@ -1301,6 +1312,7 @@ class MaterialEditor(QDialog):
         if mat is not None and mat.texture and material_tools.set_texture_size(
                 self.app, name, self.tile_w.value(), self.tile_h.value()):
             self._update_cube()
+            self._request_sample()
 
     def _edit_label(self):
         """The pencil's tip says what it opens: the program chosen, GIMP or Krita when found, else the system's."""

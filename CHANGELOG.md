@@ -6,6 +6,9 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 
 - **Opal glass:** a *Glass* material has **Translucency** too, in the Expert tab. The glass lights up with what is behind it, keeps its shine, and
   hides what is on the other side: at 100 % nothing is seen through. It is 0 until you move it, so the glass you have renders the same.
+- **Size of a material's picture:** it now reaches the faces that were moved, turned or imported too, in the model and in the render; a face
+  whose texture was scaled by hand (*Texture ▸ Position*) keeps its own. The sample is made
+  again with it, and *Properties ▸ Materials* and the material editor show the same size, whichever changes it.
 
 ## 0.38.0
 
