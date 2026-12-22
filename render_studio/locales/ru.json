@@ -657,7 +657,6 @@
 "Save…": "Сохранить…",
 "Load…": "Загрузить…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Сохранить этот материал (цвет или изображение, настройки и отделку) в файл вместе с изображениями, чтобы использовать в другом чертеже.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Добавить сохранённый материал в этот чертёж (он добавляется; ничего не красится).",
 "Save the material": "Сохранить материал",
 "Saved {name} in {path}": "{name} сохранён в {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} ещё нет в материалах документа, поэтому его нельзя сохранить (сначала покрасьте им грань).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "Окрашено целиком: {n}",
 "…and {n} more": "…и ещё {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Копии имеют то же имя, кроме числа в конце («Дуб (2)», «Дуб.001»), и выглядят одинаково: тот же цвет, изображение, прозрачность и те же настройки рендера. Всё, что носит копию, получает этот материал, а копия удаляется из чертежа. Один шаг отмены.",
-"1 painted whole": "Окрашено целиком: 1"
+"1 painted whole": "Окрашено целиком: 1",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Добавляет в этот чертёж сохранённый материал или материалы из файла Blender (.blend). Они только добавляются, ничего не окрашивается.",
+"Reading {name} with Blender…": "Чтение {name} в Blender…",
+"{n} materials loaded.": "Загружено материалов: {n}.",
+"Pictures not found: {names}.": "Изображения не найдены: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Изображения уменьшены до 2048 пикселей, чтобы чертёж оставался лёгким.",
+"Values driven by a script stay fixed.": "Значения, управляемые скриптом, остаются постоянными.",
+"{file} has {n} materials. Choose which to load:": "Материалов в {file}: {n}. Выберите, какие загрузить:",
+"Search…": "Поиск…",
+"Ctrl or Shift and a click choose several.": "Ctrl или Shift и щелчок выбирают несколько.",
+"Load": "Загрузить",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "Не удалось прочитать {name}. Файл может быть повреждён или сохранён в более новой версии Blender, чем использует Render Studio.",
+"{name} has no materials.": "В {name} нет материалов."
 }

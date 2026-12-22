@@ -657,7 +657,6 @@
 "Save…": "ບັນທຶກ…",
 "Load…": "ໂຫຼດ…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "ບັນທຶກວັດສະດຸນີ້ (ສີ ຫຼື ຮູບ, ການຕັ້ງຄ່າ ແລະ ພື້ນຜິວ) ໃສ່ໄຟລ໌, ພ້ອມຮູບຂອງມັນ, ເພື່ອໃຊ້ໃນແບບແຕ້ມອື່ນ.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "ນຳວັດສະດຸທີ່ບັນທຶກໄວ້ເຂົ້າແບບແຕ້ມນີ້ (ມັນຖືກເພີ່ມ; ບໍ່ໄດ້ທາສີຫຍັງ).",
 "Save the material": "ບັນທຶກວັດສະດຸ",
 "Saved {name} in {path}": "ບັນທຶກ {name} ໃນ {path} ແລ້ວ",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} ຍັງບໍ່ຢູ່ໃນວັດສະດຸຂອງເອກະສານ, ສະນັ້ນບັນທຶກບໍ່ໄດ້ (ທາສີໜ້າດ້ວຍມັນກ່ອນ).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "ທາທັງຊິ້ນ {n}",
 "…and {n} more": "…ແລະອີກ {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "ສຳເນົາມີຊື່ດຽວກັນ ຍົກເວັ້ນຕົວເລກທ້າຍຊື່ («ໄມ້ໂອກ (2)», «ໄມ້ໂອກ.001») ແລະເບິ່ງຄືກັນ: ສີ, ຮູບ, ຄວາມໂປ່ງໃສ ແລະການຕັ້ງຄ່າເຣັນເດີດຽວກັນ. ສິ່ງທີ່ໃຊ້ສຳເນົາຈະໃຊ້ວັດສະດຸນີ້ແທນ ແລະສຳເນົາຈະອອກຈາກແບບ. ຍົກເລີກໄດ້ໃນຂັ້ນດຽວ",
-"1 painted whole": "ທາທັງຊິ້ນ 1"
+"1 painted whole": "ທາທັງຊິ້ນ 1",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "ນຳວັດສະດຸທີ່ບັນທຶກໄວ້ ຫຼື ວັດສະດຸຈາກໄຟລ໌ Blender (.blend) ເຂົ້າມາໃນແບບນີ້. ພຽງແຕ່ເພີ່ມເຂົ້າມາ, ບໍ່ໄດ້ທາສີຫຍັງ.",
+"Reading {name} with Blender…": "ກຳລັງອ່ານ {name} ດ້ວຍ Blender…",
+"{n} materials loaded.": "ໂຫຼດວັດສະດຸແລ້ວ {n} ລາຍການ.",
+"Pictures not found: {names}.": "ບໍ່ພົບຮູບພາບ: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "ຫຼຸດຂະໜາດຮູບພາບເປັນ 2048 ພິກເຊວ ເພື່ອໃຫ້ແບບບໍ່ໜັກເກີນໄປ.",
+"Values driven by a script stay fixed.": "ຄ່າທີ່ຄວບຄຸມດ້ວຍສະຄຣິບຈະຄົງທີ່.",
+"{file} has {n} materials. Choose which to load:": "{file} ມີວັດສະດຸ {n} ລາຍການ. ເລືອກລາຍການທີ່ຈະໂຫຼດ:",
+"Search…": "ຄົ້ນຫາ…",
+"Ctrl or Shift and a click choose several.": "ກົດ Ctrl ຫຼື Shift ແລ້ວຄລິກເພື່ອເລືອກຫຼາຍລາຍການ.",
+"Load": "ໂຫຼດ",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "ອ່ານ {name} ບໍ່ໄດ້. ໄຟລ໌ອາດເສຍຫາຍ ຫຼື ບັນທຶກດ້ວຍ Blender ທີ່ໃໝ່ກວ່າລຸ້ນທີ່ Render Studio ໃຊ້.",
+"{name} has no materials.": "{name} ບໍ່ມີວັດສະດຸ."
 }

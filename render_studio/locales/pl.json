@@ -657,7 +657,6 @@
 "Save…": "Zapisz…",
 "Load…": "Wczytaj…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Zapisuje ten materiał (jego kolor lub obraz, ustawienia i wykończenie) do pliku wraz z obrazami, aby użyć go w innym rysunku.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Wprowadza zapisany materiał do tego rysunku (jest dodawany; nic nie jest malowane).",
 "Save the material": "Zapisz materiał",
 "Saved {name} in {path}": "Zapisano {name} w {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} nie ma jeszcze wśród materiałów dokumentu, więc nie można go zapisać (najpierw pomaluj nim ścianę).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "Malowane w całości: {n}",
 "…and {n} more": "…i {n} więcej",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Kopie mają tę samą nazwę poza liczbą na końcu („Dąb (2)”, „Dąb.001”) i wyglądają tak samo: ten sam kolor, obraz i przezroczystość oraz te same ustawienia renderu. To, co nosi kopię, nosi teraz ten materiał, a kopia znika z rysunku. Jeden krok cofania.",
-"1 painted whole": "Malowane w całości: 1"
+"1 painted whole": "Malowane w całości: 1",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Wczytuje do tego rysunku zapisany materiał albo materiały z pliku Blendera (.blend). Są dodawane; nic nie jest malowane.",
+"Reading {name} with Blender…": "Odczytywanie {name} w Blenderze…",
+"{n} materials loaded.": "Wczytane materiały: {n}.",
+"Pictures not found: {names}.": "Nie znaleziono obrazów: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Obrazy zmniejszono do 2048 pikseli, aby rysunek pozostał lekki.",
+"Values driven by a script stay fixed.": "Wartości sterowane skryptem pozostają stałe.",
+"{file} has {n} materials. Choose which to load:": "Materiały w {file}: {n}. Wybierz, które wczytać:",
+"Search…": "Szukaj…",
+"Ctrl or Shift and a click choose several.": "Ctrl lub Shift i kliknięcie wybierają kilka.",
+"Load": "Wczytaj",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "Nie można odczytać {name}. Plik może być uszkodzony lub zapisany w Blenderze nowszym niż używany przez Render Studio.",
+"{name} has no materials.": "{name} nie ma materiałów."
 }

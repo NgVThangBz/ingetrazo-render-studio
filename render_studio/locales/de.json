@@ -657,7 +657,6 @@
 "Save…": "Speichern…",
 "Load…": "Laden…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Dieses Material (seine Farbe oder sein Bild, Einstellungen und Oberfläche) samt Bildern in einer Datei speichern, um es in einer anderen Zeichnung zu verwenden.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Ein gespeichertes Material in diese Zeichnung holen (es wird hinzugefügt; nichts wird bemalt).",
 "Save the material": "Material speichern",
 "Saved {name} in {path}": "{name} in {path} gespeichert",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} ist noch nicht in den Materialien des Dokuments und kann daher nicht gespeichert werden (bemalen Sie zuerst eine Fläche damit).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "{n} als Ganzes bemalt",
 "…and {n} more": "…und {n} weitere",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Kopien haben denselben Namen bis auf eine Zahl am Ende („Eiche (2)“, „Eiche.001“) und sehen gleich aus: dieselbe Farbe, dasselbe Bild, dieselbe Transparenz und dieselben Render-Einstellungen. Was eine Kopie trägt, trägt nun dieses, und die Kopie verlässt die Zeichnung. Ein Rückgängig-Schritt.",
-"1 painted whole": "1 als Ganzes bemalt"
+"1 painted whole": "1 als Ganzes bemalt",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Holt ein gespeichertes Material oder die Materialien einer Blender-Datei (.blend) in diese Zeichnung. Sie werden hinzugefügt; nichts wird bemalt.",
+"Reading {name} with Blender…": "{name} wird mit Blender gelesen…",
+"{n} materials loaded.": "{n} Materialien geladen.",
+"Pictures not found: {names}.": "Bilder nicht gefunden: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Die Bilder wurden auf 2048 Pixel verkleinert, damit die Zeichnung klein bleibt.",
+"Values driven by a script stay fixed.": "Von einem Skript gesteuerte Werte bleiben fest.",
+"{file} has {n} materials. Choose which to load:": "{file} hat {n} Materialien. Welche sollen geladen werden?",
+"Search…": "Suchen…",
+"Ctrl or Shift and a click choose several.": "Mit Strg oder Umschalt und Klick mehrere wählen.",
+"Load": "Laden",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "{name} konnte nicht gelesen werden. Die Datei ist vielleicht beschädigt oder mit einem neueren Blender gespeichert, als Render Studio verwendet.",
+"{name} has no materials.": "{name} hat keine Materialien."
 }

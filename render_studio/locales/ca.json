@@ -657,7 +657,6 @@
 "Save…": "Desa…",
 "Load…": "Carrega…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Desa aquest material (color o imatge, ajustaments i acabat) en un fitxer, amb les seves imatges, per fer-lo servir en un altre dibuix.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Porta un material desat a aquest dibuix (s'afegeix; no es pinta res).",
 "Save the material": "Desa el material",
 "Saved {name} in {path}": "{name} desat a {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} encara no és als materials del document, així que no es pot desar (pinta-hi una cara abans).",
@@ -1379,5 +1378,17 @@
 "{n} painted whole": "{n} pintats sencers",
 "…and {n} more": "…i {n} més",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Les còpies tenen el mateix nom llevat d'un número al final («Roure (2)», «Roure.001») i es veuen igual: el mateix color, imatge i transparència i els mateixos ajustaments de render. El que porta una còpia passa a portar aquest, i la còpia surt del dibuix. Un sol pas de desfer.",
-"1 painted whole": "1 pintat sencer"
+"1 painted whole": "1 pintat sencer",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Porta a aquest dibuix un material desat, o els materials d'un fitxer de Blender (.blend). S'hi afegeixen; no es pinta res.",
+"Reading {name} with Blender…": "Llegint {name} amb Blender…",
+"{n} materials loaded.": "{n} materials carregats.",
+"Pictures not found: {names}.": "Imatges no trobades: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Les imatges s'han reduït a 2048 píxels perquè el dibuix no pesi massa.",
+"Values driven by a script stay fixed.": "Els valors controlats per un script queden fixos.",
+"{file} has {n} materials. Choose which to load:": "{file} té {n} materials. Tria quins vols carregar:",
+"Search…": "Cerca…",
+"Ctrl or Shift and a click choose several.": "Amb Ctrl o Maj i un clic se'n trien uns quants.",
+"Load": "Carrega",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "No s'ha pogut llegir {name}. Pot estar malmès, o desat amb un Blender més nou que el que fa servir Render Studio.",
+"{name} has no materials.": "{name} no té materials."
 }

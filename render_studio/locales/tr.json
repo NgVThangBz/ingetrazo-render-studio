@@ -657,7 +657,6 @@
 "Save…": "Kaydet…",
 "Load…": "Yükle…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Bu malzemeyi (rengini veya resmini, ayarlarını ve yüzey işlemini) resimleriyle birlikte bir dosyaya kaydedin, başka bir çizimde kullanmak için.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Kaydedilmiş bir malzemeyi bu çizime alın (eklenir; hiçbir şey boyanmaz).",
 "Save the material": "Malzemeyi kaydet",
 "Saved {name} in {path}": "{name}, {path} içine kaydedildi",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} henüz belgenin malzemelerinde yok, bu yüzden kaydedilemez (önce bir yüzü onunla boyayın).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "{n} bütün olarak boyalı",
 "…and {n} more": "…ve {n} tane daha",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Kopyalar, sondaki bir sayı dışında aynı ada sahiptir («Meşe (2)», «Meşe.001») ve aynı görünür: aynı renk, resim ve saydamlık ile aynı render ayarları. Bir kopyayı taşıyan her şey artık bunu taşır ve kopya çizimden çıkar. Tek geri alma adımı.",
-"1 painted whole": "1 bütün olarak boyalı"
+"1 painted whole": "1 bütün olarak boyalı",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Kayıtlı bir malzemeyi veya bir Blender dosyasının (.blend) malzemelerini bu çizime getirir. Eklenirler; hiçbir şey boyanmaz.",
+"Reading {name} with Blender…": "{name} Blender ile okunuyor…",
+"{n} materials loaded.": "{n} malzeme yüklendi.",
+"Pictures not found: {names}.": "Bulunamayan resimler: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Çizim hafif kalsın diye resimler 2048 piksele küçültüldü.",
+"Values driven by a script stay fixed.": "Bir betiğin yönettiği değerler sabit kalır.",
+"{file} has {n} materials. Choose which to load:": "{file} içinde {n} malzeme var. Yüklenecekleri seçin:",
+"Search…": "Ara…",
+"Ctrl or Shift and a click choose several.": "Ctrl veya Shift ile tıklayarak birden çok seçilir.",
+"Load": "Yükle",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "{name} okunamadı. Bozuk olabilir ya da Render Studio'nun kullandığından daha yeni bir Blender ile kaydedilmiş olabilir.",
+"{name} has no materials.": "{name} içinde malzeme yok."
 }

@@ -657,7 +657,6 @@
 "Save…": "保存…",
 "Load…": "読み込み…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "このマテリアル(色または画像、設定、仕上げ)を画像と一緒にファイルに保存し、ほかの図面で使えるようにします。",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "保存したマテリアルをこの図面に取り込みます(追加のみで、何も塗られません)。",
 "Save the material": "マテリアルを保存",
 "Saved {name} in {path}": "{path} に {name} を保存しました",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} はまだドキュメントのマテリアルにないため、保存できません(先に面に塗ってください)。",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "全体塗り {n}",
 "…and {n} more": "…ほか {n} 件",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "コピーとは、末尾の番号以外は同じ名前（「オーク (2)」「オーク.001」）で、見た目も同じもの：同じ色・画像・透明度、同じレンダー設定です。コピーを使っているものはこのマテリアルを使うようになり、コピーは図面から消えます。元に戻すは 1 回です。",
-"1 painted whole": "全体塗り 1"
+"1 painted whole": "全体塗り 1",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "保存したマテリアル、または Blender ファイル (.blend) のマテリアルをこの図面に読み込みます。追加されるだけで、何も塗られません。",
+"Reading {name} with Blender…": "Blender で {name} を読み込み中…",
+"{n} materials loaded.": "{n} 個のマテリアルを読み込みました。",
+"Pictures not found: {names}.": "見つからない画像: {names}。",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "図面が重くならないよう、画像を 2048 ピクセルに縮小しました。",
+"Values driven by a script stay fixed.": "スクリプトで制御される値は固定されます。",
+"{file} has {n} materials. Choose which to load:": "{file} には {n} 個のマテリアルがあります。読み込むものを選んでください:",
+"Search…": "検索…",
+"Ctrl or Shift and a click choose several.": "Ctrl または Shift を押しながらクリックすると複数選べます。",
+"Load": "読み込む",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "{name} を読み込めませんでした。破損しているか、Render Studio が使う Blender より新しい版で保存された可能性があります。",
+"{name} has no materials.": "{name} にはマテリアルがありません。"
 }

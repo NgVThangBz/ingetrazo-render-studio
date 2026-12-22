@@ -657,7 +657,6 @@
 "Save…": "Зберегти…",
 "Load…": "Завантажити…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Зберегти цей матеріал (його колір або зображення, налаштування й оздоблення) у файл разом із зображеннями, щоб використати в іншому кресленні.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Додати збережений матеріал до цього креслення (він додається; нічого не фарбується).",
 "Save the material": "Зберегти матеріал",
 "Saved {name} in {path}": "{name} збережено в {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} ще немає серед матеріалів документа, тож його не можна зберегти (спершу пофарбуйте ним грань).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "Пофарбовано цілком: {n}",
 "…and {n} more": "…і ще {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Копії мають ту саму назву, крім числа в кінці («Дуб (2)», «Дуб.001»), і виглядають однаково: той самий колір, зображення, прозорість і ті самі налаштування рендеру. Усе, що має копію, отримує цей матеріал, а копія зникає з креслення. Один крок скасування.",
-"1 painted whole": "Пофарбовано цілком: 1"
+"1 painted whole": "Пофарбовано цілком: 1",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Додає в це креслення збережений матеріал або матеріали з файлу Blender (.blend). Вони лише додаються, нічого не фарбується.",
+"Reading {name} with Blender…": "Читання {name} у Blender…",
+"{n} materials loaded.": "Завантажено матеріалів: {n}.",
+"Pictures not found: {names}.": "Зображення не знайдено: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Зображення зменшено до 2048 пікселів, щоб креслення лишалося легким.",
+"Values driven by a script stay fixed.": "Значення, керовані скриптом, лишаються сталими.",
+"{file} has {n} materials. Choose which to load:": "Матеріалів у {file}: {n}. Виберіть, які завантажити:",
+"Search…": "Пошук…",
+"Ctrl or Shift and a click choose several.": "Ctrl або Shift і клацання вибирають кілька.",
+"Load": "Завантажити",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "Не вдалося прочитати {name}. Файл може бути пошкоджений або збережений у новішому Blender, ніж використовує Render Studio.",
+"{name} has no materials.": "У {name} немає матеріалів."
 }

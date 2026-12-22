@@ -657,7 +657,6 @@
 "Save…": "Запазване…",
 "Load…": "Зареждане…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Запазва този материал (цвета или картинката му, настройките и покритието) във файл, с картинките му, за ползване в друг чертеж.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Внася запазен материал в този чертеж (добавя се; нищо не се боядисва).",
 "Save the material": "Запазване на материала",
 "Saved {name} in {path}": "{name} е запазен в {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} още не е в материалите на документа, затова не може да се запази (първо боядисайте повърхнина с него).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "Боядисани изцяло: {n}",
 "…and {n} more": "…и още {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Копията имат същото име без число в края („Дъб (2)“, „Дъб.001“) и изглеждат еднакво: същият цвят, изображение и прозрачност и същите настройки за рендер. Каквото носи копие, вече носи този материал, а копието излиза от чертежа. Една стъпка за отмяна.",
-"1 painted whole": "Боядисани изцяло: 1"
+"1 painted whole": "Боядисани изцяло: 1",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Добавя в този чертеж запазен материал или материалите от файл на Blender (.blend). Те се добавят; нищо не се оцветява.",
+"Reading {name} with Blender…": "Четене на {name} с Blender…",
+"{n} materials loaded.": "Заредени материали: {n}.",
+"Pictures not found: {names}.": "Ненамерени изображения: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Изображенията са намалени до 2048 пиксела, за да остане чертежът лек.",
+"Values driven by a script stay fixed.": "Стойностите, управлявани от скрипт, остават постоянни.",
+"{file} has {n} materials. Choose which to load:": "Материали в {file}: {n}. Изберете кои да се заредят:",
+"Search…": "Търсене…",
+"Ctrl or Shift and a click choose several.": "Ctrl или Shift и щракване избират няколко.",
+"Load": "Зареждане",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "{name} не може да се прочете. Може да е повреден или запазен с по-нов Blender от този, който Render Studio използва.",
+"{name} has no materials.": "{name} няма материали."
 }

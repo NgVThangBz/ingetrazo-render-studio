@@ -28,6 +28,7 @@ from . import icons, wheel_guard
 from . import cube_preview
 from . import opacity as opacity_mod
 from . import materials as M
+from . import blend_import
 from . import blender_edit as BlenderEdit
 from . import material_view as MV
 from .material_preview import MaterialPreview
@@ -382,6 +383,7 @@ class MaterialEditor(QDialog):
         self._extra = {}                         # the finer settings chosen for this material
         self._locked = False
         self._session = None
+        self._import = None                       # the .blend being read, if any
         self._edits = {}                         # material name → the picture being edited outside
         self.eyes = MV.Eyes()
         self.blocks = {}                         # setting → its block
@@ -478,8 +480,8 @@ class MaterialEditor(QDialog):
         self.save_btn = MV.save_button("Keep this material in the Library, settings included, to have it in every drawing. "
                                        "The arrow: save it to disk, to take it to another computer.", self._save_places())
         self.save_btn.clicked.connect(self.save_current)
-        self.load_btn = MV.tool_button("Load…", "folder", "Bring a saved material into this drawing (it is added; "
-                                       "nothing is painted).", under=True)
+        self.load_btn = MV.tool_button("Load…", "folder", "Bring a saved material into this drawing, or the materials of a "
+                                       "Blender file (.blend). They are added; nothing is painted.", under=True)
         self.load_btn.clicked.connect(self.load_from_file)
         tools = QGridLayout()
         tools.setContentsMargins(0, 0, 0, 0)
@@ -911,6 +913,7 @@ class MaterialEditor(QDialog):
         super().hideEvent(ev)
         if not ev.spontaneous() and hasattr(self, "preview"):
             self.preview.stop()                  # out of sight: its Blender goes
+            self._stop_import()
 
     # -- the Expert tab and the eyes ------------------------------------------------
     def expert_view(self) -> bool:
@@ -1195,6 +1198,8 @@ class MaterialEditor(QDialog):
         for w in (self.mode_colour, self.mode_picture, self.colour_btn, self.pic_btn, self.tile_w, self.tile_h,
                   self.keep_ratio):
             w.setEnabled(usable)
+        for w in (self.tile_w, self.tile_h, self.keep_ratio):      # its pictures are laid at this size: also when locked
+            w.setEnabled(mat is not None)
         rgb = tuple((getattr(mat, "color", None) or (0.8, 0.8, 0.8)))[:3] if mat is not None else (0.8, 0.8, 0.8)
         c = QColor.fromRgbF(*[max(0.0, min(1.0, float(x))) for x in rgb])
         self.colour_btn.setStyleSheet(f"background-color: {c.name()}; border: 1px solid gray")
@@ -1646,6 +1651,9 @@ class MaterialEditor(QDialog):
         path, _f = QFileDialog.getOpenFileName(self, tr("Load a material"), start, material_tools.open_filter())
         if not path:
             return None
+        if blend_import.is_blend(path):
+            self._read_blend(path, lambda found, said: self._replace_by_blend(name, found, said), several=False)
+            return None
         new, worn = material_tools.replace_from_file(self.app, name, path)
         if new is None:
             self.hint.setText(tr("That file is not a material file."))
@@ -1789,12 +1797,75 @@ class MaterialEditor(QDialog):
         path, _f = QFileDialog.getOpenFileName(self, tr("Load a material"), start, material_tools.open_filter())
         if not path:
             return
+        if blend_import.is_blend(path):
+            self._read_blend(path, self._load_blend)
+            return
         names = material_tools.load_materials(self.app, path)
         if not names:
             self.hint.setText(tr("That file is not a material file."))
             return
         QSettings().setValue(_SETTINGS + "materials_dir", str(Path(path).parent))
         self._made(names[0], 0, tr("Loaded"))
+
+    # -- a .blend: Blender reads it while the window stays usable --
+    def _read_blend(self, path, then, several=True):
+        """Read the materials of the .blend ``path`` (the person chooses when it has more than one) and call
+        ``then(found, remarks)`` with them, as ``material_tools.read_materials`` gives a file's."""
+        found = self._sample_blender()
+        if found is None:
+            self.hint.setText(tr("Blender was not found: choose it in the Render Studio panel."))
+            return
+        self._stop_import()
+        job = self._import = blend_import.BlendImport(found, path, self, several=several)
+
+        def over(text=""):
+            self._import = None
+            self.load_btn.setEnabled(True)
+            self.hint.setText(text)
+
+        def done(items):
+            over()
+            QSettings().setValue(_SETTINGS + "materials_dir", str(Path(path).parent))
+            try:
+                then([blend_import.to_material(i) for i in items], blend_import.remarks(items))
+            except Exception as exc:  # noqa: BLE001 - say it, never crash the app
+                _log.exception("could not load %s", Path(path).name)
+                self.hint.setText(tr("Could not take the changes: {error}", error=exc))
+        job.done.connect(done)
+        job.failed.connect(over)
+        job.stopped.connect(over)
+        self.load_btn.setEnabled(False)
+        self.hint.setText(tr("Reading {name} with Blender…", name=Path(path).name))
+        job.start()
+
+    def _stop_import(self):
+        if self._import is not None:
+            self._import.stop()
+            self._import = None
+            self.load_btn.setEnabled(True)
+
+    def _load_blend(self, found, said):
+        from . import material_tools
+        self._flush()
+        names = material_tools.add_materials(self.app, found)
+        self._made(names[0], 0, tr("Loaded"))
+        if len(names) > 1:
+            self.hint.setText(tr("{n} materials loaded.", n=len(names)))
+        self._remark(said)
+
+    def _replace_by_blend(self, name, found, said):
+        from . import material_tools
+        self._flush()
+        new, worn = material_tools.replace_by_first(self.app, name, found)
+        if new is None:
+            self.hint.setText(tr("{name} cannot be replaced here.", name=name))
+            return
+        self._replaced(name, new, worn)
+        self._remark(said)
+
+    def _remark(self, said):
+        if said:
+            self.hint.setText(f"{self.hint.text()} {said}")
 
     def follow_selection(self) -> bool:
         """The material of what is selected in the model becomes the chosen one (as the window opens). With
@@ -2084,14 +2155,21 @@ class MaterialEditor(QDialog):
         words = MV.plain(self.expert_search.text()).split() if expert else []
         applies = {"type", "preset", "source"} if self.current_name() is not None and not locked else set()
         applies |= shown
+        # made in Blender: only the size of its pictures is set here, for that is how the MODEL lays them
+        _name, own = self._material()
+        size_only = bool(locked and own is not None and own.texture)
+        if size_only:
+            applies, shown = {"source"}, {"picture"}
+        for w in (self.blocks["source"].name, self.mode_colour, self.mode_picture, self.pic_name, self.pic_btn, self.edit_btn):
+            w.setVisible(not size_only)
         for card_key, (card, keys) in self.cards.items():
             any_left = False
             for key in keys:
                 block = self.blocks[key]
                 text = MV.plain(f"{card.title()} {block.name.text()}")
-                on = key in applies and (expert or self.eyes.on(key, kind)) and all(w in text for w in words)
+                on = key in applies and (expert or size_only or self.eyes.on(key, kind)) and all(w in text for w in words)
                 block.setVisible(on)
-                block.show_eye(expert and block.has_eye, self.eyes.on(key, kind))
+                block.show_eye(expert and block.has_eye and not size_only, self.eyes.on(key, kind))
                 any_left = any_left or on
             card.setVisible(any_left)
             card.force_open(bool(words))

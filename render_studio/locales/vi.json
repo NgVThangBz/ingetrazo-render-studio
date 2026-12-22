@@ -657,7 +657,6 @@
 "Save…": "Lưu…",
 "Load…": "Tải…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "Lưu vật liệu này (màu hoặc ảnh, cài đặt và lớp hoàn thiện) vào một tệp, cùng các ảnh của nó, để dùng trong bản vẽ khác.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "Đưa một vật liệu đã lưu vào bản vẽ này (nó được thêm vào; không sơn gì).",
 "Save the material": "Lưu vật liệu",
 "Saved {name} in {path}": "Đã lưu {name} trong {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} chưa có trong các vật liệu của tài liệu nên không thể lưu (hãy sơn một mặt bằng nó trước).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "{n} sơn toàn bộ",
 "…and {n} more": "…và {n} nữa",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Bản sao có cùng tên trừ một số ở cuối («Sồi (2)», «Sồi.001») và trông giống nhau: cùng màu, hình ảnh, độ trong suốt và cùng thiết lập render. Những gì dùng bản sao sẽ dùng vật liệu này, và bản sao rời khỏi bản vẽ. Một bước hoàn tác.",
-"1 painted whole": "1 sơn toàn bộ"
+"1 painted whole": "1 sơn toàn bộ",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "Đưa vào bản vẽ này một vật liệu đã lưu, hoặc các vật liệu của tệp Blender (.blend). Chúng chỉ được thêm vào; không tô gì cả.",
+"Reading {name} with Blender…": "Đang đọc {name} bằng Blender…",
+"{n} materials loaded.": "Đã tải {n} vật liệu.",
+"Pictures not found: {names}.": "Không tìm thấy ảnh: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "Ảnh đã được giảm xuống 2048 pixel để bản vẽ vẫn nhẹ.",
+"Values driven by a script stay fixed.": "Các giá trị do tập lệnh điều khiển được giữ cố định.",
+"{file} has {n} materials. Choose which to load:": "{file} có {n} vật liệu. Chọn vật liệu cần tải:",
+"Search…": "Tìm…",
+"Ctrl or Shift and a click choose several.": "Ctrl hoặc Shift và nhấp để chọn nhiều.",
+"Load": "Tải",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "Không đọc được {name}. Tệp có thể bị hỏng, hoặc được lưu bằng Blender mới hơn bản Render Studio đang dùng.",
+"{name} has no materials.": "{name} không có vật liệu."
 }

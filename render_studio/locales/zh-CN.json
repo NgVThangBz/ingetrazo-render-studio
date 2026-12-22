@@ -657,7 +657,6 @@
 "Save…": "保存…",
 "Load…": "载入…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "将此材料（其颜色或图片、设置和表面处理）连同图片保存到文件，以便在其他图纸中使用。",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "将已保存的材料载入本图纸（仅添加，不会涂刷任何内容）。",
 "Save the material": "保存材料",
 "Saved {name} in {path}": "已将 {name} 保存到 {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} 尚未加入文档的材料中，因此无法保存（请先用它涂刷一个面）。",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "整体涂色 {n}",
 "…and {n} more": "…另有 {n} 个",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "副本的名称除末尾数字外相同（“橡木 (2)”、“橡木.001”），外观也相同：相同的颜色、图片、透明度和渲染设置。使用副本的对象改用此材质，副本从图纸中移除。一步撤销。",
-"1 painted whole": "整体涂色 1"
+"1 painted whole": "整体涂色 1",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "把已保存的材质或 Blender 文件（.blend）中的材质带入此图纸。只会添加，不会涂到任何物体上。",
+"Reading {name} with Blender…": "正在用 Blender 读取 {name}…",
+"{n} materials loaded.": "已载入 {n} 个材质。",
+"Pictures not found: {names}.": "找不到图片：{names}。",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "图片已缩小到 2048 像素，以免图纸过大。",
+"Values driven by a script stay fixed.": "由脚本控制的数值保持固定。",
+"{file} has {n} materials. Choose which to load:": "{file} 有 {n} 个材质。请选择要载入的：",
+"Search…": "搜索…",
+"Ctrl or Shift and a click choose several.": "按住 Ctrl 或 Shift 点击可选择多个。",
+"Load": "载入",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "无法读取 {name}。文件可能已损坏，或由比 Render Studio 所用版本更新的 Blender 保存。",
+"{name} has no materials.": "{name} 没有材质。"
 }

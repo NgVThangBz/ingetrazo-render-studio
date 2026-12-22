@@ -170,7 +170,9 @@ which are IngeTrazo's own material and change the model too (one undo step).
 - **Expert mode**: every finer setting (refraction index, varnish, sheen, relief height, roughness range, tone
   variation, translucency…), each with its eye, as in the panel.
 - **Save… / Load…**: an `.igmat` file, IngeTrazo's own material format, with the render settings and the map pictures
-  inside. It also loads SketchUp `.skm` files and older `.rsmat` ones.
+  inside. It also loads SketchUp `.skm` files, older `.rsmat` ones and the materials of a Blender `.blend`: you choose
+  which, and each is kept as if it had been edited in Blender, with its pictures inside the drawing (reduced to 2048
+  pixels when they are too heavy). No script in the file is run.
 - **Edit in Blender…** (for experts): the material opens on a sphere in Blender; whatever you save comes back and the
   render uses it exactly as you left it. Its basic settings are then locked until you unlock them.
 

@@ -657,7 +657,6 @@
 "Save…": "حفظ…",
 "Load…": "تحميل…",
 "Save this material (its colour or picture, settings and finish) to a file, with its pictures, to use it in another drawing.": "احفظ هذه المادة (لونها أو صورتها وإعداداتها وتشطيبها) في ملف، مع صورها، لاستخدامها في رسم آخر.",
-"Bring a saved material into this drawing (it is added; nothing is painted).": "أحضر مادة محفوظة إلى هذا الرسم (تُضاف؛ ولا يُلوَّن شيء).",
 "Save the material": "حفظ المادة",
 "Saved {name} in {path}": "حُفظت {name} في {path}",
 "{name} is not in the document's materials yet, so it cannot be saved (paint a face with it first).": "{name} ليست في مواد المستند بعد، فلا يمكن حفظها (لوّن وجهًا بها أولًا).",
@@ -1361,5 +1360,17 @@
 "{n} painted whole": "{n} مطلي بالكامل",
 "…and {n} more": "…و{n} أخرى",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "للنسخ الاسم نفسه باستثناء رقم في آخره («بلوط (2)»، «بلوط.001») ومظهر واحد: اللون والصورة والشفافية نفسها وإعدادات التصيير نفسها. ما يحمل نسخة يحمل هذه المادة بدلًا منها، وتخرج النسخة من الرسم. خطوة تراجع واحدة.",
-"1 painted whole": "واحد مطلي بالكامل"
+"1 painted whole": "واحد مطلي بالكامل",
+"Bring a saved material into this drawing, or the materials of a Blender file (.blend). They are added; nothing is painted.": "يجلب إلى هذا الرسم مادة محفوظة أو مواد ملف Blender (.blend). تُضاف فقط ولا يُطلى شيء.",
+"Reading {name} with Blender…": "جارٍ قراءة {name} باستخدام Blender…",
+"{n} materials loaded.": "عدد المواد المحمّلة: {n}.",
+"Pictures not found: {names}.": "صور غير موجودة: {names}.",
+"Its pictures were reduced to 2048 pixels, so the drawing stays light.": "صُغّرت الصور إلى 2048 بكسل ليبقى الرسم خفيفًا.",
+"Values driven by a script stay fixed.": "القيم التي يتحكم بها نص برمجي تبقى ثابتة.",
+"{file} has {n} materials. Choose which to load:": "عدد المواد في {file}: {n}. اختر ما تريد تحميله:",
+"Search…": "بحث…",
+"Ctrl or Shift and a click choose several.": "اضغط Ctrl أو Shift مع النقر لاختيار عدة مواد.",
+"Load": "تحميل",
+"Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "تعذرت قراءة {name}. قد يكون تالفًا أو محفوظًا بإصدار Blender أحدث من الذي يستخدمه Render Studio.",
+"{name} has no materials.": "لا توجد مواد في {name}."
 }

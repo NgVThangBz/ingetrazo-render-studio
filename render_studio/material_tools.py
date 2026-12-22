@@ -8,6 +8,7 @@ the selection and the settings travel in one compound command, as the Paint tool
 """
 from __future__ import annotations
 
+import base64
 import copy
 import json
 import re
@@ -339,6 +340,8 @@ IGMAT = ".igmat"
 SKM = ".skm"
 SETTINGS_KEY = "render_studio"
 MAPS_DIR = "rs-maps/"
+PACKAGE = "rs-blender/material.blend"          # a material made in Blender, when it is big
+_PACKAGE_INLINE = 1 << 20                       # …smaller than this it stays in material.json, as it always has
 _EPOCH = (1980, 1, 1, 0, 0, 0)                  # fixed ZIP times: the same material gives the same bytes
 _MAX_DOC = 8 << 20
 _MAX_MAP = 256 << 20
@@ -364,10 +367,12 @@ def save_filter() -> str:
 
 
 def open_filter() -> str:
+    """What «Load…» opens. The ``.blend`` is read by Blender (``blend_import``), the others here."""
     if _igmat() is None:
-        return f"Render Studio material (*{LEGACY_EXTENSION})"
-    return ";;".join(("Material files (*.igmat *.skm *.rsmat)", "IngeTrazo material (*.igmat)",
-                      "SKM material (*.skm)", f"Render Studio material (*{LEGACY_EXTENSION})"))
+        return ";;".join((f"Material files (*{LEGACY_EXTENSION} *.blend)", f"Render Studio material (*{LEGACY_EXTENSION})",
+                          "Blender (*.blend)"))
+    return ";;".join(("Material files (*.igmat *.skm *.rsmat *.blend)", "IngeTrazo material (*.igmat)",
+                      "SKM material (*.skm)", f"Render Studio material (*{LEGACY_EXTENSION})", "Blender (*.blend)"))
 
 
 def _file_refs(spec) -> list:
@@ -406,6 +411,11 @@ def _add_settings(path, spec) -> None:
             member = f"{MAPS_DIR}map-{i + 1}{src.suffix.lower()}"
             maps[member] = src.read_bytes()
             holder[key] = member
+    package = spec.get("blender")
+    if isinstance(package, dict) and len(package.get("blend") or "") > _PACKAGE_INLINE:
+        # with its pictures inside: it would make material.json bigger than what IngeTrazo reads
+        maps[PACKAGE] = base64.b64decode(package["blend"])
+        package["blend"], package["file"] = "", PACKAGE
     entries = []
     with zipfile.ZipFile(path) as zf:
         for info in zf.infolist():
@@ -552,6 +562,15 @@ def _read_settings(path) -> dict:
                     holder[key] = str(cache_image(zf.read(member), member.rsplit("/", 1)[-1], "embedded"))
                 except (KeyError, OSError):
                     pass
+            package = spec.get("blender")
+            if isinstance(package, dict) and package.pop("file", None) == PACKAGE:
+                try:
+                    if zf.getinfo(PACKAGE).file_size <= _MAX_MAP:
+                        package["blend"] = base64.b64encode(zf.read(PACKAGE)).decode("ascii")
+                except (KeyError, OSError):
+                    pass
+                if not package.get("blend"):
+                    spec.pop("blender")                    # lost: the editor's settings are what is left
             out.setdefault(raw["name"].strip(), spec)
     return out
 
@@ -643,7 +662,11 @@ def replace_from_file(app, name, path) -> tuple:
     """Replace the material ``name`` everywhere by the first material of the file ``path``, brought in under a
     name of its own with its settings: one undo step. Returns ``(new name, how many wore it)``, ``(None, 0)``
     when it is not a material file or there is no such material."""
-    found = read_materials(path)
+    return replace_by_first(app, name, read_materials(path))
+
+
+def replace_by_first(app, name, found) -> tuple:
+    """:func:`replace_from_file` with the file already read (``found``, as :func:`read_materials` gives it)."""
     if not found or name not in (getattr(app.scene, "materials", None) or {}):
         return None, 0
     src, spec = found[0]
@@ -855,7 +878,11 @@ def loose_wearers(scene, name) -> list:
 def load_materials(app, path) -> list:
     """Bring every material of the file ``path`` into the document, each under a name of its own (one undo step
     each; the selection is not painted). Returns the names, ``[]`` when it is not a material file."""
-    found = read_materials(path)
+    return add_materials(app, read_materials(path))
+
+
+def add_materials(app, found) -> list:
+    """:func:`load_materials` with the file already read (``found``, as :func:`read_materials` gives it)."""
     names = []
     for mat, spec in found or []:
         name, _n = create_material(app, mat.name or "Material", color=mat.color, texture=mat.texture,
