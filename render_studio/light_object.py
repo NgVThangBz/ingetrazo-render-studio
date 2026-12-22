@@ -114,7 +114,8 @@ def make(light: dict):
     group = Group(make_mesh(bare), name=label(light))
     group.xform = _matrix(L.light_object_frame(light))
     group.ext = {L.KEY: {"light_object": True, "hide_in_render": True, "lights": [bare]}}
-    group.casts_shadows = False
+    if hasattr(group, "casts_shadows"):              # (IngeTrazo 0.6.6 and later)
+        group.casts_shadows = False
     return group
 
 
