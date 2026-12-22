@@ -1361,5 +1361,6 @@
 "{n} painted whole": "{n} pintados inteiros",
 "…and {n} more": "…e mais {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "As cópias têm o mesmo nome exceto um número no fim («Carvalho (2)», «Carvalho.001») e a mesma aparência: mesma cor, imagem e transparência e as mesmas configurações de render. O que usa uma cópia passa a usar este, e a cópia sai do desenho. Um só passo de desfazer.",
-"1 painted whole": "1 pintado inteiro"
+"1 painted whole": "1 pintado inteiro",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Favorito: esta imagem aparece na lista em todos os desenhos. Sem a estrela, só nos desenhos que a usam."
 }

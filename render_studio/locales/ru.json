@@ -1361,5 +1361,6 @@
 "{n} painted whole": "Окрашено целиком: {n}",
 "…and {n} more": "…и ещё {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Копии имеют то же имя, кроме числа в конце («Дуб (2)», «Дуб.001»), и выглядят одинаково: тот же цвет, изображение, прозрачность и те же настройки рендера. Всё, что носит копию, получает этот материал, а копия удаляется из чертежа. Один шаг отмены.",
-"1 painted whole": "Окрашено целиком: 1"
+"1 painted whole": "Окрашено целиком: 1",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Избранное: это изображение есть в списке в каждом чертеже. Без звезды — только в чертежах, которые его используют."
 }

@@ -1360,5 +1360,6 @@
 "{n} painted whole": "{n} pintats sencers",
 "…and {n} more": "…i {n} més",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Les còpies tenen el mateix nom llevat d'un número al final («Roure (2)», «Roure.001») i es veuen igual: el mateix color, imatge i transparència i els mateixos ajustaments de render. El que porta una còpia passa a portar aquest, i la còpia surt del dibuix. Un sol pas de desfer.",
-"1 painted whole": "1 pintat sencer"
+"1 painted whole": "1 pintat sencer",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Preferit: aquesta imatge surt a la llista a tots els dibuixos. Sense l'estrella, només als dibuixos que la fan servir."
 }

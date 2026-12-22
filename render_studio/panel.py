@@ -35,7 +35,7 @@ from .toolbar import Commands
 from . import preset_files
 from .ambient import AmbientBox
 from .preset_gallery import PresetGallery, presets_folder
-from . import bindings, colour_scale, engine_probe, icons, layouts
+from . import backgrounds, bindings, colour_scale, engine_probe, icons, layouts
 from . import blender_download, depth_fx, host_api
 from .blender_download_box import BlenderDownloadBox
 from .expert import ExpertTab
@@ -812,19 +812,16 @@ class StudioPanel(QWidget):
         self.hdri = QComboBox()
         self.hdri.setToolTip(HDRI_TIP)
         self.hdri.addItem(tr("None"), "")
-        for path in bundled_hdris():
+        self._bundled = {str(path) for path in bundled_hdris()}
+        for path in sorted(map(Path, self._bundled)):
             self.hdri.addItem(f"{path.stem.capitalize()} (Blender, 1K)", str(path))
-        for path in st.value(_SETTINGS + "hdri_recent", []) or []:
-            if path and Path(path).is_file() and self.hdri.findData(path) < 0:
-                self.hdri.addItem(Path(path).name, path)
         self.hdri.addItem(tr("Choose a file…"), _CHOOSE)
-        saved = saved_pano
-        if saved and self.hdri.findData(saved) < 0 and Path(saved).is_file():
-            self.hdri.insertItem(self.hdri.count() - 1, Path(saved).name, saved)
-        self.hdri.setCurrentIndex(max(0, self.hdri.findData(saved)))
+        self._offer_backgrounds("hdri")
+        self.hdri.setCurrentIndex(max(0, self.hdri.findData(saved_pano)))      # (the last one used, when it is a favourite)
         self._hdri_prev = self.hdri.currentIndex()
         self.hdri.currentIndexChanged.connect(self._hdri_changed)
-        form2.addRow("Image", self.hdri)
+        self.hdri_star, self.hdri_row = self._star_row("hdri")
+        form2.addRow("Image", self.hdri_row)
         self.hdri_rotation = _slider(0.0, 360.0, float(st.value(_SETTINGS + "hdri_rotation", 0.0)), 360)
         self.hdri_rotation_row = SliderRow(self.hdri_rotation, "{:.0f}°", "Turns the image about the vertical")
         self.hdri_strength = _slider(-3.0, 3.0, float(st.value(_SETTINGS + "hdri_strength", 0.0)), 120)
@@ -834,16 +831,14 @@ class StudioPanel(QWidget):
         self.backdrop = QComboBox()
         self.backdrop.setToolTip("A picture (.jpg, .png, .exr…) shown flat behind the model.")
         self.backdrop.addItem(tr("None"), "")
-        for path in st.value(_SETTINGS + "backdrop_recent", []) or []:
-            if path and Path(path).is_file() and self.backdrop.findData(path) < 0:
-                self.backdrop.addItem(Path(path).name, path)
         self.backdrop.addItem(tr("Choose a file…"), _CHOOSE)
-        if saved_pic and self.backdrop.findData(saved_pic) < 0 and Path(saved_pic).is_file():
-            self.backdrop.insertItem(self.backdrop.count() - 1, Path(saved_pic).name, saved_pic)
+        self._offer_backgrounds("backdrop")
         self.backdrop.setCurrentIndex(max(0, self.backdrop.findData(saved_pic)))
         self._backdrop_prev = self.backdrop.currentIndex()
         self.backdrop.currentIndexChanged.connect(self._backdrop_changed)
-        form2.addRow("Picture", self.backdrop)
+        self.backdrop_star, self.backdrop_row = self._star_row("backdrop")
+        form2.addRow("Picture", self.backdrop_row)
+        self._background_or_sky()
         self.backdrop_fit = QComboBox()
         self.backdrop_fit.addItem(tr("Fill the frame (crops)"), "fill")
         self.backdrop_fit.addItem(tr("Whole picture"), "fit")
@@ -884,8 +879,8 @@ class StudioPanel(QWidget):
         form2.addRow("", self.hdri_light)            # in view: it decides who lights the scene
         form2.addRow(self.bg_more)
         self._bg_rows = {
-            "pano": [self.hdri, self.hdri_light],
-            "picture": [self.backdrop, self.backdrop_fit, self.backdrop_strength_row],
+            "pano": [self.hdri_row, self.hdri_light],
+            "picture": [self.backdrop_row, self.backdrop_fit, self.backdrop_strength_row],
             "flat": [self.flat_colour],
         }
         self._form_bg = form2
@@ -1469,7 +1464,9 @@ class StudioPanel(QWidget):
 
     def _add_bundled_hdris(self):
         """Blender's own 360° images, once a Blender is set (before «Choose a file…»)."""
-        for path in bundled_hdris():
+        found = bundled_hdris()
+        self._bundled |= {str(path) for path in found}
+        for path in found:
             if self.hdri.findData(str(path)) < 0:
                 self.hdri.insertItem(self.hdri.count() - 1, f"{path.stem.capitalize()} (Blender, 1K)", str(path))
 
@@ -2107,6 +2104,7 @@ class StudioPanel(QWidget):
         self.backdrop.setCurrentIndex(i)
         self.backdrop.blockSignals(False)
         self._backdrop_prev = i
+        self._stars_enable()
         self.backdrop_fit.setCurrentIndex(max(0, self.backdrop_fit.findData("fill")))
         self.bg_mode.setCurrentIndex(self.bg_mode.findData("picture"))
         self._schedule_save()
@@ -2313,6 +2311,7 @@ class StudioPanel(QWidget):
         self._bg_enable()
         self._scene_id = id(self.app.scene) if hasattr(self.app, "scene") else None
         self._known = self._stored_settings()
+        self._drawing_backgrounds(self._known)
         if self._known is not None:
             self.apply_settings(self._known)
 
@@ -2629,12 +2628,88 @@ class StudioPanel(QWidget):
         self.bg_mode.setCurrentIndex(self.bg_mode.findData("pano"))     # choosing an image means to show it
         st = QSettings()
         st.setValue(_SETTINGS + "hdri_dir", str(Path(path).parent))
-        if "datafiles" not in path:
-            recent = [p for p in (st.value(_SETTINGS + "hdri_recent", []) or []) if p != path]
-            st.setValue(_SETTINGS + "hdri_recent", ([path] + recent)[:6])
         self._hdri_enable()
 
+    # -- the lists of backgrounds: the favourites, and what this drawing uses (backgrounds.py) ----------
+    def _star_row(self, kind: str):
+        """The list of ``kind`` with its star beside it: ``(star, the row's widget)``."""
+        combo = getattr(self, kind)
+        star = QToolButton()
+        star.setCheckable(True)
+        star.setIcon(icons.icon("star_off"))
+        star.setFixedWidth(30)
+        star.setStyleSheet("QToolButton { padding: 3px; }")          # (the flat button's own margins leave the star too small)
+        star.setToolTip("Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.")
+        star.clicked.connect(lambda on: self._star_clicked(kind, on))
+        combo.currentIndexChanged.connect(self._stars_enable)
+        row = QWidget()
+        lay = QHBoxLayout(row)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(4)
+        lay.addWidget(combo, 1)
+        lay.addWidget(star)
+        return star, row
+
+    def _star_clicked(self, kind: str, on: bool) -> None:
+        path = getattr(self, kind).currentData()
+        if path and path != _CHOOSE:
+            backgrounds.set_favourite(kind, path, on)
+        self._stars_enable()
+
+    def _stars_enable(self, *_a) -> None:
+        """Each star says whether the picture chosen is a favourite; Blender's own are always in the list and need none."""
+        for kind in backgrounds.KINDS:
+            star, path = getattr(self, kind + "_star", None), getattr(self, kind).currentData() if hasattr(self, kind) else None
+            if star is None:
+                continue
+            on = path in backgrounds.favourites(kind)
+            star.setChecked(on)
+            star.setIcon(icons.icon("star" if on else "star_off"))
+            star.setEnabled(bool(path) and path != _CHOOSE and (on or path not in self._bundled))
+
+    def _offer_backgrounds(self, kind: str, settings: dict | None = None) -> None:
+        """The list of ``kind`` anew for the drawing with ``settings``. The one chosen stays while it is still in the list."""
+        combo = getattr(self, kind)
+        fixed = {"", _CHOOSE} | self._bundled
+        chosen = combo.currentData()
+        offered = backgrounds.offered(kind, getattr(self.app, "scene", None), settings)
+        was = combo.blockSignals(True)
+        try:
+            for i in reversed(range(combo.count())):
+                if combo.itemData(i) not in fixed:
+                    combo.removeItem(i)
+            for path in offered:
+                if combo.findData(path) < 0:
+                    combo.insertItem(combo.count() - 1, Path(path).name, path)      # before «Choose a file…»
+            combo.setCurrentIndex(max(0, combo.findData(chosen)))
+        finally:
+            combo.blockSignals(was)
+
+    def _background_or_sky(self) -> None:
+        """A background whose picture is not in the list (another drawing's, not a favourite) gives way to the look's sky."""
+        lost = {"pano": self.hdri, "picture": self.backdrop}.get(self.bg_mode.currentData())
+        if lost is not None and not lost.currentData():
+            was = self.bg_mode.blockSignals(True)
+            self.bg_mode.setCurrentIndex(self.bg_mode.findData("sky"))
+            self.bg_mode.blockSignals(was)
+
+    def _drawing_backgrounds(self, settings: dict | None) -> None:
+        """Another drawing (or none yet, with ``settings`` None): the lists are its own, without what others only tried."""
+        for kind in backgrounds.KINDS:
+            self._offer_backgrounds(kind, settings)
+        self._hdri_prev, self._backdrop_prev = self.hdri.currentIndex(), self.backdrop.currentIndex()
+        self._style_pano_seen = "unset"               # («Same background as the style» looks at this drawing's style anew)
+        if settings is None:                          # (else its settings are put in the controls next)
+            self._background_or_sky()
+            self._photo_seen = None                   # (the photo of a Camera from Photo, if it has one, is put again)
+            self._bg_enable()
+            self._floor_enable()
+            self._update_summary()
+            self._filter_layout()
+        self._stars_enable()
+
     def _hdri_enable(self, *_a):
+        self._stars_enable()
         on = bool(self.hdri.currentData()) and self.bg_mode.currentData() == "pano"
         for w in (self.hdri_rotation_row, self.hdri_strength_row, self.hdri_height_row, self.hdri_light):
             w.setEnabled(on)
@@ -2801,7 +2876,7 @@ class StudioPanel(QWidget):
         self._backdrop_prev = self.backdrop.currentIndex()
 
     def set_backdrop_path(self, path: str):
-        """Use ``path`` as the fixed picture (and remember it among the recent ones)."""
+        """Use ``path`` as the fixed picture, adding it to the list of this drawing."""
         i = self.backdrop.findData(path)
         self.backdrop.blockSignals(True)              # (before the insert, as in set_hdri_path)
         if i < 0:
@@ -2813,8 +2888,7 @@ class StudioPanel(QWidget):
         self.bg_mode.setCurrentIndex(self.bg_mode.findData("picture"))
         st = QSettings()
         st.setValue(_SETTINGS + "backdrop_dir", str(Path(path).parent))
-        recent = [p for p in (st.value(_SETTINGS + "backdrop_recent", []) or []) if p != path]
-        st.setValue(_SETTINGS + "backdrop_recent", ([path] + recent)[:6])
+        self._stars_enable()
         self._schedule_save()
 
     def _fill_ground_materials(self):
@@ -3188,6 +3262,7 @@ class StudioPanel(QWidget):
         # reopened file): put them in the controls.
         if sid != self._scene_id or stored != self._known:
             self._scene_id, self._known = sid, stored
+            self._drawing_backgrounds(stored)
             if stored is not None:
                 self.apply_settings(stored)
 

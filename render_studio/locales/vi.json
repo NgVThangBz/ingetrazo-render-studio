@@ -1361,5 +1361,6 @@
 "{n} painted whole": "{n} sơn toàn bộ",
 "…and {n} more": "…và {n} nữa",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Bản sao có cùng tên trừ một số ở cuối («Sồi (2)», «Sồi.001») và trông giống nhau: cùng màu, hình ảnh, độ trong suốt và cùng thiết lập render. Những gì dùng bản sao sẽ dùng vật liệu này, và bản sao rời khỏi bản vẽ. Một bước hoàn tác.",
-"1 painted whole": "1 sơn toàn bộ"
+"1 painted whole": "1 sơn toàn bộ",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Yêu thích: hình này có trong danh sách ở mọi bản vẽ. Không có ngôi sao, chỉ có ở những bản vẽ dùng nó."
 }

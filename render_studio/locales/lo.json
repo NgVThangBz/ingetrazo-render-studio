@@ -1361,5 +1361,6 @@
 "{n} painted whole": "ທາທັງຊິ້ນ {n}",
 "…and {n} more": "…ແລະອີກ {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "ສຳເນົາມີຊື່ດຽວກັນ ຍົກເວັ້ນຕົວເລກທ້າຍຊື່ («ໄມ້ໂອກ (2)», «ໄມ້ໂອກ.001») ແລະເບິ່ງຄືກັນ: ສີ, ຮູບ, ຄວາມໂປ່ງໃສ ແລະການຕັ້ງຄ່າເຣັນເດີດຽວກັນ. ສິ່ງທີ່ໃຊ້ສຳເນົາຈະໃຊ້ວັດສະດຸນີ້ແທນ ແລະສຳເນົາຈະອອກຈາກແບບ. ຍົກເລີກໄດ້ໃນຂັ້ນດຽວ",
-"1 painted whole": "ທາທັງຊິ້ນ 1"
+"1 painted whole": "ທາທັງຊິ້ນ 1",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "ລາຍການໂປດ: ຮູບນີ້ຢູ່ໃນລາຍການຂອງທຸກແບບ. ຖ້າບໍ່ມີດາວ ຈະຢູ່ສະເພາະໃນແບບທີ່ໃຊ້ມັນ."
 }

@@ -1361,5 +1361,6 @@
 "{n} painted whole": "Пофарбовано цілком: {n}",
 "…and {n} more": "…і ще {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Копії мають ту саму назву, крім числа в кінці («Дуб (2)», «Дуб.001»), і виглядають однаково: той самий колір, зображення, прозорість і ті самі налаштування рендеру. Усе, що має копію, отримує цей матеріал, а копія зникає з креслення. Один крок скасування.",
-"1 painted whole": "Пофарбовано цілком: 1"
+"1 painted whole": "Пофарбовано цілком: 1",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Обране: це зображення є у списку в кожному кресленні. Без зірки — лише в кресленнях, які його використовують."
 }

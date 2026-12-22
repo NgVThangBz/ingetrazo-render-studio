@@ -1361,5 +1361,6 @@
 "{n} painted whole": "{n} مطلي بالكامل",
 "…and {n} more": "…و{n} أخرى",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "للنسخ الاسم نفسه باستثناء رقم في آخره («بلوط (2)»، «بلوط.001») ومظهر واحد: اللون والصورة والشفافية نفسها وإعدادات التصيير نفسها. ما يحمل نسخة يحمل هذه المادة بدلًا منها، وتخرج النسخة من الرسم. خطوة تراجع واحدة.",
-"1 painted whole": "واحد مطلي بالكامل"
+"1 painted whole": "واحد مطلي بالكامل",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "مفضّلة: تظهر هذه الصورة في القائمة في كل رسم. من دون النجمة، تظهر فقط في الرسوم التي تستخدمها."
 }

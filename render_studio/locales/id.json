@@ -1361,5 +1361,6 @@
 "{n} painted whole": "{n} dicat utuh",
 "…and {n} more": "…dan {n} lagi",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Salinan punya nama yang sama kecuali angka di akhir («Jati (2)», «Jati.001») dan tampak sama: warna, gambar, dan transparansi yang sama serta pengaturan render yang sama. Apa pun yang memakai salinan kini memakai yang ini, dan salinan keluar dari gambar. Satu langkah urungkan.",
-"1 painted whole": "1 dicat utuh"
+"1 painted whole": "1 dicat utuh",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Favorit: gambar ini ada di daftar pada setiap gambar kerja. Tanpa bintang, hanya pada gambar kerja yang memakainya."
 }

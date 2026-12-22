@@ -135,6 +135,26 @@ def _comp_settings(p, ink):
         _dot(p, x, y, 3.6)
 
 
+def _star_shape() -> QPolygonF:
+    points = []
+    for k in range(10):
+        r, a = (17.5 if k % 2 == 0 else 7.6), math.radians(36 * k - 90)
+        points.append(QPointF(24 + r * math.cos(a), 25.5 + r * math.sin(a)))
+    return QPolygonF(points)
+
+
+def _star(p, ink):
+    # A favourite: the star full of the accent.
+    _fill(p, _star_shape(), 255)
+    p.setBrush(Qt.NoBrush)
+    p.drawPolygon(_star_shape())
+
+
+def _star_off(p, ink):
+    p.setBrush(Qt.NoBrush)
+    p.drawPolygon(_star_shape())
+
+
 def _comp_help(p, ink):
     p.setBrush(Qt.NoBrush)
     p.drawEllipse(QPointF(24, 24), 16, 16)
@@ -1123,7 +1143,7 @@ def _mat_blender(p, ink):
 
 _DRAW = {
     "side_panel": _side_panel,
-    "eye": _eye, "eye_off": _eye_off,
+    "eye": _eye, "eye_off": _eye_off, "star": _star, "star_off": _star_off,
     "amb_sunny": _amb_sunny, "amb_cloudy": _amb_cloudy, "amb_golden": _amb_golden, "amb_night": _amb_night,
     "amb_interior": _amb_interior,
     "preview": _preview, "materials": _materials, "lights": _lights,

@@ -1361,5 +1361,6 @@
 "{n} painted whole": "{n} als Ganzes bemalt",
 "…and {n} more": "…und {n} weitere",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Kopien haben denselben Namen bis auf eine Zahl am Ende („Eiche (2)“, „Eiche.001“) und sehen gleich aus: dieselbe Farbe, dasselbe Bild, dieselbe Transparenz und dieselben Render-Einstellungen. Was eine Kopie trägt, trägt nun dieses, und die Kopie verlässt die Zeichnung. Ein Rückgängig-Schritt.",
-"1 painted whole": "1 als Ganzes bemalt"
+"1 painted whole": "1 als Ganzes bemalt",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Favorit: Dieses Bild steht in jeder Zeichnung in der Liste. Ohne den Stern nur in den Zeichnungen, die es verwenden."
 }

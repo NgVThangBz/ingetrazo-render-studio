@@ -1361,5 +1361,6 @@
 "{n} painted whole": "{n} bütün olarak boyalı",
 "…and {n} more": "…ve {n} tane daha",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Kopyalar, sondaki bir sayı dışında aynı ada sahiptir («Meşe (2)», «Meşe.001») ve aynı görünür: aynı renk, resim ve saydamlık ile aynı render ayarları. Bir kopyayı taşıyan her şey artık bunu taşır ve kopya çizimden çıkar. Tek geri alma adımı.",
-"1 painted whole": "1 bütün olarak boyalı"
+"1 painted whole": "1 bütün olarak boyalı",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Sık kullanılan: bu resim her çizimde listede yer alır. Yıldız olmadan yalnızca onu kullanan çizimlerde."
 }

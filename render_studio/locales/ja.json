@@ -1361,5 +1361,6 @@
 "{n} painted whole": "全体塗り {n}",
 "…and {n} more": "…ほか {n} 件",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "コピーとは、末尾の番号以外は同じ名前（「オーク (2)」「オーク.001」）で、見た目も同じもの：同じ色・画像・透明度、同じレンダー設定です。コピーを使っているものはこのマテリアルを使うようになり、コピーは図面から消えます。元に戻すは 1 回です。",
-"1 painted whole": "全体塗り 1"
+"1 painted whole": "全体塗り 1",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "お気に入り: この画像はすべての図面のリストに表示されます。星がない場合は、この画像を使っている図面だけに表示されます。"
 }

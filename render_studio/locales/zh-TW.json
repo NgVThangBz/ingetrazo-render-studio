@@ -1361,5 +1361,6 @@
 "{n} painted whole": "整體塗色 {n}",
 "…and {n} more": "…另有 {n} 個",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "副本的名稱除結尾數字外相同（「橡木 (2)」、「橡木.001」），外觀也相同：相同的顏色、圖片、透明度與算圖設定。使用副本的物件改用此材質，副本從圖面移除。一步復原。",
-"1 painted whole": "整體塗色 1"
+"1 painted whole": "整體塗色 1",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "收藏：此圖片會出現在每個圖面的清單中。沒有星號時，只出現在使用它的圖面中。"
 }
