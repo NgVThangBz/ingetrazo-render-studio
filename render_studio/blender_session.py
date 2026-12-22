@@ -42,12 +42,16 @@ class BlenderSession(QObject):
         self._timer.setInterval(debounce_ms)
         self._timer.timeout.connect(self._check)
 
+    def _own(self) -> list:
+        """Render Studio's own lights (free, or objects of the drawing) in the world, each by a name of its own."""
+        return [dict(e["world"], id=name) for name, e in L.own_lights(self.app.scene).items()]
+
     # -- sending ---------------------------------------------------------------------------------
     def _start_scene(self) -> bool:
         """Lights, with the whole model in view: the render's own scene (as «Open in Blender…» makes it) is opened and
         its .blend watched; what comes back is the lights."""
         args, blend, folder = self.launch
-        self._sent = L.free_lights(self.app.scene.plugin_data)
+        self._sent = self._own()
         self.folder, self.blend = Path(folder), Path(blend)
         BE.dump(self.folder / "in.json", BE.lights_to_blender(self._sent))     # what was sent, to tell what changed
         self._watcher.addPath(str(self.folder))
@@ -66,7 +70,7 @@ class BlenderSession(QObject):
             return self._start_scene()
         scene = self.app.scene
         if self.kind == "lights":
-            self._sent = L.free_lights(scene.plugin_data)
+            self._sent = self._own()
             payload = BE.lights_to_blender(self._sent)
         else:
             names = [self.only] if self.only else sorted(M.used_materials(scene), key=str.lower)
@@ -173,12 +177,12 @@ class BlenderSession(QObject):
     def apply(self, read: list) -> bool:
         """Put what Blender holds in the drawing (one undo step). False when nothing changed."""
         if self.kind == "lights":
-            old = L.free_lights(self.app.scene.plugin_data)
+            old = self._own()
             new = BE.lights_from_blender(self._sent, read, whole_scene=self.launch is not None)
             if BE.same(old, new):
                 return False
-            light_ops.run(self.app, light_ops.LightsCommand(free=new))
-            self._sent = new                       # the next save is compared with what the drawing has now
+            light_ops.apply_own(self.app, L.own_lights(self.app.scene), new)
+            self._sent = self._own()               # the next save is compared with what the drawing has now
             self.takes += 1
             self.changed.emit(tr("Blender: {n} lights taken ({count}).", n=len(new), count=self.takes))
             return True

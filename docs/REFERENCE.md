@@ -99,7 +99,7 @@ whole lawn is thinned, and Blender's log says by how much.
 
 | Kind | Settings |
 |---|---|
-| Point light | power, colour, bulb size (soft shadows), IES profile |
+| Point light | power, colour, bulb size (soft shadows), shape of the light (IES) |
 | Spot | the same, beam angle and soft edge, aim |
 | Area light | square, rectangle, disc or ellipse; width, length, turn, spread (Cycles), aim |
 | Sun | strength in W/m², colour, disc size, direction |
@@ -108,7 +108,12 @@ whole lawn is thinned, and Blender's log says by how much.
   street lamp, floodlight, LED panel, fluorescent tube, LED strip, window fill, ceiling disc, moonlight), then a
   click in the 3D view (snapped). On a face a bulb sits 10 cm off it, and a spot or an area light shines away
   from it: a downlight clicked on a ceiling hangs under it and shines down. A sun is added at once.
-- **On an object**: with **On the object clicked** the light goes on the group or component clicked, in its
+- **An object of the drawing**: a new light is a component with a small figure (`light_object.py`): its place is the light's
+  and its −Z where it shines, so IngeTrazo's Select, Move, Rotate, Scale (area lights), copy, hide and delete work on it.
+  `group.ext["render_studio"] = {"light_object": true, "hide_in_render": true, "lights": [one]}`: the figure is left out of
+  the render and of its outlines. Lights saved in `plugin_data` by earlier versions stay there, as they were, until
+  **Make it an object of the drawing**. Exploding the component loses the light.
+- **On another object**: with **On the object clicked** the light goes on the group or component clicked, in its
   axes (`group.ext["render_studio"]["lights"]`): moving, turning or copying the object takes it along.
   **Every copy of the component** sends a change to the light on every copy (each keeps its place unless it
   is moved inside the object). **Put on selected object** / **Free it** move a light on and off an object
@@ -121,7 +126,9 @@ whole lawn is thinned, and Blender's log says by how much.
   the automatic exposure still sets the picture's brightness. A spot's lumens go into its cone, because a
   Blender spot is a point light with a mask (measured: a 40° spot and a bulb of the same watts light the
   floor under them alike).
-- **IES profiles** (point lights and spots, Cycles only): the profile shapes the light and the power set
+- **Shape of the light (IES)** (point lights and spots, Cycles only; the window says so): a file, or one of its own from a data
+  sheet's figures (`"profile"`): beam (50 %) and field (10 %) angles, peak off the axis, light backwards and an oval beam;
+  the job carries it as the text of an `.ies` (`lights.ies_text`). The profile shapes the light and the power set
   stays the total. The extension reads the `.ies` file, integrates its lumens, and scales Cycles' IES node
   by 1 / (0.070665 × mean candela): 0.070665 is what Cycles 5.3 gives per candela, measured and checked by
   `tests/test_lights_blender.py`.
@@ -238,7 +245,8 @@ plugin_data["render_studio"] = {
                 "kelvin": 2700, "color": [r, g, b],                # kelvin null: color is its own
                 "radius": 0.05, "spot_angle": 40.0, "spot_blend": 0.25,
                 "shape": "square", "size": 0.6, "size_y": 0.6, "spread": 180.0,
-                "sun_angle": 0.53, "shadow": true, "ies": "" } ],
+                "sun_angle": 0.53, "shadow": true, "ies": "",
+                "profile": null } ],   # or {"beam": 36, "field": 60, "peak": 0, "up": 0, "oval": 1.0} (Cycles)
   "settings": {
     "version": 1,
     "look": "clear",            # clear partly_cloudy golden_hour overcast white_model interior night
@@ -308,6 +316,8 @@ clamped) and has no Qt dependency.
   watts, aims and axes, IES files read and integrated, lights on objects (moved, turned, copied, every copy
   edited, hidden), every edit undone and redone, the Render tab's lights edited and converted, the Lights tab
   (kinds, fields, placing on a face, presets, Supr) and the render job.
+- `tests/test_light_objects_offline.py` checks the lights that are objects of the drawing: made, moved, turned, copied, deleted
+  and undone with IngeTrazo's own commands, their figure out of the render, earlier drawings untouched, and the shape of the light.
 - `tests/test_lights_blender.py` runs in Blender (`blender -b --factory-startup --python tests/test_lights_blender.py --
   <repo> <render_scene.py> <out dir>`, or `python` with the `bpy` module): each kind becomes the right Blender light
   with the axes the viewport draws; a spot's lumens in its cone; an IES profile keeps the power and only shapes it;

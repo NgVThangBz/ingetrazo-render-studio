@@ -76,10 +76,15 @@ limitadas al 80 % para que no brillen, y un ligero acabado de saturación y viñ
 
 <a name="lights"></a>
 <h4>Luces</h4>
-<p>El botón <b>Luces…</b> del panel abre la ventana de luces: la lista y el añadir a la izquierda; a la derecha un boceto de la luz elegida, el nombre, el tipo (botones grandes) y los ajustes en grupos plegables. El <b>Modo experto</b> añade la pestaña <b>Experto</b> con todos los ajustes de la luz, un buscador y un <b>ojo</b> cada uno: el lugar y la dirección exactos, el tamaño de la bombilla, el borde suave, la apertura, el perfil IES y ponerla sobre un objeto empiezan ocultos allí. Una luz editada en Blender solo muestra el nombre y el lugar, con <b>Desbloquear</b>. <b>Editar en Blender…</b> (para expertos) abre las luces libres en Blender sobre un suelo y un cubo; cada vez que guardes (Ctrl+S) vuelven aquí, en un solo paso de deshacer.</p>
+<p>El botón <b>Luces…</b> del panel abre la ventana de luces: la lista y el añadir a la izquierda; a la derecha un boceto de la luz elegida, el nombre, el tipo (botones grandes) y los ajustes en grupos plegables. El <b>Modo experto</b> añade la pestaña <b>Experto</b> con todos los ajustes de la luz, un buscador y un <b>ojo</b> cada uno: el lugar y la dirección exactos, el tamaño de la bombilla, el borde suave, la apertura, la forma de la luz (IES) y ponerla sobre un objeto empiezan ocultos allí. Una luz editada en Blender solo muestra el nombre y el lugar, con <b>Desbloquear</b>. <b>Editar en Blender…</b> (para expertos) abre en Blender las luces que no van en otro objeto, sobre un suelo y un cubo; cada vez que guardes (Ctrl+S) vuelven aquí, en un solo paso de deshacer.</p>
 <p>Las luces se colocan para el render, de los cuatro tipos que tiene Blender. Se dibujan en
 la vista 3D (una bombilla, el cono de un foco, el contorno de una luz de área y hacia dónde mira, los rayos de un sol), de su color,
 grises cuando están apagadas; <b>Mostrar en la vista 3D</b> las oculta. Haz clic en una con la herramienta Seleccionar para elegirla; Supr la elimina.</p>
+<p><b>Una luz es un objeto del dibujo.</b> Una luz nueva tiene una pequeña figura en la vista 3D: selecciónala y usa las
+herramientas <b>Mover</b>, <b>Girar</b> y copiar (Mover con Ctrl) de IngeTrazo, ocúltala o ponla en un grupo, como cualquier objeto. La
+figura no sale en el render. Si la seleccionas allí, queda elegida en esta ventana, y al revés; con el botón derecho tienes
+<b>Ajustes de la luz…</b>. <b>Escalar</b> cambia el tamaño de una luz de área. Si la explotas, pierdes la luz. Las luces de los dibujos
+anteriores quedan como estaban: <b>Convertirla en un objeto del dibujo</b> les da la figura.</p>
 <table cellspacing='0' cellpadding='3' width='100%'>
 <tr><td valign='top'><b>Luz puntual</b></td><td>Una bombilla que ilumina todo alrededor. <b>Tamaño de la bombilla</b>: más grande, sombras más suaves.</td></tr>
 <tr><td valign='top'><b>Foco</b></td><td>Un cono de luz: <b>Ángulo del haz</b> y <b>Borde suave</b> (0 un borde duro, 1 se desvanece
@@ -110,14 +115,17 @@ brillo de la imagen, así que lo que más cuenta es cómo se comparan las luces.
 azul (12 000 K), o un color propio (<b>…</b>). <b>Dirección</b>: un rumbo (0° norte, 90° este) y una inclinación bajo el
 horizonte (90° recto hacia abajo), o <b>Apuntar…</b> y un clic en el punto al que debe mirar. <b>Lugar</b>: X, Y, Z, o <b>Mover…</b>
 y un clic. <b>Proyecta sombras</b> se puede desactivar para una luz de relleno.</p>
-<p><b>Perfil IES</b> (luces puntuales y focos): un archivo fotométrico del fabricante da a la luz su forma real (los
-festones de un downlight en una pared). La potencia fijada aquí sigue siendo el total; el perfil solo le da forma. Solo <b>Cycles</b>
-lo lee: EEVEE ilumina la misma lámpara uniformemente.</p>
+<p><b>Forma de la luz (IES)</b> (luces puntuales y focos; en Experto): <b>Uniforme</b>, <b>De un archivo</b> (el archivo fotométrico
+del fabricante, con los festones de un downlight en una pared) o <b>Propia</b>, con las cifras de la ficha técnica de una lámpara:
+<b>Ángulo del haz</b> (la mitad del máximo), <b>Ángulo de campo</b> (una décima parte), <b>Máximo fuera del eje</b> (las «alas» de una
+luminaria de oficina), <b>Luz hacia atrás</b> y <b>Haz de través</b> (un haz ovalado). El diagrama polar muestra el resultado. La
+potencia fijada aquí sigue siendo el total; <b>Usar la potencia y el tamaño del archivo</b> pone las del archivo. <b>Solo con
+Cycles</b>: EEVEE no lo muestra.</p>
 <p><b>Las luces de la pestaña Render.</b> Las luces puntuales y los focos colocados en la pestaña Render de IngeTrazo también se listan,
 con trazo discontinuo en la vista 3D, y los dos renders las usan. Aquí solo se puede cambiar lo que esa pestaña conoce (lugar, dirección, potencia,
 color, haz); <b>Convertirla en una luz de Render Studio</b> trae una aquí, con todos los ajustes (la pestaña Render ya no
 la renderiza).</p>
-<p>Las luces se guardan en el documento (las libres en sus datos, las demás en sus objetos); cada cambio es un paso de
+<p>Las luces se guardan en el documento (las que no son objetos, en los datos del documento; las demás, en sus objetos); cada cambio es un paso de
 deshacer. La vista previa las sigue.</p>
 
 <a name="sun"></a>

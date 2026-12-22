@@ -24,7 +24,7 @@ class LibraryLink:
         """``[{"id", "name", "light"}]``: each light once (an object's light is in every copy of the object)."""
         out, seen = [], set()
         for e in L.all_lights(self.panel.app.scene):
-            light = dict(e["light"] if e["source"] == "object" else e["world"])
+            light = dict(e["light"] if e["source"] == "object" else e["world"])       # (a light object: as it is aimed)
             ident = light.get("id") or str(e["key"])
             if ident in seen:
                 continue

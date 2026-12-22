@@ -104,7 +104,8 @@ win.resize(820, 900); qa.processEvents(); ok(abs(tab.split.pane.height() - 300) 
 
 # the list's right click
 menu = tab.list_menu(); texts = [a.text() for a in menu.actions() if a.text()]
-ok(texts == ["Switched on", "Move…", "Aim…", "Rename…", "Duplicate", "Save to the Library", "Save to disk…", "Put on selected object",
+ok(texts == ["Switched on", "Move…", "Aim…", "Rename…", "Duplicate", "Save to the Library", "Save to disk…",
+             "Make it an object of the drawing", "Put on selected object",
              "Free it", "Delete"], f"the right click has the quick tools ({texts})")
 act = {a.text(): a for a in menu.actions()}
 ok(act["Move…"].isEnabled() and not act["Put on selected object"].isEnabled() and not act["Free it"].isEnabled(), "…only what can be done")

@@ -51,7 +51,7 @@ def setup(app):
     show_name_as("Render Studio", getattr(app, "display_name", None), keep=("Render Studio Library",))
     from . import lights as L
     from . import light_view
-    from .icons import panel_icon
+    from .icons import icon, panel_icon
     from .toolbar import Commands
 
     # The panel is built the first time it is needed (its tab shown, a menu, the toolbar, a document with lights), not at
@@ -141,6 +141,14 @@ def setup(app):
     if hasattr(app, "add_pickable"):
         app.add_pickable(pick=pick, on_select=lambda *a, **k: make().lights_tab.on_view_pick(*a, **k),
                          delete=lambda *a, **k: make().lights_tab.delete_key(*a, **k))
+    if hasattr(app, "add_context_menu"):
+        from . import light_object
+
+        def light_menu(menu, selection):            # right click on a light of the drawing: its window
+            if len(selection) == 1 and light_object.is_one(selection[0]):
+                menu.addAction(icon("lights"), tr("Light settings…")).triggered.connect(
+                    lambda _c=False: QTimer.singleShot(0, lambda: make().open_lights()))
+        app.add_context_menu(light_menu)
     if os.environ.get("RENDER_STUDIO_SELFTEST"):
         from . import selftest
         selftest.schedule(app, make(), os.environ["RENDER_STUDIO_SELFTEST"])

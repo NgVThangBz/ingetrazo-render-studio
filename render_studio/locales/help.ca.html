@@ -76,10 +76,15 @@ limitades a l'80 % perquè no brillin, i un lleuger acabat de saturació i vinye
 
 <a name="lights"></a>
 <h4>Llums</h4>
-<p>El botó <b>Llums…</b> del tauler obre la finestra de llums: la llista i l'afegir a l'esquerra; a la dreta un esbós de la llum triada, el nom, el tipus (botons grans) i els ajustos en grups plegables. El <b>Mode expert</b> afegeix la pestanya <b>Expert</b> amb tots els ajustos de la llum, un cercador i un <b>ull</b> cadascun: el lloc i la direcció exactes, la mida de la bombeta, la vora suau, l'obertura, el perfil IES i posar-la sobre un objecte hi comencen amagats. Una llum editada al Blender només mostra el nom i el lloc, amb <b>Desbloqueja</b>. <b>Edita al Blender…</b> (per a experts) obre les llums lliures al Blender sobre un terra i un cub; cada cop que desis (Ctrl+S) tornen aquí, en un sol pas de desfer.</p>
+<p>El botó <b>Llums…</b> del tauler obre la finestra de llums: la llista i l'afegir a l'esquerra; a la dreta un esbós de la llum triada, el nom, el tipus (botons grans) i els ajustos en grups plegables. El <b>Mode expert</b> afegeix la pestanya <b>Expert</b> amb tots els ajustos de la llum, un cercador i un <b>ull</b> cadascun: el lloc i la direcció exactes, la mida de la bombeta, la vora suau, l'obertura, la forma de la llum (IES) i posar-la sobre un objecte hi comencen amagats. Una llum editada al Blender només mostra el nom i el lloc, amb <b>Desbloqueja</b>. <b>Edita al Blender…</b> (per a experts) obre al Blender les llums que no van en un altre objecte, sobre un terra i un cub; cada cop que desis (Ctrl+S) tornen aquí, en un sol pas de desfer.</p>
 <p>Les llums es col·loquen per al render, dels quatre tipus que té Blender. Es dibuixen a
 la vista 3D (una bombeta, el con d'un focus, el contorn d'una llum d'àrea i cap on mira, els raigs d'un sol), del seu color,
 grises quan són apagades; <b>Mostra a la vista 3D</b> les amaga. Clica'n una amb l'eina Selecciona per triar-la; Supr l'elimina.</p>
+<p><b>Una llum és un objecte del dibuix.</b> Una llum nova té una petita figura a la vista 3D: selecciona-la i fes servir les
+eines <b>Mou</b>, <b>Gira</b> i copiar (Mou amb Ctrl) d'IngeTrazo, amaga-la o posa-la en un grup, com qualsevol objecte. La figura no
+surt al render. Si la selecciones allà, queda triada en aquesta finestra, i a l'inrevés; amb el botó dret hi tens
+<b>Ajustos de la llum…</b>. <b>Escala</b> canvia la mida d'una llum d'àrea. Si l'explotes, perds la llum. Les llums dels dibuixos
+anteriors queden com eren: <b>Fes-ne un objecte del dibuix</b> els dona la figura.</p>
 <table cellspacing='0' cellpadding='3' width='100%'>
 <tr><td valign='top'><b>Llum puntual</b></td><td>Una bombeta que il·lumina tot al voltant. <b>Mida de la bombeta</b>: més gran, ombres més suaus.</td></tr>
 <tr><td valign='top'><b>Focus</b></td><td>Un con de llum: <b>Angle del feix</b> i <b>Vora suau</b> (0 una vora dura, 1 s'esvaeix
@@ -110,14 +115,17 @@ brillantor de la imatge, de manera que el que més compta és com es comparen le
 blau (12 000 K), o un color propi (<b>…</b>). <b>Direcció</b>: un rumb (0° nord, 90° est) i una inclinació per sota de
 l'horitzó (90° recte cap avall), o <b>Apunta…</b> i un clic al punt cap on ha de mirar. <b>Lloc</b>: X, Y, Z, o <b>Mou…</b>
 i un clic. <b>Projecta ombres</b> es pot desactivar per a una llum de reforç.</p>
-<p><b>Perfil IES</b> (llums puntuals i focus): un fitxer fotomètric del fabricant dona a la llum la seva forma real (els
-festons d'un downlight en una paret). La potència fixada aquí continua sent el total; el perfil només la dona forma. Només <b>Cycles</b>
-el llegeix: EEVEE il·lumina la mateixa làmpada uniformement.</p>
+<p><b>Forma de la llum (IES)</b> (llums puntuals i focus; a Expert): <b>Uniforme</b>, <b>D'un fitxer</b> (el fitxer fotomètric
+del fabricant, amb els festons d'un downlight en una paret) o <b>Pròpia</b>, amb les xifres de la fitxa tècnica d'un llum:
+<b>Angle del feix</b> (la meitat del màxim), <b>Angle de camp</b> (una dècima part), <b>Màxim fora de l'eix</b> (les «ales» d'un llum
+d'oficina), <b>Llum cap enrere</b> i <b>Feix de través</b> (un feix ovalat). El diagrama polar en mostra el resultat. La potència
+fixada aquí continua sent el total; <b>Agafa la potència i la mida del fitxer</b> posa les del fitxer. <b>Només amb Cycles</b>:
+l'EEVEE no ho mostra.</p>
 <p><b>Les llums de la pestanya Render.</b> Les llums puntuals i els focus col·locats a la pestanya Render d'IngeTrazo també es llisten,
 amb traç discontinu a la vista 3D, i totes dues renders les usen. Aquí només es pot canviar el que aquella pestanya coneix (lloc, direcció, potència,
 color, feix); <b>Fes-ne una llum del Render Studio</b> en porta una aquí, amb tots els ajustos (la pestanya Render ja no
 la renderitza).</p>
-<p>Les llums es desen al document (les lliures a les seves dades, les altres als seus objectes); cada canvi és un pas de
+<p>Les llums es desen al document (les que no són objectes, a les dades del document; les altres, als seus objectes); cada canvi és un pas de
 desfer. La vista prèvia les segueix.</p>
 
 <a name="sun"></a>
