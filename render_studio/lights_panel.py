@@ -65,7 +65,7 @@ def sample_light(lt: dict) -> dict:
     _heading, tilt = L.angles_from_aim(lt["dir"])
     out["pos"] = list(_SAMPLE_PLACE[lt["type"]])
     out["dir"] = L.aim_from_angles(40.0 if lt["type"] == "sun" else 0.0, tilt)
-    out["on"], out["name"], out["id"], out["ies"] = True, "sample", "sample", ""
+    out["on"], out["name"], out["id"] = True, "sample", "sample"
     return out
 KIND_LABEL = {"point": "Point light", "spot": "Spot", "area": "Area light", "sun": "Sun"}
 SECTION = {"free": "Lights", "object": "On objects", "tab": "From IngeTrazo's Render tab"}
@@ -238,6 +238,23 @@ class LightPreview(QWidget):
             p.drawPolygon(beam)
             p.setBrush(base)
             p.drawEllipse(top, 9, 9)
+        elif (grid := L.distribution(lt)) is not None:         # shaped by its profile: how far it shines each way
+            top = max(max(row) for row in grid["candela"]) or 1.0
+            back = any(c > 0.02 * top for row in grid["candela"] for v, c in zip(grid["vertical"], row) if v > 95.0)
+            y, reach = (h * 0.45, h * 0.42) if back else (22.0, floor - 24.0)
+            half = [(math.radians(v), reach * c / top) for v, c in zip(grid["vertical"], grid["candela"][0])]
+            side = [QPointF(cx + r * math.sin(a), y + r * math.cos(a)) for a, r in half]
+            glow = QRadialGradient(QPointF(cx, y), reach)
+            c1, c2 = QColor(base), QColor(base)
+            c1.setAlphaF(0.75 * level)
+            c2.setAlphaF(0.15 * level)
+            glow.setColorAt(0, c1)
+            glow.setColorAt(1, c2)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QBrush(glow))
+            p.drawPolygon(QPolygonF(side + [QPointF(2 * cx - q.x(), q.y()) for q in reversed(side)]))
+            p.setBrush(base)
+            p.drawEllipse(QPointF(cx, y), 5, 5)
         elif kind == "spot":
             half = max(6.0, min(80.0, lt.get("spot_angle", 45.0) / 2.0))
             spread = (floor - 26) * math.tan(math.radians(half))
@@ -550,9 +567,9 @@ class LightsTab(QWidget):
         self.preview.setVisible(False)
         self.split.pane_layout.addWidget(self.preview)
         self.sample = SampleView()
-        self.sample.setToolTip("The light alone in a small room, rendered by Blender (EEVEE): its beam, colour, "
-                               "brightness, size and shadows. Its place and heading are the room's; an IES profile "
-                               "is not shown.")
+        self.sample.setToolTip("The light alone in a small room, rendered by Blender: its beam, colour, brightness, size "
+                               "and shadows. Its place and heading are the room's. With EEVEE, or with Cycles when the "
+                               "light has a shape of its own (IES), which only Cycles shows.")
         self.sample.setVisible(False)
         self.sample.wanted.connect(self._place_changed)
         self.split.pane_layout.addWidget(self.sample)
@@ -877,7 +894,8 @@ class LightsTab(QWidget):
         if e is None:
             return
         try:
-            payload = BlenderEdit.lights_to_blender([L.clean_light(sample_light(e["world"]))])
+            payload = [L.with_profile(lt) for lt in
+                       BlenderEdit.lights_to_blender([L.clean_light(sample_light(e["world"]))])]
         except Exception:  # noqa: BLE001 - no sample for this one
             _log.exception("no sample of the light")
             return

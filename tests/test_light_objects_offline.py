@@ -198,6 +198,12 @@ ok(seen("ies") and not seen("p_beam") and tab.polar.isHidden() and "Cycles" in t
 tab.shaping.setCurrentIndex(tab.shaping.findData("own")); tab._shaping_chosen(1); qa.processEvents()
 p = light(tab.selected_key())["profile"]
 ok(p and seen("p_beam") and seen("p_oval") and not seen("p_up") and not tab.polar.isHidden(), f"a profile of one's own, from the spot's cone ({p})")
+asked = []; tab.sampler.ask = lambda payload, size=None: asked.append(json.dumps(payload))
+tab._request_sample(); tab.profile["beam"].setValue(24.0); tab.profile["oval"].setValue(50); tab._flush()
+tab._request_sample(); tab.shaping.button("none").click(); tab._request_sample(); tab.shaping.button("own").click(); tab._request_sample()
+sent = [json.loads(x)[0] for x in (asked[0], asked[-1])]
+ok(len(set(asked)) >= 3 and all(x.get("ies_text") and x.get("energy_ies") for x in sent) and any("ies_text" not in json.loads(x)[0] for x in asked),
+   "the sample is asked again with each shape of the light")
 tab.profile["beam"].setValue(24.0); tab.profile["oval"].setValue(50); tab._flush()
 p = light(tab.selected_key())["profile"]
 ok(p["beam"] == 24 and p["oval"] == 0.5, "its angles")

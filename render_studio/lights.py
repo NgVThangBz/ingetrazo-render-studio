@@ -848,6 +848,28 @@ def own_lights(scene) -> dict:
     return {own_id(e): e for e in all_lights(scene) if e["source"] in ("free", "own")}
 
 
+def with_profile(lt: dict) -> dict:
+    """``lt`` (the format above and ``"energy"``) with what shapes it as Blender reads it: ``"ies"`` (only when the file
+    exists) or ``"ies_text"``, ``"ies_scale"``, and the power the profile spreads."""
+    lt = dict(lt)
+    own, lt_file = lt.pop("profile", None), lt["ies"]
+    grid = distribution(dict(lt, profile=own))
+    lt["ies"] = ""
+    if grid is not None:
+        # The profile spreads the light itself: a spot's lumens are not
+        # gathered into its cone then.
+        lt["ies_scale"] = 1.0 / (CYCLES_IES_PER_CD * grid["mean_cd"])
+        if own:
+            lt["ies_text"] = ies_text(grid)     # (written by the job itself: no file to lose)
+            if lt["type"] == "spot":            # Cycles: no cone, the profile alone; EEVEE keeps the cone
+                lt["energy_ies"] = lumens(lt) / LM_PER_W
+        else:
+            if lt["type"] == "spot" and lt["unit"] == "lm":
+                lt["energy"] = lt["power"] / LM_PER_W
+            lt["ies"] = lt_file
+    return lt
+
+
 def job_block(scene) -> list:
     """The lights switched on, in the world, as ``studio_scene.add_studio_lights``
     reads them: the format above plus ``"energy"`` (Blender's) and ``"ies"``
@@ -859,21 +881,7 @@ def job_block(scene) -> list:
             continue
         lt["energy"] = blender_watts(lt)
         lt["basis"] = [list(a) for a in light_basis(lt["dir"], lt["spin"])]
-        own, lt_file = lt.pop("profile", None), lt["ies"]
-        grid = distribution(dict(lt, profile=own))
-        lt["ies"] = ""
-        if grid is not None:
-            # The profile spreads the light itself: a spot's lumens are not
-            # gathered into its cone then.
-            lt["ies_scale"] = 1.0 / (CYCLES_IES_PER_CD * grid["mean_cd"])
-            if own:
-                lt["ies_text"] = ies_text(grid)     # (written by the job itself: no file to lose)
-                if lt["type"] == "spot":            # Cycles: no cone, the profile alone; EEVEE keeps the cone
-                    lt["energy_ies"] = lumens(lt) / LM_PER_W
-            else:
-                if lt["type"] == "spot" and lt["unit"] == "lm":
-                    lt["energy"] = lt["power"] / LM_PER_W
-                lt["ies"] = lt_file
+        lt = with_profile(lt)
         lt["source"] = "free" if entry["source"] == "own" else entry["source"]
         if entry["source"] == "own":
             lt["id"] = own_id(entry)

@@ -34,6 +34,7 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 - **Shape of the light (IES), in Expert:** besides a manufacturer's file, a shape of your own with the figures of a data sheet (beam and field
   angles, peak off the axis, light backwards, oval beam) and its polar diagram. **Use the file's power and size** takes the file's figures.
   It works **only with Cycles**, and the window now says so, more so when the render is set to EEVEE.
+  The window's sample shows the shape too (rendered with Cycles then), and no longer leaves the floor dark under a bulb or a panel.
 - **An opacity map passed from one material to the next:** the material editor kept the last one's map options on choosing another material,
   and wrote them to it on its next change.
 - **The styles with EEVEE:** *Sketch* came out blue and without its hatching, and the shadow of *Plan on white* was missing beside the walls.
