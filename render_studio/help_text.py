@@ -288,7 +288,9 @@ named <b>renderStudio-date-time</b> unless you write another name.</td></tr>
 <a name="hdri"></a>
 <h4>360° background (HDRI)</h4>
 <p>Any equirectangular 360° image (.hdr, .exr, .jpg) can be the world around the model. Choose <b>None</b>, one of
-Blender's own eight (free, 1K), or <b>Choose a file…</b> (the last ones you used are remembered).</p>
+Blender's own eight (free, 1K), or <b>Choose a file…</b> (the list has your favourites, marked with
+the <b>star</b> beside it, in every drawing, and the other pictures only in the drawings that use them; the picture itself is not copied:
+the drawing keeps where the file is).</p>
 <table cellspacing='0' cellpadding='3' width='100%'>
 <tr><td valign='top'><b>Lights the scene</b></td><td><b>On</b>: the image lights the model and its sun casts the shadows;
 the look's sky and sun are replaced (its exposure and finish stay). <b>Off</b>: the look lights the model and the image

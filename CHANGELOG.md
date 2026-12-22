@@ -47,6 +47,10 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
   The window's sample shows the shape too (rendered with Cycles then), and no longer leaves the floor dark under a bulb or a panel.
 - **An opacity map passed from one material to the next:** the material editor kept the last one's map options on choosing another material,
   and wrote them to it on its next change.
+- **Favourite backgrounds** (Environment ▸ Background): the lists of 360° panoramas and of fixed pictures no longer keep every picture you try.
+  The **star** beside the list marks a favourite, which is there in every drawing; any other picture is only in the drawings that use it (or
+  one of whose scenes does). A new drawing no longer starts with another drawing's background, unless it is a favourite. The pictures the lists
+  had remembered start as favourites. As before, pictures are not copied: the drawing keeps where the file is.
 - **The styles with EEVEE:** *Sketch* came out blue and without its hatching, and the shadow of *Plan on white* was missing beside the walls.
   They now look as with Cycles: the light of the invisible floor reaches the walls, and the shadows are found without the bounced light.
 - **Depth of field in f-numbers** (Main ▸ Camera): beside the amount, the slider says the lens's f-number that gives that blur with this camera

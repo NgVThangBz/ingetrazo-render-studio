@@ -699,6 +699,7 @@
 "Program to edit pictures": "Programa para editar imágenes",
 "Programs": "Programas",
 "All files": "Todos los archivos",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Favorito: esta imagen sale en la lista en todos los dibujos. Sin la estrella, solo en los dibujos que la usan.",
 "Pictures will be edited with {program}.": "Las imágenes se editarán con {program}.",
 "«{name}» has no picture file to edit.": "«{name}» no tiene ningún archivo de imagen para editar.",
 "Could not prepare the picture: {error}": "No se ha podido preparar la imagen: {error}",

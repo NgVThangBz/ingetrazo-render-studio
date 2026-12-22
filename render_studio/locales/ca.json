@@ -699,6 +699,7 @@
 "Show": "Mostra",
 "Sky of the look": "Cel de l'aspecte",
 "360° panorama": "Panorama 360°",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Preferit: aquesta imatge surt a la llista a tots els dibuixos. Sense l'estrella, només als dibuixos que la fan servir.",
 "Fixed picture": "Imatge fixa",
 "What is seen behind the model. Sky of the look: the sky the look makes. 360° panorama: a photo all round you, which also lights the model. Fixed picture: one flat picture behind it, which stays put when the view turns.": "El que es veu darrere del model. Cel de l'aspecte: el cel que fa l'aspecte. Panorama 360°: una foto tot al voltant, que també il·lumina el model. Imatge fixa: una imatge plana darrere seu, que no es mou quan gira la vista.",
 "A picture (.jpg, .png, .exr…) shown flat behind the model.": "Una imatge (.jpg, .png, .exr…) mostrada plana darrere del model.",

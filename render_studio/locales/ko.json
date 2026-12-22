@@ -680,6 +680,7 @@
 "Load material…": "재질 불러오기…",
 "Makes the final picture now, with the Engine, Quality and size above, without the live preview. It opens in a window with the retouch tools and Save image….": "위의 엔진, 품질, 크기로 실시간 미리 보기 없이 지금 최종 이미지를 만듭니다. 보정 도구와 이미지 저장…이 있는 창에서 열립니다.",
 "Asks where to save, makes the final picture and saves it straight away, without the live preview and without retouching.": "저장 위치를 묻고 실시간 미리 보기와 보정 없이 최종 이미지를 만들어 바로 저장합니다.",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "즐겨찾기: 이 이미지는 모든 도면의 목록에 나타납니다. 별표가 없으면 이 이미지를 사용하는 도면에만 나타납니다.",
 "Open the picture in another program (GIMP, Krita, the system's own…) and take it back into the material when it is saved there. The original file is not touched: it is edited as a copy. In GIMP save with File ▸ Overwrite (or Export As). Each save is one undo step.": "이미지를 다른 프로그램(GIMP, Krita, 시스템 기본 프로그램…)에서 열고, 거기서 저장하면 재질로 가져옵니다. 원본 파일은 건드리지 않고 복사본으로 편집합니다. GIMP에서는 파일 ▸ 덮어쓰기(또는 다른 이름으로 내보내기)로 저장하세요. 저장할 때마다 실행 취소 1단계입니다.",
 "Choose the program that edits pictures (GIMP and Krita are found by themselves; otherwise the system's own program for the picture is used).": "이미지를 편집할 프로그램을 선택하세요(GIMP와 Krita는 자동으로 찾으며, 없으면 이미지에 연결된 시스템 기본 프로그램을 사용합니다).",
 "Opened {file} in {program}. Save it there (in GIMP: File ▸ Overwrite) and the material takes it.": "{file}을(를) {program}에서 열었습니다. 거기서 저장하면(GIMP: 파일 ▸ 덮어쓰기) 재질에 반영됩니다.",

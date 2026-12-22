@@ -680,6 +680,7 @@
 "Load material…": "载入材料…",
 "Makes the final picture now, with the Engine, Quality and size above, without the live preview. It opens in a window with the retouch tools and Save image….": "立即用上方的引擎、质量和尺寸生成最终图片，不使用实时预览。它会在带有润饰工具和“保存图像…”的窗口中打开。",
 "Asks where to save, makes the final picture and saves it straight away, without the live preview and without retouching.": "询问保存位置，生成最终图片并立即保存，不使用实时预览，也不进行润饰。",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "收藏：此图片会出现在每个图纸的列表中。没有星标时，只出现在使用它的图纸中。",
 "Open the picture in another program (GIMP, Krita, the system's own…) and take it back into the material when it is saved there. The original file is not touched: it is edited as a copy. In GIMP save with File ▸ Overwrite (or Export As). Each save is one undo step.": "在其他程序（GIMP、Krita、系统自带程序等）中打开图片，并在那里保存后将其带回材料。原文件不会被改动：编辑的是副本。在 GIMP 中请用 文件 ▸ 覆盖（或导出为）保存。每次保存为一步撤销。",
 "Choose the program that edits pictures (GIMP and Krita are found by themselves; otherwise the system's own program for the picture is used).": "选择用于编辑图片的程序（GIMP 和 Krita 会被自动找到；否则使用系统自带的图片程序）。",
 "Opened {file} in {program}. Save it there (in GIMP: File ▸ Overwrite) and the material takes it.": "已在 {program} 中打开 {file}。在那里保存（GIMP 中：文件 ▸ 覆盖），材料就会采用它。",
