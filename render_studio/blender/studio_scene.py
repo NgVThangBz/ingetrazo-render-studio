@@ -3723,7 +3723,7 @@ def live_cycles(job):
 # 2 s). A sphere at the camera for the reflections that leave the picture gained nothing outdoors and put false ones indoors.
 
 #: The grid: metres between its points, the most of them along a side and in all.
-BOUNCE_CELL, BOUNCE_SIDE, BOUNCE_POINTS = 1.0, 128, 250_000
+BOUNCE_CELL, BOUNCE_SIDE, BOUNCE_POINTS = 0.5, 256, 1_000_000
 #: The biggest stretch of model the grid covers (m): of a bigger one, what lies around the camera (a grid over a whole plot
 #: would be so coarse that the colour of the land leaked through the walls).
 BOUNCE_REACH = 120.0
@@ -3757,7 +3757,7 @@ def _bounce_box(scene):
 
 
 def refresh_bounced_light(scene):
-    """For a final picture made from the live scene: the light is measured again if the materials changed since (other colours
+    """For a final picture made from the live scene, or its draft: the light is measured again if the materials changed since (other colours
     bounce), or if the grid covers only part of the model and the camera is far from where it was."""
     if bpy.data.objects.get(BOUNCE_NAME) is None:
         return
@@ -4975,6 +4975,100 @@ def as_draft(scene):
     lawn_as(solid=True)
 
 
+# ---- the moving picture of EEVEE ----------------------------------------
+#
+# A render of EEVEE loads the whole scene into the graphics card again for each picture (0.35 s for a small model, whatever the
+# picture's size). Drawn as the 3D view of Blender draws it, the scene stays there and a picture takes hundredths of a second.
+
+#: The time a frame of a moving camera may take (ms) and the most samples it has: fewer when the model is heavy.
+DRAW_MS, DRAW_SAMPLES = 60.0, 8
+_DRAW = {}
+
+
+def forget_drawing():
+    """Lets go of what the drawing keeps in the graphics card (the scene is about to change, or to be rendered for good)."""
+    off, img = _DRAW.pop("off", None), _DRAW.pop("image", None)
+    _DRAW.pop("cost", None)
+    if off is not None:
+        off.free()
+    try:
+        if img is not None:
+            bpy.data.images.remove(img)
+    except ReferenceError:                             # (the scene was emptied meanwhile)
+        pass
+
+
+def fine_eevee(scene, fine):
+    """The live view's EEVEE with the final picture's shadows and rays, or lightened again. False when it stays light: on a
+    draft with grass they cost seconds."""
+    kept = _STATE.get("final_settings") or {}
+    if not kept.get("eevee") or kept.get("grass"):
+        return False
+    for attr, value in (kept["eevee"] if fine else kept["draft"]["eevee"]).items():
+        try:
+            setattr(scene.eevee, attr, value)
+        except (TypeError, ValueError, AttributeError):
+            pass
+    return bool(fine)
+
+
+def is_plain(scene, style):
+    """The picture is the render as it comes: no style, paper, painted shadow or plain background is made on it afterwards."""
+    parts = style_parts(style)
+    return not (parts["surface"] in ("lux", "paper") or parts["paper_sky"] or parts["finish"] == "watercolour" or flat_of(scene)
+                or shadows_of(scene) or outline_of(scene) or textured(fine_of(scene)))
+
+
+def draw_picture(scene, path, w, h, samples=None):
+    """The picture of the camera drawn as the 3D view draws it, to ``path`` (a PNG). ``samples`` None: as many as fit in
+    DRAW_MS. False when this Blender cannot (no graphics card, an older version): it is not tried again."""
+    if _DRAW.get("cannot"):
+        return False
+    try:
+        import gpu
+        import numpy as np
+        if bpy.app.background and not _DRAW.get("gpu"):
+            gpu.init()
+        _DRAW["gpu"] = True
+        space, region = next((a.spaces.active, reg) for sc in bpy.data.screens for a in sc.areas if a.type == "VIEW_3D"
+                             for reg in a.regions if reg.type == "WINDOW")
+        if _DRAW.get("size") != (w, h) or "off" not in _DRAW:
+            cost = _DRAW.get("cost")
+            forget_drawing()
+            for ob in scene.objects:                   # (the 3D view has its own idea of what is hidden)
+                if ob.hide_viewport != ob.hide_render:
+                    ob.hide_viewport = ob.hide_render
+            _DRAW["off"], _DRAW["size"] = gpu.types.GPUOffScreen(w, h, format="RGBA16F"), (w, h)
+            _DRAW["image"] = bpy.data.images.new("Render Studio live", w, h, alpha=False)
+            if cost:
+                _DRAW["cost"] = cost
+        shading = space.shading
+        shading.type, shading.use_compositor = "RENDERED", "ALWAYS"
+        space.overlay.show_overlays = False
+        cost = _DRAW.get("cost")
+        n = samples or (max(1, min(DRAW_SAMPLES, int(DRAW_MS / cost))) if cost else 2)
+        scene.eevee.taa_samples = n
+        layer, cam, off, img = bpy.context.view_layer, scene.camera, _DRAW["off"], _DRAW["image"]
+        layer.update()
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        start = time.perf_counter()
+        off.draw_view3d(scene, layer, space, region, cam.matrix_world.inverted(), cam.calc_matrix_camera(depsgraph, x=w, y=h),
+                        do_color_management=True, draw_background=True)
+        pixels = off.texture_color.read()
+        if samples is None:
+            took = (time.perf_counter() - start) * 1000.0 / n
+            _DRAW["cost"] = took if cost is None else (cost + took) / 2.0
+        pixels.dimensions = w * h * 4
+        img.pixels.foreach_set(np.array(pixels, dtype=np.float32))
+        img.filepath_raw, img.file_format = path, "PNG"
+        img.save()
+        return True
+    except Exception as exc:  # noqa: BLE001 - the render makes it, slower
+        say("cannot draw the moving picture", type(exc).__name__, exc)
+        _DRAW["cannot"] = True
+        return False
+
+
 def serve(scene, figures):
     """IngeTrazo's «sync with the view» protocol, and more: each JSON line is a
     camera to render (``camera``, ``output``, ``width``, ``height``, ``samples``),
@@ -4994,6 +5088,8 @@ def serve(scene, figures):
             continue
         if req.get("quit"):
             break
+        if req.get("reload") or req.get("update_model") or req.get("update") or req.get("final"):
+            forget_drawing()
         if req.get("reload"):
             try:
                 with open(req["reload"], encoding="utf-8") as fh:
@@ -5032,7 +5128,7 @@ def serve(scene, figures):
                 continue
             say("final", "the live scene, as the final picture")
         set_view(scene, req["camera"], w, h)
-        if req.get("final"):
+        if req.get("final") or req.get("kind") == "draft":
             refresh_bounced_light(scene)
         set_dof(scene, req["camera"], _DOF["amount"], _DOF["focus"], _DOF["fstop"])
         core["face_figures"](figures, req["camera"])
@@ -5045,6 +5141,15 @@ def serve(scene, figures):
                 scene.cycles.denoising_use_gpu = True  # (on the processor it takes most of a big frame's time)
         r.resolution_x, r.resolution_y = w, h
         r.filepath = req["output"]
+        kind = req.get("kind") if r.engine != "CYCLES" and not req.get("final") else None     # (the live view's: motion, quick or draft)
+        fine = fine_eevee(scene, kind != "motion") if kind else False
+        if kind in ("motion", "quick") and not req.get("lines") and is_plain(scene, _STATE.get("style")):
+            fit_vignette(scene)
+            if draw_picture(scene, req["output"], w, h, None if kind == "motion" else DRAW_SAMPLES if fine else 2):
+                say("done", req["output"])
+                continue
+        if fine and kind == "draft":
+            core["set_samples"](scene, 2 * int(req.get("samples", 16)))
         say("rendering", w, "x", h)
         held = capture_light(scene, req["output"], req.get("psd_parts") or ("light",)) if req.get("final") and req.get("psd_layers") else None
         render_styled(scene, _STATE.get("style"), req["output"], req.get("lines"))

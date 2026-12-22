@@ -79,7 +79,16 @@ t_quick = images[0][0] - t0 if images else -1
 ok(wait(lambda: len(images) >= 2), "then the draft")
 t_draft = images[1][0] - images[0][0] if len(images) > 1 else -1
 print(f"   start → quick image {t_quick:.1f} s (Blender start + scene build), quick → draft {t_draft:.1f} s")
-ok(len(images) >= 2 and size(images[0][1]) == 480 and size(images[1][1]) == 960, "quick image 480 px, draft 960 px")
+ok(len(images) >= 2 and size(images[0][1]) == 960 and size(images[1][1]) == 960, "quick image and draft, 960 px")
+from PySide6.QtGui import QImage
+def mean(p):
+    im = QImage(str(p)).convertToFormat(QImage.Format_RGB888).scaled(24, 14, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+    return [getattr(im.pixelColor(x, y), c)() for y in range(14) for x in range(24) for c in ("red", "green", "blue")]
+from PySide6.QtCore import Qt
+q, d = mean(images[0][1]), mean(images[1][1])
+gap = sum(abs(a - b) for a, b in zip(q, d)) / len(q)
+ok(not any("cannot draw" in l for l in live.tail), "the graphics card draws the quick image")
+ok(gap < 6, f"...as the render of the draft makes it (mean difference {gap:.1f} of 255)")
 
 n = len(images); t1 = time.time()
 app.viewport.camera.yaw += 0.5
@@ -99,7 +108,7 @@ moving = images[n:]
 fps = len(moving) / 4.0
 print(f"   while orbiting for 4 s: {len(moving)} frames, {fps:.1f} per second")
 ok(fps >= 2.0, f"Follow the camera: frames keep coming while it moves ({fps:.1f}/s)")
-ok(len(moving) and size(moving[-1][1]) == 320, "...small ones (320 px)")
+ok(len(moving) and size(moving[-1][1]) == 960, "...at the draft's size (960 px)")
 ok(wait(lambda: live._done_key == live._seen_key), "when it stops, the draft")
 
 n = len(images); t_mat = time.time()
@@ -134,6 +143,7 @@ ok(wait(lambda: len(images) > n), "a change of the model gives a new image")
 print(f"   change of model → quick image {time.time() - t3:.1f} s")
 ok(wait(lambda: live._model_key == panel.live_model_key() and live._ready), "…the new model is loaded")
 ok(live.starts == 1 and glb.stat().st_mtime_ns != mt, "…same Blender, model exported again")
+wait(lambda: live._ready and not live._busy)
 job = json.load(open(live._work / "job.json"))
 ok(job["engine"] == "eevee" and job["studio"].get("live"), "the live job is the lightened EEVEE draft")
 
