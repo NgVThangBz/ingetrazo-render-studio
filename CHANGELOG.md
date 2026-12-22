@@ -2,6 +2,11 @@
 
 The newest first. Versions before 0.29.0 are told in the git history and in the release notes on GitHub.
 
+## Not published yet
+
+- **Size of a material's picture:** it now reaches the faces that were moved, turned, stretched or imported too, in the model and in the render;
+  the sample is made again with it, and the size stays the same in *Properties ▸ Materials* and in the material editor, whichever changes it.
+
 ## 0.38.0
 
 - **The Library beside Materials and Lights:** a button opens Render Studio Library, which keeps your lights and materials for any drawing. Its

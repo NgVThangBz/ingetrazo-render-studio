@@ -933,10 +933,29 @@ def set_material_picture(app, name, path, width=1.0):
     return True, tr("«{name}» now uses {file}, on every face that wears it. One undo step.", name=name, file=p.name)
 
 
+def _tell_the_paint_tool(app, name):
+    """The material ``name`` as it is now in the Paint tool and in Properties ▸ Materials, when it is the one chosen
+    there: they keep a copy of its picture and size, and would show (and paint with) the old ones."""
+    try:
+        from tools.paint import PaintTool
+    except ImportError:
+        return
+    mat = app.scene.materials.get(name)
+    if mat is None or getattr(PaintTool.current_material, "name", None) != name:
+        return
+    PaintTool.current_material = mat
+    PaintTool.current_texture = dict(mat.texture) if mat.texture else None
+    PaintTool.current_texture_plane = None
+    panel = getattr(getattr(getattr(app, "window", None), "tray", None), "materials", None)
+    sync = getattr(panel, "sync_from_paint", None)
+    if callable(sync):
+        sync()
+
+
 def set_texture_size(app, name, width, height):
     """How big the picture of the material ``name`` is on the model (metres), on every face and object that wears
     it, one undo step; each face keeps its own turn, tint and placement. Returns True when it changed."""
-    from core.history import EditTexturedMaterialCommand
+    from .texture_size import ResizeTextureCommand
     mat = (getattr(app.scene, "materials", None) or {}).get(name)
     if mat is None or not mat.texture:
         return False
@@ -945,8 +964,8 @@ def set_texture_size(app, name, width, height):
     if abs(sw - float(tex.get("sw", 1.0))) < 1e-6 and abs(sh - float(tex.get("sh", 1.0))) < 1e-6:
         return False
     vp = app.viewport
-    vp.history.execute(EditTexturedMaterialCommand(name, tex.get("tint"), tex.get("tint_mode", 0),
-                                                   (sw, sh, float(tex.get("rot", 0.0) or 0.0))))
+    vp.history.execute(ResizeTextureCommand(name, sw, sh))
+    _tell_the_paint_tool(app, name)
     notify = getattr(vp, "notify_scene_changed", None)
     if callable(notify):
         notify()
