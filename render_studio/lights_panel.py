@@ -1410,7 +1410,7 @@ class LightsTab(QWidget):
         """A saved light into this drawing: it goes where the next click says (a sun, over the model)."""
         start = str(QSettings().value(_SETTINGS + "dir", "") or Path.home())
         path, _f = QFileDialog.getOpenFileName(self, tr("Load a light"), start, self._file_filter(
-            light_file.SUFFIX, light_file.LIBRARY_SUFFIX))
+            light_file.SUFFIX, light_file.OLD_SUFFIX))
         if not path:
             return
         light = light_file.read(path)

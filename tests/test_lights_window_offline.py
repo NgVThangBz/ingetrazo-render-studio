@@ -93,7 +93,7 @@ import json, zipfile
 (folder / "old.rslight").write_text(json.dumps({"format": "render-studio-light", "version": 1, "name": "Old",
                                                 "light": {"type": "spot", "power": 55, "ies": "beam.ies"}}))
 old = light_file.read(folder / "old.rslight")
-ok(old["name"] == "Old" and old["power"] == 55 and Path(old["ies"]) == folder / "beam.ies", "the Library's .rslight still opens")
+ok(old["name"] == "Old" and old["power"] == 55 and Path(old["ies"]) == folder / "beam.ies", "an .rslight of before still opens")
 (folder / "bad.iglight").write_text("{}")
 with zipfile.ZipFile(folder / "zip.iglight", "w") as zf: zf.writestr("x.txt", "x")
 with zipfile.ZipFile(folder / "new.iglight", "w") as zf: zf.writestr("light.json", json.dumps({"format": 99, "light": {"type": "spot"}}))
