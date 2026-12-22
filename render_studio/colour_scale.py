@@ -44,6 +44,17 @@ def hsv_saturate(rgb, factor: float):
     return colorsys.hsv_to_rgb(h, min(1.0, s * max(0.0, factor)), v)
 
 
+def readable(rgb):
+    """``rgb`` clear enough for a scale to be read on it: a grey or dark colour (asphalt, concrete) gave a grey or dark
+    groove. Its hue is kept, so the scale still says which way each colour goes; a pure grey is the default reference."""
+    if rgb is None:
+        return None
+    h, s, v = colorsys.rgb_to_hsv(*_clip(rgb))
+    if s * v >= 0.35:                                    # already a clear colour: as it is
+        return rgb
+    return DEFAULT_REFERENCE if s < 0.02 else colorsys.hsv_to_rgb(h, max(s, 0.65), max(v, 0.8))
+
+
 def white_point(kelvin: float, base: float = 5500.0):
     """What a white wall lit at ``base`` kelvin looks like when the picture's white balance is ``kelvin``: higher is warmer
     (the picture takes ``kelvin`` for white, so a light bluer than that reads as white and daylight turns orange)."""
