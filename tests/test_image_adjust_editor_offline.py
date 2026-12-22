@@ -81,7 +81,10 @@ from render_studio import colour_scale as CS
 hs = ed.image_adj.sliders["hue"]
 ok(all(isinstance(x, CS.ReferenceSlider) for x in (hs, ed.image_adj.sliders["saturation"], ed.image_adj.tint_strength)),
    "the hue, the saturation and the tint are colour scales")
-ok(tuple(round(c, 2) for c in hs.reference) == (0.5, 0.5, 0.5), f"without a picture it turns the material's colour ({hs.reference})")
+from render_studio import colour_scale as CS
+ok(hs.reference == CS.DEFAULT_REFERENCE and hs.colour_at(120).saturation() > 100, f"a grey material: its scale has colours all the same ({hs.reference})")
+dull = CS.readable((0.28, 0.26, 0.25))
+ok(max(dull) >= 0.8 and max(dull) - min(dull) > 0.5 and dull[0] > dull[1] > dull[2], "a dull one (asphalt): clear, with its own hue")
 ed.select("Brick"); ed.image_adj.reset()
 br = hs.colour_at(0)
 ok(abs(br.red() - 200) <= 2 and abs(br.green() - 60) <= 2 and abs(br.blue() - 40) <= 2,

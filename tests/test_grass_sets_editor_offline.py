@@ -98,9 +98,10 @@ ok(mesh_faces == 3, "the model is not touched by the grass (render only)")
 
 # ---- texture sets -----------------------------------------------------------------------------
 ed.select("Floor")
-ok(ed.set_label.isVisibleTo(ed) and "normal" in ed.set_label.text() and "roughness" in ed.set_label.text(),
+ok("normal" in ed.set_label.text() and "roughness" in ed.set_label.text(),
    f"the editor says which maps the picture has: «{ed.set_label.text()}»")
-ok(ed.maps["bump"].source.itemText(0) == "Texture set: normal map", "Relief's first choice is the set's normal map")
+ok(ed.maps["normal"].source.itemText(0) == "Texture set: normal" and ed.maps["bump"].source.itemText(0) == "No map",
+   "Normals' first choice is the set's normal map; no displacement")
 ok(ed.maps["roughness"].source.itemText(0) == "Texture set: roughness", "Roughness's is the set's roughness map")
 ok(ed.maps["metallic"].source.itemText(0) == "Texture set: metal" and ed.maps["metallic"].set_channel == 2,
    "Metal's is the packed map's blue channel")

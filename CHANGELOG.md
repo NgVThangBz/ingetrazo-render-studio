@@ -4,6 +4,31 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 
 ## Unreleased
 
+- **Texture sets that made a floor see-through:** some ambientCG surfaces that are solid (Asphalt012) bring an opacity map, and the render
+  made holes with it. Asphalt, bricks, concrete, paving and the like now leave it out; choose «Texture set: opacity» to use it. Fences,
+  leaves and decals use theirs as before.
+- **One place for each map of a material:** colour, **Normals**, **Displacement**, Roughness, Metal and Transparency have one row each, all alike:
+  the texture set's map, **No map** or **Image file…**, with a preview. Normals and displacement were mixed in one Relief control; now each has
+  its amount and with both in use they add up. A set that brings both uses its normals; choose «Texture set: displacement» to add the other.
+  *Fine grain* and *Woven threads* are shapes of the displacement. Expert has the rest: normals as **OpenGL** or **DirectX** (told by itself
+  from the file's name), Invert, contrast and Ambient occlusion. Earlier materials render the same. One case changes when such a material is
+  edited: a grain, weave or picture on a set with a displacement map and no normal map now replaces that map instead of adding to it.
+- **Any of a material's pictures can be taken away.** The transparency's map options are open when the set has an opacity map. An opacity
+  picture of your own now replaces the set's; they were multiplied.
+- **The colours on the Hue and Saturation sliders of a grey or dark material:** in the material editor their scale was drawn on the picture's
+  own colour, so asphalt or concrete gave a grey bar. It is now always clear, as in the main panel.
+- **The sample stays in sight** in the materials' and the lights' windows: the settings scroll under it, and the grip below it changes its size
+  (a double click gives the first one back). It is rendered at the size it is shown, and the size is kept.
+- **Save goes to the Library:** in both windows **Save** keeps the material or the light in the Library, and its arrow also has **Save to
+  disk…**; the separate *Library* button is gone. Without the Library installed it still offers the extension manager. A light saved to disk
+  is a `.iglight`: one file with its settings and its `.ies` profile inside, as `.igmat` is for a material. **Load…** brings it back, and also
+  opens an `.rslight` of before.
+- **The lights window works as the materials one:** a search on top of the list, each light's colour and kind in it, the same buttons in the same
+  places (*Load…* is new; the ready-made lights are a button), the light's name as the title, and **Default values** beside *Edit in Blender…*.
+  A **right click** on a light has the quick tools: switch it off, move, aim, rename, duplicate, save, put it on an object, free it, delete. Its
+  *Name* box is now in Expert.
+- **An opacity map passed from one material to the next:** the material editor kept the last one's map options on choosing another material,
+  and wrote them to it on its next change.
 - **The styles with EEVEE:** *Sketch* came out blue and without its hatching, and the shadow of *Plan on white* was missing beside the walls.
   They now look as with Cycles: the light of the invisible floor reaches the walls, and the shadows are found without the bounced light.
 - **Depth of field in f-numbers** (Main ▸ Camera): beside the amount, the slider says the lens's f-number that gives that blur with this camera

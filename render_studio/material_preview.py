@@ -49,8 +49,10 @@ class MaterialPreview(QObject):
         self._timer.timeout.connect(self._send)
 
     # -- asking ----------------------------------------------------------------------------------
-    def ask(self, payload: list) -> None:
-        text = json.dumps(payload, sort_keys=True, default=str)
+    def ask(self, payload: list, size: tuple | None = None) -> None:
+        """``size``: what the picture is rendered at from now on (the same thing at another size is another picture)."""
+        self.size = tuple(size) if size else self.size
+        text = json.dumps([payload, self.size], sort_keys=True, default=str)
         if text == self._shown:
             self._wanted = None
             return

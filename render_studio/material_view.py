@@ -8,8 +8,8 @@ from __future__ import annotations
 import json
 import unicodedata
 
-from PySide6.QtCore import QSettings, QSize, Qt, Signal
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtCore import QSettings, QSize, Qt, QTimer, Signal
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 from . import icons, widgets
 from .expert import EYE_STYLE
@@ -19,14 +19,15 @@ _EYES = "render_studio/material_eyes"
 
 #: The settings that start hidden in the Material tab (the finer ones).
 HIDDEN = {"ior", "coat", "coat_roughness", "sheen", "relief_height", "rough_min", "rough_max", "ao_strength",
-          "variation", "translucency"}
+          "variation", "translucency", "map:ao"}
 #: …except where one is what the type is about.
 SHOWN_FOR = {"foliage": {"translucency"}}
 
 #: The finer settings: kept in a material only once they are chosen (else the finish's own).
 #: key → (label, lowest, highest, where the slider rests while automatic, tip)
 OPTIONAL = {
-    "set_relief": ("Amount", 0.0, 2.0, 1.0, "How strong the texture set's own relief is: 100 % as the set draws it."),
+    "set_relief": ("Amount", 0.0, 2.0, 1.0, "How strong the normal map is: 100 % as it is drawn."),
+    "set_heights": ("Amount", 0.0, 2.0, 1.0, "How strong the texture set's own relief is: 100 % as the set draws it."),
     "relief_height": ("Relief height", 1.0, 50.0, 8.0, "The true depth of a relief drawn from a picture, a height map or the "
                                                        "fine grain, from its lowest to its highest point."),
     "weave_size": ("Thread size", 0.5, 10.0, 3.0, "How wide one thread of the weave is on the model: a fine cotton 0.5 to 1 mm, "
@@ -49,7 +50,7 @@ OPTIONAL = {
 
 
 def shown_value(key: str, v: float) -> str:
-    if key in ("set_relief", "ao_strength", "variation", "translucency"):
+    if key in ("set_relief", "set_heights", "ao_strength", "variation", "translucency"):
         return f"{v * 100:.0f}%"
     if key == "relief_height":
         return f"{v:.0f} mm"
@@ -198,6 +199,18 @@ class DataButtons(widgets.ChoiceButtons):
 
     def button(self, datum) -> QToolButton:
         return self._buttons[self._data.index(datum)]
+
+
+def save_button(tip: str, actions) -> QToolButton:
+    """«Save»: the button keeps it in the Library; its arrow has the other places (``actions``)."""
+    b = tool_button("Save", "save", tip, under=True)
+    b.setPopupMode(QToolButton.MenuButtonPopup)
+    b.setStyleSheet(widgets.flat_style() + widgets.SPLIT_ARROW)
+    menu = QMenu(b)
+    for icon, text, slot in actions:
+        menu.addAction(icons.icon(icon), tr(text)).triggered.connect(lambda _c=False, s=slot: QTimer.singleShot(0, s))
+    b.setMenu(menu)
+    return b
 
 
 def tool_button(text: str, icon: str, tip: str = "", *, under: bool = False, checkable: bool = False) -> QToolButton:

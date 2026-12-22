@@ -12,6 +12,7 @@ from __future__ import annotations
 from .i18n import tr, translate_on_show  # noqa: F401
 
 import json
+import re
 import logging
 from pathlib import Path
 
@@ -29,7 +30,8 @@ from . import opacity as opacity_mod
 from . import materials as M
 from . import blender_edit as BlenderEdit
 from . import material_view as MV
-from .material_preview import HEIGHT as SAMPLE_HEIGHT, WIDTH as SAMPLE_WIDTH, MaterialPreview
+from .material_preview import MaterialPreview
+from .sample_pane import SampleSplitter, SampleView
 from . import pbr, studio_data, widgets
 from . import colour_scale
 from .image_adjust import ImageAdjust
@@ -48,17 +50,21 @@ _FIELDS = (  # key, label, lo, hi, tip
 _SOURCES = {
     "roughness": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Image file…")),
     "metallic": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Image file…")),
+    # (a texture set's own map, and «No map», come after the first: MapRow.set_texture_set)
+    "normal": (("", "No map"), ("file", "Image file…")),
     "bump": (("", "Automatic"), ("grain", "Fine grain"), ("weave", "Woven threads"), ("picture", "Picture (B/W)"),
-             ("file", "Height map file…"), ("normal", "Normal map file…")),
+             ("file", "Image file…")),
     "glow": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Mask file…")),
+    "ao": (("", "No map"),),               # (only a texture set gives one)
     # white = opaque, black = transparent (a cut-out: leaves, a fence, a lace)
     "opacity": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Image file…")),
 }
-#: The relief's sources as buttons: (source, words, icon). "" = automatic (or the texture set's own).
-_RELIEF_BUTTONS = (("", "Auto", "rel_auto"), ("grain", "Grain", "rel_grain"), ("weave", "Weave", "rel_weave"),
-                   ("picture", "Picture", "rel_picture"),
-                   ("file", "Heights", "rel_height"), ("normal", "Normals", "rel_normal"))
+#: The sources that give the displacement its shape: choosing one with its amount at 0 would do nothing.
+_SHAPES = ("file", "grain", "weave", "picture")
 _MAP_TIPS = {
+    "normal": "A normal map: a bluish picture that says which way each point of the surface faces. It gives the finest detail.",
+    "bump": "A height map: white is high, black is low. A texture set often brings the same relief as normals too: with both in "
+            "use they add up.",
     "opacity": "A picture that says where the material is see-through: white is opaque, black is transparent, "
                "greys in between (a cut-out: leaves, a fence, a lace). The render and the preview use it; the "
                "3D view shows the Transparency slider's value. It follows the material's own picture's "
@@ -139,6 +145,11 @@ def map_preview(path, invert=False, contrast=0.0, normal=False, size=44, channel
     return QPixmap.fromImage(img)
 
 
+def is_directx(path) -> bool:
+    """Whether a normal map's file name says it is drawn the DirectX way (green down): «…_NormalDX», «wall_nor_dx_2k»."""
+    return bool(re.search(r"(?:normal|nor|nrm|[_\-. ])(?:dx|directx)(?![a-z])", Path(path).stem.lower()))
+
+
 #: The little cube drawn by the editor is not what the render shows, so it is not in the window. When there is a
 #: way of drawing the material as it renders, it goes back, centred above the name.
 SHOW_PREVIEW = False
@@ -166,23 +177,18 @@ class MapRow(QWidget):
         self.set_path = ""                      # the texture set's map for this setting, if any
         self.set_channel = None
         self.set_normal = False
+        self.set_flip = False                   # (normals: the set's map is a DirectX one)
+        self.own_flip = None                    # (normals: OpenGL or DirectX as the person says; None by itself)
+        self.expert = False                     # in the Expert tab the finer options show too
+        self.set_unused = False                 # the set has the map, but it is left out unless it is chosen
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 4)
         outer.setSpacing(4)
-        self.buttons = None
-        if key == "bump":
-            self.buttons = MV.DataButtons([(v, tr(words), icon) for v, words, icon in _RELIEF_BUTTONS], per_row=3)
-            self.buttons.activated.connect(self._button_chosen)
-            tips = dict(_SOURCES[key])
-            for v, _words, _icon in _RELIEF_BUTTONS:
-                self.buttons.button(v).setToolTip(tr(tips[v]))
-            outer.addWidget(self.buttons)
-        self.where = QLabel("")                       # (the relief: where its map comes from)
-        self.where.setStyleSheet("color: gray")
-        self.where.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        self.flip = QCheckBox("Green inverted (DirectX)")
-        self.flip.setToolTip("For a normal map drawn the other common way (often «DX» in its name): the relief "
-                             "would look turned inside out in one direction.")
+        self.flip = QComboBox()
+        self.flip.addItem("OpenGL (GL)", False)
+        self.flip.addItem("DirectX (DX)", True)
+        self.flip.setToolTip("The two ways of drawing a normal map (often «GL» or «DX» in its name). With the wrong one the "
+                             "relief looks turned inside out in one direction.")
         lay = QHBoxLayout()
         outer.addLayout(lay)
         self.source = QComboBox()
@@ -193,9 +199,6 @@ class MapRow(QWidget):
             "Where the setting varies over the surface. With a map, the slider above scales it."))
         self.source.activated.connect(self._source_chosen)
         lay.addWidget(self.source, 2)
-        if self.buttons is not None:
-            self.source.setVisible(False)             # (the buttons show it)
-            lay.addWidget(self.where, 3)
         self.invert = QCheckBox("Invert")
         self.invert.setToolTip("White becomes black: for a picture whose dark parts should "
                                "be the rough, raised or glowing ones.")
@@ -212,68 +215,116 @@ class MapRow(QWidget):
         self.preview.setStyleSheet("border: 1px solid gray")
         lay.addWidget(self.preview)
         outer.addWidget(self.flip)
-        self.flip.toggled.connect(self._changed)
+        self.flip.activated.connect(self._flip_chosen)
         self._loading = False
         self._update()
 
-    def _button_chosen(self, i):
-        self.source.setCurrentIndex(max(0, self.source.findData(_RELIEF_BUTTONS[i][0])))
-        self._source_chosen(0)
+    def _flip_chosen(self, _i):
+        self.own_flip = bool(self.flip.currentData())
+        self._changed()
+
+    def flipped(self) -> bool:
+        """Whether the normal map is read as a DirectX one."""
+        return self.own_flip if self.own_flip is not None else self.set_flip if self.uses_set() else False
 
     # what the render needs
     def spec(self):
         src = self.source.currentData()
+        if not src and self.key == "normal" and self.uses_set() and self.flipped() != self.set_flip:
+            return {"source": "set", "flip_green": self.flipped()}
         if not src:
             return None
         out = {"source": src}
-        if src in ("file", "normal"):
+        if src == "file":
             if not self.path:
                 return None
             out["path"] = self.path
-        if src not in ("normal", "grain", "weave"):
+        if self._greys():
             if self.invert.isChecked():
                 out["invert"] = True
             if self.contrast.value():
                 out["contrast"] = round(self.contrast.value() / 100.0, 2)
-        if src == "normal" and self.flip.isChecked():
+        if self.key == "normal" and src == "file" and self.flipped():
             out["flip_green"] = True
         return out
+
+    def _greys(self) -> bool:
+        """Whether the map is a black-and-white one: what Invert and the contrast act on."""
+        return self.key != "normal" and self.source.currentData() in ("picture", "file")
 
     def load(self, spec, picture):
         self._loading = True
         spec = spec or {}
         self.picture = picture or ""
         self.path = spec.get("path", "")
+        self._offer(spec.get("source") if spec.get("source") in ("none", "set") else None)
         self.source.setCurrentIndex(max(0, self.source.findData(spec.get("source", ""))))
         self.invert.setChecked(bool(spec.get("invert")))
-        self.flip.setChecked(bool(spec.get("flip_green")))
+        self.own_flip = bool(spec["flip_green"]) if "flip_green" in spec else None
         self.contrast.setValue(int(round(float(spec.get("contrast", 0.0)) * 100)))
         self._loading = False
         self._update()
 
-    def set_texture_set(self, path="", channel=None, normal=False, what=""):
-        """The map the material's texture set gives this setting: then the first
-        choice («No map» / «Automatic») reads «Texture set» and the render uses it."""
+    def _offer(self, value, label=""):
+        """The second choice, where it depends on the texture set: «none» (no map) or «set» (the set's map, where
+        it is left out by itself). None takes it away."""
+        have = self.source.itemData(1)
+        if have in ("none", "set") and have != value:
+            if self.source.currentIndex() == 1:
+                self.source.setCurrentIndex(0)
+            self.source.removeItem(1)
+        if value and self.source.itemData(1) != value:
+            self.source.insertItem(1, label, value)
+        elif value and label:
+            self.source.setItemText(1, label)
+
+    def set_texture_set(self, path="", channel=None, normal=False, what="", unused=False, guessed=False, flip=False):
+        """The map the material's texture set gives this setting: then the first choice reads «Texture set» and the
+        render uses it, and «No map» comes next. ``unused``: the render leaves this map out by itself, so the two
+        are the other way round. ``guessed``: with no map in the set the render makes one up («Automatic»), so
+        «No map» is offered as well."""
         self.set_path, self.set_channel, self.set_normal = path or "", channel, bool(normal)
-        self.source.setItemText(0, tr("Texture set: {what}", what=what) if path else self._first_label)
+        self.set_unused, self.set_flip = bool(path and unused), bool(flip)
+        from_set, no_map = tr("Texture set: {what}", what=what), tr("No map")
+        self.source.setItemText(0, from_set if path and not unused else tr("Automatic") if guessed else no_map)
+        if path:
+            self._offer("set" if unused else "none", from_set if unused else no_map)
+        elif guessed:
+            self._offer("none", no_map)
+        elif self.key != "bump" and self.source.currentData() in ("none", "set"):
+            self._offer(self.source.currentData(), no_map)      # the set is not there now: the choice is kept
+        else:
+            self._offer(None)
         self._update()
 
-    def _source_chosen(self, _i):
+    def uses_set(self) -> bool:
+        """Whether the render reads the texture set's map for this setting."""
         src = self.source.currentData()
-        if src in ("file", "normal"):
-            st = QSettings()
-            start = self.path or str(st.value(_SETTINGS + "map_dir", "") or "")
-            path, _f = QFileDialog.getOpenFileName(self, tr("Map image"), start, MAP_FILTER)
+        return bool(self.set_path) and (src == "set" or (not src and not self.set_unused))
+
+    def _ask_file(self) -> str:
+        """An image file from the person, or "" when they cancel; the folder is remembered."""
+        st = QSettings()
+        start = self.path or str(st.value(_SETTINGS + "map_dir", "") or "")
+        path, _f = QFileDialog.getOpenFileName(self, tr("Map image"), start, MAP_FILTER)
+        if path:
+            st.setValue(_SETTINGS + "map_dir", str(Path(path).parent))
+        return path
+
+    def _source_chosen(self, _i):
+        if self.source.currentData() == "file":
+            path = self._ask_file()
             if path:
-                self.path = path
-                st.setValue(_SETTINGS + "map_dir", str(Path(path).parent))
-            elif not self.path:
+                self.set_file(path)
+                return
+            if not self.path:
                 self.source.setCurrentIndex(0)
         self._changed()
 
     def set_file(self, path, source="file"):
         """Choose an image file without the dialog (tests, scripts)."""
         self.path = str(path)
+        self.own_flip = is_directx(path) if self.key == "normal" else None
         self.source.setCurrentIndex(max(0, self.source.findData(source)))
         self._changed()
 
@@ -284,47 +335,29 @@ class MapRow(QWidget):
 
     def _update(self):
         src = self.source.currentData()
-        grey = src not in ("", "normal", "grain", "weave", None)
-        # Invert and contrast only act on a black-and-white map: hidden otherwise.
-        self.invert.setVisible(grey)
-        self.contrast.setVisible(grey)
-        self.flip.setVisible(src == "normal")
-        if self.buttons is not None:
-            self.buttons.blockSignals(True)
-            self.buttons.setCurrentIndex(max(0, self.buttons.findData(src or "")))
-            self.buttons.blockSignals(False)
-            picture_button = self.buttons.button("picture")
-            picture_button.setEnabled(bool(self.picture) or src == "picture")
-            if src in ("file", "normal"):
-                words = Path(self.path).name if self.path else ""
-            elif src == "grain":
-                words = tr("A fine noise")
-            elif src == "weave":
-                words = tr("Woven threads")
-            elif src == "picture":
-                words = tr("The material's picture")
-            elif self.set_path:
-                words = tr("Texture set: {what}", what=Path(self.set_path).name)
-            else:
-                words = tr("Automatic")
-            self.where.setText(words)
-            self.where.setToolTip(words)
+        # Invert and contrast only act on a black-and-white map; they and a normal map's convention are for the
+        # Expert tab, unless they are in use.
+        grey = self._greys()
+        self.invert.setVisible(grey and (self.expert or self.invert.isChecked()))
+        self.contrast.setVisible(grey and (self.expert or self.contrast.value() > 0))
+        self.flip.setVisible(self.key == "normal" and self.expert and (src == "file" or self.uses_set()))
+        self.flip.setCurrentIndex(1 if self.flipped() else 0)
         self.preview.setVisible(True)
         # «Picture (B/W)» does nothing on a material without a picture: not offered.
         i = self.source.findData("picture")
         item = self.source.model().item(i) if i >= 0 else None
         if item is not None:
             item.setEnabled(bool(self.picture) or src == "picture")
-        if not src and self.set_path:            # the texture set's own map
+        if self.uses_set():                      # the texture set's own map
             pix = map_preview(self.set_path, normal=self.set_normal, channel=self.set_channel)
             self.preview.setPixmap(pix if pix is not None else QPixmap())
             self.preview.setToolTip(tr("From the texture set: {name}", name=Path(self.set_path).name))
             return
-        path = self.picture if src == "picture" else self.path if src in ("file", "normal") else ""
+        path = self.picture if src == "picture" else self.path if src == "file" else ""
         pix = map_preview(path, self.invert.isChecked(), self.contrast.value() / 100.0,
-                          normal=src == "normal") if path else None
+                          normal=self.key == "normal") if path else None
         self.preview.setPixmap(pix if pix is not None else QPixmap())
-        self.preview.setVisible(pix is not None or self.buttons is None)      # (no empty square under the buttons)
+        self.preview.setVisible(pix is not None)      # (no empty square)
         if src == "picture" and not self.picture:
             self.preview.setToolTip(tr("This material has no picture: the map does nothing."))
         else:
@@ -391,6 +424,7 @@ class MaterialEditor(QDialog):
         self.page = QVBoxLayout(page)
         self.page.setContentsMargins(0, 0, _GAP, 0)          # clear of the scroll bar
         self.page.setSpacing(6)
+        self.split = SampleSplitter(self._scroll_room)
         self._build_top()
         self._build_cards(lang)
         self.page.addStretch(1)
@@ -401,7 +435,8 @@ class MaterialEditor(QDialog):
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setWidget(page)
         self.scroll = scroll
-        right.addWidget(scroll, 1)
+        self.split.set_settings(scroll)
+        right.addWidget(self.split, 1)
         self._build_foot(right, outer)
         self.set_expert(str(QSettings().value(_SETTINGS + "material_expert", "false")).lower() == "true")
         wheel_guard.watch(self)          # (the wheel scrolls; it changes only a picked field)
@@ -440,23 +475,19 @@ class MaterialEditor(QDialog):
         self.del_btn = MV.tool_button("Delete", "trash", "Take this material out of the drawing. Only one that nothing "
                                       "is painted with.", under=True)
         self.del_btn.clicked.connect(self.delete_current)
-        self.save_btn = MV.tool_button("Save…", "save", "Save this material (its colour or picture, settings and finish) "
-                                       "to a file, with its pictures, to use it in another drawing.", under=True)
+        self.save_btn = MV.save_button("Keep this material in the Library, settings included, to have it in every drawing. "
+                                       "The arrow: save it to disk, to take it to another computer.", self._save_places())
         self.save_btn.clicked.connect(self.save_current)
         self.load_btn = MV.tool_button("Load…", "folder", "Bring a saved material into this drawing (it is added; "
                                        "nothing is painted).", under=True)
         self.load_btn.clicked.connect(self.load_from_file)
-        self.keep_btn = MV.tool_button("Library", "comp_manager", "Keep this material in the Library, settings included, "
-                                       "to have it in every drawing.", under=True)
-        self.keep_btn.clicked.connect(self.keep_in_library)
         tools = QGridLayout()
         tools.setContentsMargins(0, 0, 0, 0)
         tools.setSpacing(3)
         for i, b in enumerate((self.pipette_btn, self.paint_btn, self.new_btn, self.dup_btn, self.save_btn,
                                self.load_btn)):
             tools.addWidget(b, i // 2, i % 2)
-        tools.addWidget(self.keep_btn, 3, 0, 1, 2)
-        tools.addWidget(self.del_btn, 4, 0, 1, 2)        # only there when the chosen material can be deleted
+        tools.addWidget(self.del_btn, 3, 0, 1, 2)        # only there when the chosen material can be deleted
         self.del_btn.setVisible(False)
         left.addLayout(tools)
         self._pick_timer = QTimer(self)
@@ -514,14 +545,13 @@ class MaterialEditor(QDialog):
 
     def _build_top(self):
         """The rendered sample, the name, the notes that warn, the type and the preset."""
-        # the sample: drawn by a Blender in the background (material_preview), centred above the name
-        self.sample = QLabel("")
-        self.sample.setAlignment(Qt.AlignCenter)
-        self.sample.setStyleSheet("color: gray; background: rgba(128,128,128,30); border-radius: 6px")
+        # the sample: drawn by a Blender in the background (material_preview), fixed above the settings
+        self.sample = SampleView()
         self.sample.setToolTip("The material on a one-metre sphere, rendered by Blender with the render's own steps "
                                "(EEVEE, a light of its own: the model's light and the final engine may differ).")
-        self.sample.setVisible(False)
-        self.page.addWidget(self.sample, 0, Qt.AlignHCenter)
+        self.sample.wanted.connect(self._request_sample)
+        self.split.pane_layout.addWidget(self.sample)
+        self.split.show_sample(False)
         self.preview = MaterialPreview(self._sample_blender, self)
         self.preview.ready.connect(self._sample_ready)
         self.preview.said.connect(self._sample_said)
@@ -610,7 +640,7 @@ class MaterialEditor(QDialog):
 
     def _map_row(self, key, block):
         """The map options of a setting, under its slider."""
-        row = self.maps[key] = MapRow(key, self._relief_changed if key == "bump" else self._changed)
+        row = self.maps[key] = MapRow(key, self._shape_changed if key == "bump" else self._changed)
         block.add(row)
         self._rows["map:" + key] = row
         return row
@@ -697,10 +727,11 @@ class MaterialEditor(QDialog):
         optional("variation", repeat)
 
         relief = self._card("relief", "Relief", "rel_height")
+        self._map_row("normal", self._block("map:normal", "Normals", into=relief))
         optional("set_relief", relief)
+        self._map_row("bump", self._block("map:bump", tr("displacement").capitalize(), into=relief))
         field("bump", relief)
-        source = self._block("map:bump", "Relief from", into=relief)
-        self._map_row("bump", source)
+        optional("set_heights", relief)
         self.set_label = QLabel("")
         self.set_label.setWordWrap(True)
         self.set_label.setStyleSheet("color: gray")
@@ -743,6 +774,7 @@ class MaterialEditor(QDialog):
         self.transparency_value = self.values["transparency"]
         self._map_row("opacity", block)
         optional("translucency", through)
+        self._map_row("ao", self._block("map:ao", "Ambient occlusion", into=colour))
         optional("ao_strength", colour)
 
     def _build_source(self, into):
@@ -854,7 +886,7 @@ class MaterialEditor(QDialog):
         if not hasattr(self, "preview") or not self.isVisible() or name is None:
             return
         if self._sample_blender() is None:
-            self.sample.setVisible(False)
+            self.split.show_sample(False)
             return
         try:
             payload = BlenderEdit.materials_to_blender(self.app.scene, self.specs(), [name])
@@ -862,20 +894,18 @@ class MaterialEditor(QDialog):
             _log.exception("no sample for %s", name)
             payload = None
         if payload:
-            self.sample.setVisible(True)
-            self.preview.ask(payload)
+            self.split.show_sample(True)
+            self.preview.ask(payload, self.sample.render_size())
 
     def _sample_ready(self, picture, seconds) -> None:
-        self.sample.setPixmap(picture)
-        self.sample.setFixedSize(picture.size())
+        self.sample.show_picture(picture)
         self.sample_seconds = seconds
 
     def _sample_said(self, what) -> None:
         if what == "starting":
-            self.sample.setFixedSize(SAMPLE_WIDTH, SAMPLE_HEIGHT)
-            self.sample.setText(tr("Starting Blender for the sample…"))
+            self.sample.say(tr("Starting Blender for the sample…"))
         elif what == "failed":
-            self.sample.setText(tr("The sample could not be rendered."))
+            self.sample.say(tr("The sample could not be rendered."))
 
     def hideEvent(self, ev):  # noqa: N802 (Qt)
         super().hideEvent(ev)
@@ -951,13 +981,11 @@ class MaterialEditor(QDialog):
         for key in MV.OPTIONAL:
             self._set_slider(key, self._extra.get(key, self._optional_rest(key, spec.get("type", "generic"))))
 
-    def _relief_changed(self):
-        """The relief's source: a normal or height map chosen with Relief at 0 would do nothing, so Relief goes
-        to the middle (a normal map as it is drawn)."""
+    def _shape_changed(self):
+        """A displacement chosen with its amount at 0 would do nothing, so the amount goes to the middle."""
         source = self.maps["bump"].source.currentData() or ""
-        before, self._relief_source = getattr(self, "_relief_source", ""), source
-        if not self._loading and source != before and source in ("file", "normal", "grain", "weave", "picture") \
-                and self._get("bump") <= 0.0:
+        before, self._shape = getattr(self, "_shape", ""), source
+        if not self._loading and source != before and source in _SHAPES and self._get("bump") <= 0.0:
             self._loading = True
             self._set_slider("bump", 0.5)
             self._loading = False
@@ -1001,20 +1029,27 @@ class MaterialEditor(QDialog):
         names = (("normal", tr("normal")), ("roughness", tr("roughness")), ("ao", tr("ambient occlusion")),
                  ("displacement", tr("displacement")), ("metalness", tr("metal")), ("opacity", tr("opacity")),
                  ("arm", tr("AO/roughness/metal packed")))
-        found = [label for key, label in names if ts.get(key)]
+        rows = {"normal": "normal", "displacement": "bump", "ao": "ao", "roughness": "roughness", "metalness": "metallic",
+                "opacity": "opacity"}
+        by_itself = {"displacement": not ts.get("normal"), "opacity": not ts.get("opacity_unused")}
+        chosen = {key: self.maps[row].source.currentData() for key, row in rows.items()}
+        used = {key: src == "set" or (not src and by_itself.get(key, True)) for key, src in chosen.items()}
+        found = [label for key, label in names if ts.get(key) and used.get(key, True)]
         self.set_label.setText(tr("Texture set: {maps}. The render uses these maps.", maps=", ".join(found))
                                if found else "")
-        self.set_label.setVisible(bool(found))
+        self.set_label.setVisible(bool(found) and self.expert_view())      # (each map's own line says it already)
         arm = ts.get("arm", "")
         self.maps["roughness"].set_texture_set(ts.get("roughness") or arm, None if ts.get("roughness") else 1,
-                                               what="roughness")
+                                               what=tr("roughness"))
         self.maps["metallic"].set_texture_set(ts.get("metalness") or arm, None if ts.get("metalness") else 2,
-                                              what="metal")
-        if ts.get("normal"):
-            self.maps["bump"].set_texture_set(ts["normal"], normal=True, what="normal map")
-        else:
-            self.maps["bump"].set_texture_set(ts.get("displacement", ""), what="displacement")
-        self.maps["opacity"].set_texture_set(ts.get("opacity") or "", what="opacity map")
+                                              what=tr("metal"))
+        self.maps["normal"].set_texture_set(ts.get("normal", ""), normal=True, what=tr("normal"),
+                                            flip=bool(ts.get("normal_flip_green")))
+        self.maps["bump"].set_texture_set(ts.get("displacement", ""), what=tr("displacement"), unused=bool(ts.get("normal")),
+                                          guessed=not ts.get("normal") and not ts.get("displacement"))
+        self.maps["opacity"].set_texture_set(ts.get("opacity") or "", what=tr("opacity"),
+                                             unused=bool(ts.get("opacity_unused")))
+        self.maps["ao"].set_texture_set(ts.get("ao") or arm, None if ts.get("ao") else 0, what=tr("ambient occlusion"))
         self.maps["glow"].set_texture_set("")
 
     def detected(self, name):
@@ -1421,9 +1456,11 @@ class MaterialEditor(QDialog):
         ren.triggered.connect(lambda _c=False: QTimer.singleShot(0, lambda: self.rename_current(name)))
         dup = menu.addAction(icons.icon("mat_duplicate"), tr("Duplicate"))
         dup.triggered.connect(lambda _c=False: self.duplicate_current())
-        save = menu.addAction(icons.icon("save"), tr("Save…"))
-        save.triggered.connect(lambda _c=False: QTimer.singleShot(0, self.save_current))
-        for a in (paint, dup, save):
+        saves = []
+        for icon, text, slot in self._save_places():
+            saves.append(menu.addAction(icons.icon(icon), tr(text)))
+            saves[-1].triggered.connect(lambda _c=False, s=slot: QTimer.singleShot(0, s))
+        for a in (paint, dup, *saves):
             a.setEnabled(known)
         menu.addSeparator()
         rep = menu.addMenu(icons.icon("swap"), tr("Replace with"))
@@ -1707,7 +1744,10 @@ class MaterialEditor(QDialog):
         else:
             self.title.setText(tr("{name} is painted on the model: paint those faces with another material first.", name=name))
 
-    def keep_in_library(self):
+    def _save_places(self) -> tuple:
+        return (("comp_manager", "Save to the Library", self.save_current), ("save", "Save to disk…", self.save_to_disk))
+
+    def save_current(self):
         """The chosen material into the Library's catalog."""
         from . import library_link
         name = self.current_name()
@@ -1722,7 +1762,7 @@ class MaterialEditor(QDialog):
         if said:
             self.hint.setText(said)
 
-    def save_current(self):
+    def save_to_disk(self):
         """The chosen material to a file of its own (``.igmat``) with its pictures, to use in another drawing."""
         from . import material_tools
         name = self.current_name()
@@ -1847,7 +1887,7 @@ class MaterialEditor(QDialog):
         self._flush()
         name = item.data(Qt.UserRole) if item is not None else None
         enabled = name is not None
-        for w in (self.paint_btn, self.dup_btn, self.save_btn, self.keep_btn, self.edit_btn):
+        for w in (self.paint_btn, self.dup_btn, self.save_btn, self.edit_btn):
             w.setEnabled(name is not None)
         unused = name is not None and not M.used_materials(self.app.scene).get(name, 0)
         self.del_btn.setEnabled(bool(unused))
@@ -1872,19 +1912,25 @@ class MaterialEditor(QDialog):
             tr("Detected from the name: {label}. The render uses it; change any setting to make it your own.",
                label=M.preset_label(detected['preset'], self.lang)) if detected else "")
         self.detected_label.setVisible(bool(detected))
+        spec = M.split_relief(spec, self._ts)
         maps = spec.get("maps") or {}
         picture = self._picture(name)
         self._loading = True
         self.preset.setCurrentIndex(max(0, self.preset.findData(spec.get("preset", ""))))
         self.kind.setCurrentIndex(max(0, self.kind.findData(spec.get("type", "generic"))))
         self._load_optional(spec)
-        self._relief_source = (maps.get("bump") or {}).get("source", "")
+        self._shape = (maps.get("bump") or {}).get("source", "")
         for key, *_r in _FIELDS:
             self._set_slider(key, spec.get(key, M.DEFAULT.get(key, 0.0)))
             self.maps[key].load(maps.get(key), picture)
             if key in self.map_toggles:
                 self.map_toggles[key].setChecked(bool(maps.get(key)))
-        self.map_toggles["opacity"].setChecked(bool(maps.get("opacity")))
+        for key in ("normal", "ao", "opacity"):        # (those with no slider of the same name)
+            self.maps[key].load(maps.get(key), picture)
+        ts = self._ts or {}
+        for key, given in (("roughness", ts.get("roughness") or ts.get("arm")), ("metallic", ts.get("metalness") or ts.get("arm")),
+                           ("opacity", ts.get("opacity"))):
+            self.map_toggles[key].setChecked(bool(maps.get(key) or given))      # a map in use is in view
         self._set_slider("ripple_size", spec.get("ripple_size", M.DEFAULT_RIPPLE_SIZE))
         self._set_slider("waves", spec.get("waves", M.DEFAULT_WAVES))
         self.water_body.setCurrentIndex(max(0, self.water_body.findData(spec.get("water_body") or M.DEFAULT_WATER_BODY)))
@@ -2003,20 +2049,23 @@ class MaterialEditor(QDialog):
         ts = getattr(self, "_ts", None) or {}
         kind = self.kind.currentData()
         return M.shown_controls(
-            kind, normal_by_hand=self.maps["bump"].source.currentData() == "normal",
-            rough_map=bool(self.maps["roughness"].source.currentData()
-                           or ((ts.get("roughness") or ts.get("arm")) and kind not in ("glass", "water"))),
-            set_ao=bool(ts.get("ao") or ts.get("arm")),
+            kind,
+            rough_map=self.maps["roughness"].source.currentData() != "none" and bool(
+                self.maps["roughness"].source.currentData()
+                or ((ts.get("roughness") or ts.get("arm")) and kind not in ("glass", "water"))),
+            set_ao=bool(ts.get("ao") or ts.get("arm")), no_ao=self.maps["ao"].source.currentData() == "none",
             picture=bool(self._picture(name)) if name else False,
-            set_relief=bool(ts.get("normal") or (ts.get("displacement") and kind not in ("glass", "water"))),
+            normal=self.maps["normal"].source.currentData() == "file"
+            or bool(ts.get("normal") and self.maps["normal"].source.currentData() != "none"),
+            set_normal=bool(ts.get("normal")), set_heights=bool(ts.get("displacement") and kind not in ("glass", "water")),
             relief_source=self.maps["bump"].source.currentData() or "",
-            file_maps=any(self.maps[k].source.currentData() in ("file", "normal")
+            file_maps=any(self.maps[k].source.currentData() == "file"
                           for k in self.maps if f"map:{k}" in self._kind_maps(kind)))
 
     @staticmethod
     def _kind_maps(kind) -> set:
         """The map rows the type has at all (before the finer rules)."""
-        return {r for r in M.shown_controls(kind, set_relief=False) if r.startswith("map:")}
+        return {r for r in M.shown_controls(kind, set_ao=True) if r.startswith("map:")}
 
     def _enable_glow(self):
         """Hide what does nothing for this material (another type's setting, one a texture set replaces, a
@@ -2055,12 +2104,14 @@ class MaterialEditor(QDialog):
         for key in ("picture", "colour"):
             self._rows[key].setVisible(key in shown)
         for key, tog in self.map_toggles.items():      # a map's options: only when it applies and is opened
-            has = f"map:{key}" in shown and key != "bump"
+            has = f"map:{key}" in shown
             row_key = "transparency" if key == "opacity" else key
             tog.setVisible(has and row_key in shown)      # (a hidden setting's button must not float on its own)
-            if key != "bump":
-                self.maps[key].setVisible(has and (tog.isChecked() or expert))
-        self.maps["bump"].setVisible("map:bump" in shown)
+            self.maps[key].setVisible(has and (tog.isChecked() or expert))
+        for row in self.maps.values():
+            if row.expert != expert:
+                row.expert = expert
+                row._update()
         for key in MV.OPTIONAL:
             self._label(key)
         self._show_texture_set(self.current_name(), kind)
@@ -2085,7 +2136,7 @@ class MaterialEditor(QDialog):
         row = self.maps["bump"]
         if relief or row.source.currentData() == "weave":      # a cloth's threads do not stay on another preset
             row.load(relief, row.picture)
-            self._relief_source = (relief or {}).get("source", "")
+            self._shape = (relief or {}).get("source", "")
         self._loading = False
         self._opacity_timer.start()            # the model follows the preset's transparency
         self._changed(from_preset=key)
@@ -2117,8 +2168,10 @@ class MaterialEditor(QDialog):
                 continue
             m = row.spec()
             if m:
-                if m["source"] in ("file", "normal"):
+                if m["source"] == "file":
                     m["size"] = round(self.map_size.value(), 3)
+                if key == "bump" and m["source"] in _SHAPES and row.set_path and not row.set_unused:
+                    m["alone"] = True                  # instead of the set's displacement, not on top
                 maps[key] = m
         if maps:
             spec["maps"] = maps

@@ -2338,11 +2338,15 @@ def apply_material_specs(specs, with_sets=(), only=None):
             _water_ripples(mat, bsdf, float(spec.get("bump", 0.0)), float(spec["ripple_size"]))
         elif float(spec.get("bump", 0.0)) > 0.0:
             m = maps.get("bump") or {}
-            if mat.name in with_sets and not m.get("source"):
+            if m.get("source") in ("none", "set"):
+                pass                                # no displacement, or the set's own (apply_texture_sets)
+            elif mat.name in with_sets and not m.get("source"):
                 say("relief", mat.name, "from its texture set, not guessed from the picture")
             else:
                 _add_bump(mat, bsdf, float(spec["bump"]), m, spec.get("relief_height"),
                           float(spec.get("weave_size", WEAVE_SIZE)) * float(spec.get("weave_zoom", 1.0)))
+        if (maps.get("normal") or {}).get("source") == "file":
+            _own_normals(mat, bsdf, maps["normal"], float(spec.get("set_relief", 1.0)))
         if kind == "glow" and float(spec.get("glow", 0.0)) > 0.0:
             sock, _img = _colour_source(mat.node_tree.nodes, bsdf)
             if sock is not None and "Emission Color" in bsdf.inputs:
@@ -2838,6 +2842,20 @@ def _normal_chain_end(bsdf):
     return None
 
 
+def _own_normals(mat, bsdf, m, strength):
+    """A normal map chosen in the editor, under the displacement when there is one."""
+    end = _normal_chain_end(bsdf)
+    node = _image_node(mat, bsdf, m) if end is not None else None
+    if node is None:
+        return
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nmap = nodes.new("ShaderNodeNormalMap")
+    nmap.space = "TANGENT"
+    nmap.inputs["Strength"].default_value = max(0.0, strength)
+    links.new(_flip_green(mat, node.outputs["Color"]) if m.get("flip_green") else node.outputs["Color"], nmap.inputs["Color"])
+    links.new(nmap.outputs["Normal"], end)
+
+
 def _uv_map_of(pic):
     vec = next(iter(pic.inputs["Vector"].links), None)
     node = vec.from_node if vec is not None else None
@@ -2855,7 +2873,9 @@ def apply_texture_sets(matched, specs):
     explicit choices stay: a roughness or metal map picked there wins, its
     Roughness slider scales the set's roughness (0.5 leaves it as it is), its
     Metal slider is a floor under the set's metalness; glass and water take
-    only the normal map."""
+    only the normal map. A source «none» leaves the set's map out and
+    «set» puts one on that is left out by itself: the displacement of a set with a
+    normal map, the opacity map of a solid surface (``opacity_unused``)."""
     done = []
     for mat in _live_materials():
         ts = matched.get(mat.name)
@@ -2873,13 +2893,36 @@ def apply_texture_sets(matched, specs):
                                     else "water" if mat.get("ingetrazo_finish") == "water" else "generic")
         chosen = spec.get("maps") or {}
         used = []
-        # normal map (or displacement as relief)
+        # the displacement (by itself only when the set has no normal map), and the normal map under it
         end = _normal_chain_end(bsdf)
-        if ts.get("normal") and end is not None:
+        shape, own = (chosen.get("bump") or {}).get("source"), chosen.get("normal") or {}
+        flat = shape == "none" and not own                 # (no relief at all, said before the two were apart)
+        # (on a set with no normal map, a grain, a picture… used to add to its displacement: those the editor keeps
+        # now say «alone»)
+        by_itself = not ts.get("normal") and shape != "none" and not (chosen.get("bump") or {}).get("alone")
+        if (shape == "set" and end is None) or (own.get("source") == "file" and not shape):
+            end = bsdf.inputs["Normal"]
+        if (ts.get("displacement") and end is not None and kind not in ("glass", "water")
+                and (shape == "set" or by_itself)):
+            node = _set_image(mat, pic, ts["displacement"], "displacement")
+            if node is not None:
+                bump = nodes.new("ShaderNodeBump")
+                bump.inputs["Strength"].default_value = 1.0
+                bump.inputs["Distance"].default_value = PBR_DISPLACEMENT_DISTANCE * max(
+                    0.0, float(spec.get("set_heights", 1.0 if ts.get("normal") or own else spec.get("set_relief", 1.0))))
+                links.new(node.outputs["Color"], bump.inputs["Height"])
+                under = next(iter(end.links), None)
+                if under is not None:                      # a normal map chosen in the editor
+                    links.new(under.from_socket, bump.inputs["Normal"])
+                links.new(bump.outputs["Normal"], end)
+                end = bump.inputs["Normal"]
+                used.append("displacement as relief")
+        if ts.get("normal") and end is not None and own.get("source") not in ("none", "file") and not flat:
             node = _set_image(mat, pic, ts["normal"], "normal")
             if node is not None:
                 col = node.outputs["Color"]
-                if ts.get("normal_flip_green"):
+                turned = bool(own.get("flip_green", ts.get("normal_flip_green")))
+                if turned:
                     col = _flip_green(mat, col)
                 nmap = nodes.new("ShaderNodeNormalMap")
                 nmap.space = "TANGENT"
@@ -2889,17 +2932,7 @@ def apply_texture_sets(matched, specs):
                 nmap.inputs["Strength"].default_value = max(0.0, float(spec.get("set_relief", 1.0)))
                 links.new(col, nmap.inputs["Color"])
                 links.new(nmap.outputs["Normal"], end)
-                used.append("normal (green flipped)" if ts.get("normal_flip_green") else "normal")
-        elif ts.get("displacement") and end is not None and kind not in ("glass", "water"):
-            node = _set_image(mat, pic, ts["displacement"], "displacement")
-            if node is not None:
-                bump = nodes.new("ShaderNodeBump")
-                bump.inputs["Strength"].default_value = 1.0
-                bump.inputs["Distance"].default_value = (PBR_DISPLACEMENT_DISTANCE
-                                                         * max(0.0, float(spec.get("set_relief", 1.0))))
-                links.new(node.outputs["Color"], bump.inputs["Height"])
-                links.new(bump.outputs["Normal"], end)
-                used.append("displacement as relief")
+                used.append("normal (green flipped)" if turned else "normal")
         if kind in ("glass", "water"):
             if used:
                 done.append(f"{mat.name}: {', '.join(used)}")
@@ -2938,7 +2971,7 @@ def apply_texture_sets(matched, specs):
                     metal = mx.outputs[0]
                 links.new(metal, bsdf.inputs["Metallic"])
                 used.append("metalness")
-        ao = value("ao", 0, "ambient occlusion")
+        ao = None if (chosen.get("ao") or {}).get("source") == "none" else value("ao", 0, "ambient occlusion")
         if ao is not None and colour is not None:
             mix = nodes.new("ShaderNodeMix")
             mix.data_type = "RGBA"
@@ -2951,7 +2984,8 @@ def apply_texture_sets(matched, specs):
             out = next(s for s in mix.outputs if s.identifier == "Result_Color")
             links.new(out, bsdf.inputs["Base Color"])
             used.append("ambient occlusion")
-        if ts.get("opacity"):
+        cutout = (chosen.get("opacity") or {}).get("source") or ("none" if ts.get("opacity_unused") else "set")
+        if ts.get("opacity") and cutout == "set":
             node = _set_image(mat, pic, ts["opacity"], "opacity")
             if node is not None:
                 alpha = node.outputs["Color"]
