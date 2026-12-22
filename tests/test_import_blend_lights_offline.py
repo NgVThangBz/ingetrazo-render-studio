@@ -58,6 +58,7 @@ tab._picked((0, 0, 1), None, None); o = own()
 ok(set(o) == {"Bulb", "Panel", "Gobo"} and near(o["Bulb"]["pos"], (-2, -1, 3)) and near(o["Panel"]["pos"], (2, 1, 4)), f"…they keep their arrangement around it ({ {k: v['pos'] for k, v in o.items()} })")
 ok(o["Panel"]["size"] == 2 and o["Panel"]["size_y"] == 1 and near(o["Panel"]["dir"], (0, 0, -1)), "…the panel with its size and aim")
 ok(o["Gobo"].get("blender", {}).get("object") == "Gobo" and not o["Bulb"].get("blender"), "…the one with nodes is kept whole, the others are Render Studio's own")
+ok({g.layer for g in scene.groups if (g.ext or {}).get(L.KEY, {}).get("light_object")} == {L.light_layer(scene)} != {None}, "…all in the lights' own layer")
 ok("3" in tab.blender_note.text() and "lost.ies" in tab.blender_note.text(), f"…and it says so ({tab.blender_note.text()!r})")
 names = [l["name"] for l in BI.to_lights([dict(name=x, type="spot", pos=[0, 0, 1], x=[1, 0, 0], y=[0, 1, 0], z=[0, 0, 1], energy=5, color=[1, 1, 1]) for x in ("Spot left", "Spot.001", "Spot", "Gira")])]
 ok(names == ["Spot left", "", "", "Gira"], f"they keep their names, but for those Blender gives by itself ({names})")

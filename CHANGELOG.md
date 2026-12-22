@@ -39,7 +39,8 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
   *Name* box is now in Expert.
 - **Lights are objects of the drawing:** a new light has a small figure in the 3D view, so IngeTrazo's own tools select, move, turn, copy,
   hide and delete it. The figure is not in the render. The lights window follows the selection, and a **right click** on the light has
-  *Light settings…*. The lights of earlier drawings stay as they were; **Make it an object of the drawing** gives them their figure.
+  *Light settings…*. They have a layer of their own, *Render Studio lights*: **Show in the 3D view** and that layer's eye hide the figures and
+  the beams, and the lights still shine in the render. The lights of earlier drawings stay as they were; **Make it an object of the drawing** gives them their figure.
 - **Shape of the light (IES), in Expert:** besides a manufacturer's file, a shape of your own with the figures of a data sheet (beam and field
   angles, peak off the axis, light backwards, oval beam) and its polar diagram. **Use the file's power and size** takes the file's figures.
   It works **only with Cycles**, and the window now says so, more so when the render is set to EEVEE.

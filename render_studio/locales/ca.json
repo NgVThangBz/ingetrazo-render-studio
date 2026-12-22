@@ -1423,5 +1423,7 @@
 "{file} has {n} lights. Choose which to load:": "{file} té {n} llums. Tria quines vols carregar:",
 "{name} has no lights.": "{name} no té llums.",
 "{n} lights loaded.": "{n} llums carregades.",
-"Click the floor in the middle of where the lights go": "Clica al terra, al mig d'on van les llums"
+"Click the floor in the middle of where the lights go": "Clica al terra, al mig d'on van les llums",
+"Render Studio lights": "Llums de Render Studio",
+"The lights' figures and beams in the drawing. Hidden, the lights still shine in the render. The figures have a layer of their own, «Render Studio lights»: its eye in the Layers panel does the same.": "Les figures i els feixos de les llums al dibuix. Amagades, les llums continuen il·luminant el render. Les figures tenen una capa pròpia, «Llums de Render Studio»: l'ull del tauler Capes fa el mateix."
 }

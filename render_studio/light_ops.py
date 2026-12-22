@@ -12,6 +12,7 @@ import copy
 import json
 
 from . import light_object as LO, lights as L
+from .i18n import tr
 
 try:                                    # inside IngeTrazo
     from core.history import Command
@@ -32,9 +33,12 @@ class LightsCommand(Command):
     ``None`` for ``free``/``tab`` leaves that one alone.
 
     Light objects: ``set_`` = {group: {"xform", "mesh", "name"}} (any of them),
-    ``add`` = groups put in the drawing, ``remove`` = groups taken out."""
+    ``add`` = groups put in the drawing, ``remove`` = groups taken out. The added ones, and those of ``file``, go to the
+    lights' own layer if they have none (:func:`lights.light_layer`; made here the first time)."""
 
-    def __init__(self, free=None, groups=None, tab=None, set_=None, add=(), remove=(), select=None) -> None:
+    def __init__(self, free=None, groups=None, tab=None, set_=None, add=(), remove=(), select=None, file=()) -> None:
+        self.file = list(file)
+        self._filed = None
         self.set = [(g, dict(v)) for g, v in (set_ or {}).items()]
         self.add, self.remove, self.select = list(add), list(remove), select
         self._was = []
@@ -77,13 +81,42 @@ class LightsCommand(Command):
                 owner.remove(g)
                 scene.selection.discard(g)
         scene.groups.extend(self.add)
+        self._to_layer(scene)
         if self.select is not None:
             scene.selection.clear()
             scene.selection.add(self.select)
         scene.version += 1
         _not_model(scene)
 
+    def _to_layer(self, scene) -> None:
+        """The light objects without a layer go to the lights' own, which shows if there is a new one in it."""
+        self._filed = None
+        loose = [g for g in self.add + self.file if LO.is_one(g) and not getattr(g, "layer", None)]
+        if not loose or not hasattr(scene, "layer"):
+            return
+        from core.layers import Layer
+        name, made = L.light_layer(scene), None
+        if name is None:
+            name = tr(L.LIGHT_LAYER)
+            made = Layer(name)
+            scene.layers.append(made)
+        layer = scene.layer(name)
+        self._filed = (loose, made, layer, layer.visible)
+        for g in loose:
+            g.layer = name
+        if self.add:
+            layer.visible = True
+        block = scene.plugin_data.get(L.KEY)
+        scene.plugin_data[L.KEY] = dict(block if isinstance(block, dict) else {}, light_layer=name)
+
     def undo(self, scene) -> None:
+        if self._filed is not None:
+            loose, made, layer, shown = self._filed
+            for g in loose:
+                g.layer = None
+            layer.visible = shown
+            if made is not None and made in scene.layers:
+                scene.layers.remove(made)
         for g in self.add:
             if g in scene.groups:
                 scene.groups.remove(g)
@@ -130,6 +163,26 @@ def notify(app) -> None:
     if callable(said):
         said()
     vp.update()
+
+
+def show_figures(app, on: bool) -> None:
+    """The light objects' layer, shown or hidden (the lights shine all the same). Like the eye of the Layers panel it is
+    not an undo step; light objects still without a layer go to it first, which is one."""
+    scene = app.scene
+    loose = [g for g in L.light_objects(scene) if not getattr(g, "layer", None)]
+    if loose and not on:
+        run(app, LightsCommand(file=loose))
+    name = L.light_layer(scene)
+    if name is None or scene.layer(name).visible == bool(on):
+        return
+    from core.layers import set_visible
+    set_visible(scene, [name], on)
+    if not on:
+        for ent in [e for e in scene.selection if not scene.entity_selectable(e)]:
+            scene.selection.discard(ent)
+    scene.version += 1
+    _not_model(scene)
+    notify(app)
 
 
 # ---- reading ----------------------------------------------------------------------------

@@ -51,6 +51,7 @@ import uuid
 
 KEY = "render_studio"
 TYPES = ("point", "spot", "area", "sun")
+LIGHT_LAYER = "Render Studio lights"          # the layer of the drawing for the light objects (see light_layer)
 SHAPES = ("square", "rectangle", "disk", "ellipse")
 UNITS = ("W", "lm")
 #: The kinds an IES profile can shape (Cycles; EEVEE ignores light nodes).
@@ -646,10 +647,50 @@ def _layer_shown(scene, layer):
     return ly is None or getattr(ly, "visible", True)
 
 
+def light_layer(scene):
+    """The layer of the drawing Render Studio puts its light objects on (its name; None: there is none yet). Its eye only
+    shows or hides their figures, the lights go on shining. The document remembers which one it is; renamed, it is found
+    by what is on it."""
+    layers = {getattr(ly, "name", None) for ly in getattr(scene, "layers", None) or ()}
+    data = getattr(scene, "plugin_data", None)
+    block = data.get(KEY) if isinstance(data, dict) else None
+    known = block.get("light_layer") if isinstance(block, dict) else None
+    if known in layers:
+        return known
+    from .i18n import tr
+    if tr(LIGHT_LAYER) in layers:                   # (lights pasted from another drawing bring their layer)
+        return tr(LIGHT_LAYER)
+    if known:
+        count = {}
+        for g in light_objects(scene):
+            name = getattr(g, "layer", None)
+            if name in layers:
+                count[name] = count.get(name, 0) + 1
+        if count:
+            return max(count, key=count.get)
+    return None
+
+
+def light_objects(scene) -> list:
+    """Every light object of the drawing, hidden or not, those inside other objects too."""
+    out, todo = [], list(getattr(scene, "groups", None) or ())
+    while todo:
+        g = todo.pop()
+        if is_light_object(g):
+            out.append(g)
+        else:
+            todo.extend(getattr(g, "children", None) or ())
+    return out
+
+
 def iter_object_lights(scene):
     """``(group, path, frame, light)`` for every light on an object, its frame
     the world matrix of the object's axes. ``path`` is the uids from the
-    top-level object down. Hidden objects and hidden tags give none."""
+    top-level object down. Hidden objects and hidden tags give none, but for
+    the light objects' own layer (:func:`light_layer`): hiding it only hides
+    their figures."""
+    ours = light_layer(scene)
+
     # The matrices are composed only down to a group that holds a light:
     # most placements hold none, and multiplying every one of them was ~0.8 s
     # after each edit of a model of 33 746 placements (06-12).
@@ -657,6 +698,8 @@ def iter_object_lights(scene):
         if getattr(group, "hidden", False):
             return
         layer = getattr(group, "layer", None) or inherited
+        if ours and layer == ours and is_light_object(group):
+            layer = inherited
         if not _layer_shown(scene, layer):
             return
         chain = chain + (group,)

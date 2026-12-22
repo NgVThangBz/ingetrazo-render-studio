@@ -112,7 +112,9 @@ whole lawn is thinned, and Blender's log says by how much.
   and its −Z where it shines, so IngeTrazo's Select, Move, Rotate, Scale (area lights), copy, hide and delete work on it.
   `group.ext["render_studio"] = {"light_object": true, "hide_in_render": true, "lights": [one]}`: the figure is left out of
   the render and of its outlines. Lights saved in `plugin_data` by earlier versions stay there, as they were, until
-  **Make it an object of the drawing**. Exploding the component loses the light.
+  **Make it an object of the drawing**. They go to a layer of their own (`light_layer` in
+  `plugin_data["render_studio"]`), whose eye is the box **Show in the 3D view**: hidden, the lights still shine. On any other
+  layer they go off with it. Exploding the component loses the light.
 - **On another object**: with **On the object clicked** the light goes on the group or component clicked, in its
   axes (`group.ext["render_studio"]["lights"]`): moving, turning or copying the object takes it along.
   **Every copy of the component** sends a change to the light on every copy (each keeps its place unless it

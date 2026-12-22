@@ -374,6 +374,9 @@ class LightsTab(QWidget):
         self.search.textChanged.connect(lambda _t: self._filter_list())
         lay.addWidget(self.search)
         self.show_box = QCheckBox("Show in the 3D view")
+        self.show_box.setToolTip("The lights' figures and beams in the drawing. Hidden, the lights still shine in the render. "
+                                 "The figures have a layer of their own, «Render Studio lights»: its eye in the Layers panel "
+                                 "does the same.")
         self.show_box.setChecked(str(st.value(_SETTINGS + "show", "true")).lower() in ("true", "1"))
         self.show_box.toggled.connect(self._show_toggled)
         self.tree = QTreeWidget()
@@ -925,10 +928,22 @@ class LightsTab(QWidget):
 
     # ---- the list ------------------------------------------------------------------------
     def show_in_view(self) -> bool:
-        return self.show_box.isChecked()
+        """Whether the lights are drawn: the eye of their layer, if the drawing has it (the Layers panel's or a scene's
+        too), else the box."""
+        name = L.light_layer(self.app.scene)
+        layer = self.app.scene.layer(name) if name else None
+        return self.show_box.isChecked() if layer is None else bool(layer.visible)
+
+    def _follow_layer(self) -> None:
+        shown = self.show_in_view()
+        if shown != self.show_box.isChecked():
+            self.show_box.blockSignals(True)
+            self.show_box.setChecked(shown)
+            self.show_box.blockSignals(False)
 
     def _show_toggled(self, on):
         QSettings().setValue(_SETTINGS + "show", bool(on))
+        ops.show_figures(self.app, on)
         self.app.viewport.update()
 
     def selected_key(self):
@@ -938,6 +953,7 @@ class LightsTab(QWidget):
         """Show the document's lights (after an edit, an undo, another tab)."""
         if self._timer.isActive():
             return                          # an edit of ours is still to be written
+        self._follow_layer()
         want = select if select is not None else self._key
         entries = L.all_lights(self.app.scene)
         self._filling = True
@@ -1099,7 +1115,7 @@ class LightsTab(QWidget):
         e = ops.entry(self.app.scene, self._key) if self._key is not None else None
         scene = self.app.scene
         if e is None or e["source"] != "own" or e["group"] not in scene.groups or scene.selection == {e["group"]} \
-                or getattr(scene, "edit_group", None) is not None:
+                or getattr(scene, "edit_group", None) is not None or not scene.entity_selectable(e["group"]):
             return
         self._followed = e["group"].uid
         scene.select([e["group"]])
