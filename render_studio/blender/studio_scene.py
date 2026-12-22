@@ -2336,6 +2336,9 @@ def apply_material_specs(specs, with_sets=(), only=None):
             core["_set"](bsdf, ("Sheen Weight", "Sheen"), float(spec["sheen"]))
         if kind == "water" and "ripple_size" in spec:
             _water_ripples(mat, bsdf, float(spec.get("bump", 0.0)), float(spec["ripple_size"]))
+        elif (maps.get("bump") or {}).get("source") == "none":      # smooth: no relief, nor the set's
+            for link in list(bsdf.inputs["Normal"].links):
+                mat.node_tree.links.remove(link)
         elif float(spec.get("bump", 0.0)) > 0.0:
             m = maps.get("bump") or {}
             if mat.name in with_sets and not m.get("source"):
@@ -2875,7 +2878,7 @@ def apply_texture_sets(matched, specs):
         chosen = spec.get("maps") or {}
         used = []
         # normal map (or displacement as relief)
-        end = _normal_chain_end(bsdf)
+        end = None if (chosen.get("bump") or {}).get("source") == "none" else _normal_chain_end(bsdf)
         if ts.get("normal") and end is not None:
             node = _set_image(mat, pic, ts["normal"], "normal")
             if node is not None:
@@ -2939,7 +2942,7 @@ def apply_texture_sets(matched, specs):
                     metal = mx.outputs[0]
                 links.new(metal, bsdf.inputs["Metallic"])
                 used.append("metalness")
-        ao = value("ao", 0, "ambient occlusion")
+        ao = None if (chosen.get("ao") or {}).get("source") == "none" else value("ao", 0, "ambient occlusion")
         if ao is not None and colour is not None:
             mix = nodes.new("ShaderNodeMix")
             mix.data_type = "RGBA"

@@ -17,7 +17,7 @@ def ok(c, w):
     if not c: fails.append(w)
 
 folder = tempfile.mkdtemp()
-def a_set(asset, maps=("Color", "NormalGL", "Displacement", "Roughness", "Metalness", "Opacity")):
+def a_set(asset, maps=("Color", "NormalGL", "Displacement", "Roughness", "Metalness", "AmbientOcclusion", "Opacity")):
     for what in maps:
         img = QImage(8, 8, QImage.Format_RGB32); img.fill(QColor(128, 128, 128))
         img.save(os.path.join(folder, f"{asset}_1K-JPG_{what}.jpg"))
@@ -80,7 +80,28 @@ for key in ("roughness", "metallic"):
     pick(r, 1)
     ok(source("Asphalt012", key) == "none", "…kept in the settings")
 ok("rough_min" not in ed.shown_controls(), "without a roughness map there is no range to set")
+# relief and ambient occlusion
+bump, ao = ed.maps["bump"], ed.maps["ao"]
+ok(bump.uses_set() and "set_relief" in ed.shown_controls() and "normal" in ed.set_label.text(), "relief: the set's normal map to start")
+i = [b[0] for b in ME._RELIEF_BUTTONS].index("none")
+bump._button_chosen(i); ed._flush()
+ok(source("Asphalt012", "bump") == "none" and not bump.uses_set(), "…and a button takes it away")
+ok(not {"bump", "set_relief", "relief_height"} & ed.shown_controls() and "map:bump" in ed.shown_controls(), "…with nothing else to set")
+ok("normal" not in ed.set_label.text() and "displacement" not in ed.set_label.text(), "…nor said to be used")
+ok(ao.uses_set() and ao.isVisibleTo(ed) and texts(ao) == ["Texture set: ambient occlusion", "No map"], f"ambient occlusion ({texts(ao)})")
+pick(ao, 1)
+ok(source("Asphalt012", "ao") == "none" and "ao_strength" not in ed.shown_controls() and "map:ao" in ed.shown_controls(), "…taken away too")
+ed.select("Fence003")
+ok(bump.uses_set() and ao.uses_set(), "another material keeps its own")
+ed.select("Asphalt012")
+ok(bump.buttons.currentData() == "none" and ao.source.currentData() == "none", "…and the choices are shown again")
+bump._button_chosen(0); pick(ao, 0)
+ok(source("Asphalt012", "bump") is None and source("Asphalt012", "ao") is None, "…and taken back")
+ok(all("" in [v for v, _l in s] and (k == "bump") == ("none" in [v for v, _l in s]) for k, s in ME._SOURCES.items()),
+   "every setting with a picture has a way out of it")
+
 ed.select("Plain")
+ok(not ao.isVisibleTo(ed), "no ambient occlusion without a set")
 ok(texts() == ["No map", "Picture (B/W)", "Image file…"], f"a material with no set: as before ({texts()})")
 
 # one material's opacity picture does not pass to the next

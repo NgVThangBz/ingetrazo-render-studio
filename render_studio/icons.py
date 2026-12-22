@@ -855,6 +855,11 @@ def _rel_auto(p, ink):
                        (x - r / 4, y + r / 4), (x - r, y), (x - r / 4, y - r / 4)), 190)
 
 
+def _rel_none(p, ink):
+    p.drawRoundedRect(QRectF(8, 8, 32, 32), 3, 3)
+    p.drawLine(QPointF(13, 35), QPointF(35, 13))
+
+
 def _rel_grain(p, ink):
     for x, y in ((12, 13), (25, 10), (37, 17), (17, 24), (31, 26), (11, 35), (24, 38), (37, 36)):
         _disc(p, x, y, 2.4, 190)
@@ -1153,6 +1158,7 @@ _DRAW = {
     "body_sea": _body_sea,
     "body_ocean": _body_ocean,
     "rel_auto": _rel_auto,
+    "rel_none": _rel_none,
     "rel_grain": _rel_grain,
     "rel_weave": _rel_weave,
     "rel_picture": _rel_picture,

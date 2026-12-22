@@ -48,14 +48,15 @@ _FIELDS = (  # key, label, lo, hi, tip
 _SOURCES = {
     "roughness": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Image file…")),
     "metallic": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Image file…")),
-    "bump": (("", "Automatic"), ("grain", "Fine grain"), ("weave", "Woven threads"), ("picture", "Picture (B/W)"),
+    "bump": (("", "Automatic"), ("none", "No map"), ("grain", "Fine grain"), ("weave", "Woven threads"), ("picture", "Picture (B/W)"),
              ("file", "Height map file…"), ("normal", "Normal map file…")),
     "glow": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Mask file…")),
+    "ao": (("", "No map"),),               # (only a texture set gives one)
     # white = opaque, black = transparent (a cut-out: leaves, a fence, a lace)
     "opacity": (("", "No map"), ("picture", "Picture (B/W)"), ("file", "Image file…")),
 }
 #: The relief's sources as buttons: (source, words, icon). "" = automatic (or the texture set's own).
-_RELIEF_BUTTONS = (("", "Auto", "rel_auto"), ("grain", "Grain", "rel_grain"), ("weave", "Weave", "rel_weave"),
+_RELIEF_BUTTONS = (("", "Auto", "rel_auto"), ("none", "No map", "rel_none"), ("grain", "Grain", "rel_grain"), ("weave", "Weave", "rel_weave"),
                    ("picture", "Picture", "rel_picture"),
                    ("file", "Heights", "rel_height"), ("normal", "Normals", "rel_normal"))
 _MAP_TIPS = {
@@ -172,7 +173,7 @@ class MapRow(QWidget):
         outer.setSpacing(4)
         self.buttons = None
         if key == "bump":
-            self.buttons = MV.DataButtons([(v, tr(words), icon) for v, words, icon in _RELIEF_BUTTONS], per_row=3)
+            self.buttons = MV.DataButtons([(v, tr(words), icon) for v, words, icon in _RELIEF_BUTTONS], per_row=4)
             self.buttons.activated.connect(self._button_chosen)
             tips = dict(_SOURCES[key])
             for v, _words, _icon in _RELIEF_BUTTONS:
@@ -329,6 +330,8 @@ class MapRow(QWidget):
             picture_button.setEnabled(bool(self.picture) or src == "picture")
             if src in ("file", "normal"):
                 words = Path(self.path).name if self.path else ""
+            elif src == "none":
+                words = tr("No map")
             elif src == "grain":
                 words = tr("A fine noise")
             elif src == "weave":
@@ -775,6 +778,7 @@ class MaterialEditor(QDialog):
         self.transparency_value = self.values["transparency"]
         self._map_row("opacity", block)
         optional("translucency", through)
+        self._map_row("ao", self._block("map:ao", "Ambient occlusion", into=colour))
         optional("ao_strength", colour)
 
     def _build_source(self, into):
@@ -1033,7 +1037,7 @@ class MaterialEditor(QDialog):
         names = (("normal", tr("normal")), ("roughness", tr("roughness")), ("ao", tr("ambient occlusion")),
                  ("displacement", tr("displacement")), ("metalness", tr("metal")), ("opacity", tr("opacity")),
                  ("arm", tr("AO/roughness/metal packed")))
-        rows = {"roughness": "roughness", "metalness": "metallic", "opacity": "opacity"}
+        rows = {"normal": "bump", "displacement": "bump", "ao": "ao", "roughness": "roughness", "metalness": "metallic", "opacity": "opacity"}
         chosen = {key: self.maps[row].source.currentData() for key, row in rows.items()}
         if ts.get("opacity_unused") and not chosen["opacity"]:
             chosen["opacity"] = "none"
@@ -1052,6 +1056,7 @@ class MaterialEditor(QDialog):
             self.maps["bump"].set_texture_set(ts.get("displacement", ""), what="displacement")
         self.maps["opacity"].set_texture_set(ts.get("opacity") or "", what=tr("opacity"),
                                              unused=bool(ts.get("opacity_unused")))
+        self.maps["ao"].set_texture_set(ts.get("ao") or arm, None if ts.get("ao") else 0, what=tr("ambient occlusion"))
         self.maps["glow"].set_texture_set("")
 
     def detected(self, name):
@@ -1922,6 +1927,7 @@ class MaterialEditor(QDialog):
             if key in self.map_toggles:
                 self.map_toggles[key].setChecked(bool(maps.get(key)))
         self.maps["opacity"].load(maps.get("opacity"), picture)      # (its slider is Transparency, not one of the above)
+        self.maps["ao"].load(maps.get("ao"), picture)
         self.map_toggles["opacity"].setChecked(bool(maps.get("opacity") or (getattr(self, "_ts", None) or {}).get("opacity")))
         self._set_slider("ripple_size", spec.get("ripple_size", M.DEFAULT_RIPPLE_SIZE))
         self._set_slider("waves", spec.get("waves", M.DEFAULT_WAVES))
@@ -2045,7 +2051,7 @@ class MaterialEditor(QDialog):
             rough_map=self.maps["roughness"].source.currentData() != "none" and bool(
                 self.maps["roughness"].source.currentData()
                 or ((ts.get("roughness") or ts.get("arm")) and kind not in ("glass", "water"))),
-            set_ao=bool(ts.get("ao") or ts.get("arm")),
+            set_ao=bool(ts.get("ao") or ts.get("arm")), no_ao=self.maps["ao"].source.currentData() == "none",
             picture=bool(self._picture(name)) if name else False,
             set_relief=bool(ts.get("normal") or (ts.get("displacement") and kind not in ("glass", "water"))),
             relief_source=self.maps["bump"].source.currentData() or "",
@@ -2055,7 +2061,7 @@ class MaterialEditor(QDialog):
     @staticmethod
     def _kind_maps(kind) -> set:
         """The map rows the type has at all (before the finer rules)."""
-        return {r for r in M.shown_controls(kind, set_relief=False) if r.startswith("map:")}
+        return {r for r in M.shown_controls(kind, set_relief=False, set_ao=True) if r.startswith("map:")}
 
     def _enable_glow(self):
         """Hide what does nothing for this material (another type's setting, one a texture set replaces, a

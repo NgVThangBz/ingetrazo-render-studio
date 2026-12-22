@@ -459,7 +459,8 @@ A roughness map you chose here wins.</li>
 </ul>
 <p>The editor shows the set: a line under the picture lists the maps found, and the first choice under <b>Roughness</b>,
 <b>Metal</b> and <b>Relief</b> reads <b>Texture set: …</b> with a small preview of that map (for a packed map, the channel used).
-Pick another map there to replace it, or <b>No map</b> (Roughness, Metal and Transparency) to leave it out.</p>
+Pick another map there to replace it, or <b>No map</b> to leave it out: every setting with a picture has it (in <b>Relief</b> the
+surface is then smooth).</p>
 
 <h4>Starting points</h4>
 {_material_presets()}

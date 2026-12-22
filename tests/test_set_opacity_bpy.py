@@ -24,7 +24,7 @@ def picture(name):
     img.filepath_raw = os.path.join(work, name); img.file_format = "PNG"; img.save()
     return img
 colour, own = picture("colour.png"), picture("own.png")
-maps = {k: picture(k + ".png").filepath_raw for k in ("opacity", "normal", "roughness")}
+maps = {k: picture(k + ".png").filepath_raw for k in ("opacity", "normal", "roughness", "ao")}
 
 def build(spec, **extra):
     """The images that end up feeding Alpha and Roughness."""
@@ -47,7 +47,7 @@ def build(spec, **extra):
             todo += [l.from_node for i in n.inputs for l in i.links]
         return out
     got = (feeds(bsdf.inputs["Alpha"]), feeds(bsdf.inputs["Roughness"]), feeds(bsdf.inputs["Normal"]),
-           round(bsdf.inputs["Roughness"].default_value, 3))
+           feeds(bsdf.inputs["Base Color"]), round(bsdf.inputs["Roughness"].default_value, 3))
     bpy.data.objects.remove(ob); bpy.data.materials.remove(mat)
     return got
 
@@ -59,6 +59,12 @@ ok(a[0] == set() and a[2] == {"normal.png"}, "a solid surface: opaque, with its 
 ok(build(src("opacity", "set"), opacity_unused=True)[0] == {"opacity.png"}, "…unless its map is asked for")
 ok(build(src("opacity", "file", path=own.filepath_raw))[0] == {"own.png"}, "a picture of one's own replaces the set's")
 r = build(src("roughness", "none"))
-ok(r[1] == set() and r[3] == 0.3, "roughness without its map: the slider's value")
+ok(r[1] == set() and r[4] == 0.3, "roughness without its map: the slider's value")
+ok("ao.png" in build({})[3], "the set's ambient occlusion darkens the colour")
+ok(build(src("ao", "none"))[3] == {"colour.png"}, "…unless it is taken away")
+b = build({**src("bump", "none"), "bump": 0.5})
+ok(b[2] == set() and b[0] == {"opacity.png"}, "relief without a map: smooth, the other maps stay")
+ok(build({"bump": 0.5}, normal="")[2] == set(), "(a set with no normal map has none to start)")
+ok(build(src("bump", "none"), normal="", displacement=maps["normal"])[2] == set(), "…the set's displacement is left out too")
 print("FAILED" if fails else "ALL PASSED", len(fails))
 sys.exit(1 if fails else 0)

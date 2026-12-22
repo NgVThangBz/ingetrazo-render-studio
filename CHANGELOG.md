@@ -7,7 +7,9 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 - **Texture sets that made a floor see-through:** some ambientCG surfaces that are solid (Asphalt012) bring an opacity map, and the render
   made holes with it. Asphalt, bricks, concrete, paving and the like now leave it out; choose «Texture set: opacity» to use it. Fences,
   leaves and decals use theirs as before.
-- **A texture set's map can be taken away:** Transparency, Roughness and Metal offer **No map** beside «Texture set». The transparency's map
+- **Any of a material's pictures can be taken away:** Relief has a **No map** button (smooth, without the texture set's relief either), and
+  Transparency, Roughness, Metal and Ambient occlusion offer **No map** beside «Texture set». Glow had it, and the colour picture goes with
+  *Colour*. The transparency's map
   options are open when the set has an opacity map. An opacity picture of your own now replaces the set's; they were multiplied.
 - **An opacity map passed from one material to the next:** the material editor kept the last one's map options on choosing another material,
   and wrote them to it on its next change.

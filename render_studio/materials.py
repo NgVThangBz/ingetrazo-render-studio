@@ -133,7 +133,8 @@ DEFAULT = {"type": "generic", "roughness": 0.5, "metallic": 0.0, "bump": 0.0, "g
 
 def shown_controls(kind: str, *, picture: bool = False, set_relief: bool = False,
                    relief_source: str = "", file_maps: bool = False, normal_by_hand: bool = False,
-                   rough_map: bool = False, set_ao: bool = False) -> set:
+                   rough_map: bool = False, set_ao: bool = False,
+                   no_ao: bool = False) -> set:
     """The editor's controls that change the render of a material of type ``kind``
     (the rest are hidden). ``picture``: it has a picture of its own; ``set_relief``:
     its texture set gives the relief (a normal or displacement map); ``relief_source``:
@@ -153,7 +154,9 @@ def shown_controls(kind: str, *, picture: bool = False, set_relief: bool = False
       threads: their depth goes with the thread's size, which is their own control).
     * Refraction index: generic, glass and water. Varnish and sheen: generic.
     * Roughness lowest and highest: when a map drives the roughness (``rough_map``).
-    * Ambient occlusion: when the texture set has one (``set_ao``); not glass or water.
+    * Relief «none»: smooth, without the set's own relief either; only the choice shows.
+    * Ambient occlusion: when the texture set has one (``set_ao``); not glass or water. How strong it is, unless
+      it is left out (``no_ao``).
     * Breaking the repetition: generic with a picture. Tone variation: generic.
     * Translucency: generic and foliage.
 
@@ -167,9 +170,11 @@ def shown_controls(kind: str, *, picture: bool = False, set_relief: bool = False
         shown |= {"bump", "ripple_size", "water_body", "waves"}
     else:
         shown.add("map:bump")
-        if not (set_relief and not relief_source):
+        if relief_source != "none" and not (set_relief and not relief_source):
             shown.add("bump")
-    if set_relief and not relief_source:
+    if kind != "water" and relief_source == "none":
+        pass                                           # no relief at all: nothing to set
+    elif set_relief and not relief_source:
         shown.add("set_relief")
     elif kind != "water" and relief_source == "weave":
         shown.add("weave_size")
@@ -182,7 +187,7 @@ def shown_controls(kind: str, *, picture: bool = False, set_relief: bool = False
     if rough_map:
         shown |= {"rough_min", "rough_max"}
     if set_ao and kind not in ("glass", "water"):
-        shown.add("ao_strength")
+        shown |= {"map:ao"} if no_ao else {"map:ao", "ao_strength"}
     if kind == "generic":
         shown.add("variation")
         if picture:
