@@ -154,8 +154,23 @@ def _light_props(data, skip):
             continue
     nt = getattr(data, "node_tree", None)
     if getattr(data, "use_nodes", False) and nt is not None:
-        d["nodes"] = _tree_sig(nt)
+        if _only_its_profile(nt):                    # as a light nobody has touched: Blender may give it nodes of its own
+            fresh = bpy.data.lights.new("rs-fresh", type=data.type)
+            if getattr(fresh, "use_nodes", False) and fresh.node_tree is not None:
+                d["nodes"] = _tree_sig(fresh.node_tree)
+            else:
+                d.pop("use_nodes", None)
+            bpy.data.lights.remove(fresh)
+        else:
+            d["nodes"] = _tree_sig(nt)
     return d
+
+
+def _only_its_profile(nt) -> bool:
+    """The nodes are the ones Render Studio gives a light with an IES profile (``studio_scene._ies_nodes``): the light
+    did not get them from the person."""
+    return any(n.name == "Render Studio IES" for n in nt.nodes) and \
+        sorted(n.type for n in nt.nodes) == ["EMISSION", "OUTPUT_LIGHT", "TEX_IES"]
 
 
 def _special_sig(obj):
@@ -309,6 +324,11 @@ def read_lights(baseline=None):
         if d.type == "SPOT":
             item["spot_angle"] = math.degrees(d.spot_size)
             item["spot_blend"] = d.spot_blend
+            cone = d.get("rs_cone")                     # opened all the way for its profile: its own cone, unless changed
+            if cone is not None and abs(d.spot_size - math.pi) < 1e-4 and d.spot_blend < 1e-4:
+                item["spot_angle"], item["spot_blend"] = math.degrees(cone[0]), cone[1]
+                if abs(d.energy - d.get("rs_ies_energy", 0.0)) < 1e-4 * max(1.0, d.energy):
+                    item["energy"] = cone[2]
         if d.type == "AREA":
             item["shape"] = d.shape.lower()
             item["size"] = d.size

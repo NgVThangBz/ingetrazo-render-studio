@@ -11,6 +11,11 @@ Where they live
   data, ``group.ext["render_studio"]["lights"]``, in the group's own axes
   (``core.group.group_frame``). Moving, rotating or copying the object takes
   its lights along; a copy of a component carries them too.
+* **Light objects**: a component whose only purpose is its light
+  (``light_object: true`` in the same block, :mod:`light_object`): a small
+  figure in the drawing, out of the render, that IngeTrazo's own tools move,
+  turn, copy, hide and delete. Its light sits at the component's origin and
+  shines along its -Z: the placement IS the light's place and aim.
 * **The Render tab's lights** (IngeTrazo's own point lights and spots) are
   read as they are and rendered too; the editor can convert them.
 
@@ -34,7 +39,8 @@ One light
      "spread": 180.0,               # area: how wide it spreads (Cycles)
      "sun_angle": 0.53,             # sun: its disc, degrees
      "shadow": true,
-     "ies": ""}                     # an .ies profile (point/spot/area; Cycles only)
+     "ies": "",                     # an .ies profile (point/spot; Cycles only)
+     "profile": null}               # or a profile of one's own (see PROFILE; Cycles only)
 """
 from __future__ import annotations
 
@@ -51,6 +57,15 @@ UNITS = ("W", "lm")
 IES_TYPES = ("point", "spot")
 MIN_KELVIN, MAX_KELVIN = 1000, 12000
 DEFAULT_KELVIN = 2700
+
+#: A light distribution of one's own, by the figures a lamp's data sheet gives (and an .ies
+#: file holds point by point): (key, least, most, default).
+#: ``beam``: the angle inside which it keeps over half its peak intensity; ``field``: over a tenth;
+#: ``peak``: how far off its axis the strongest light goes (a "batwing"; 0: straight ahead);
+#: ``up``: the part of the light that goes backwards; ``oval``: the beam across (the light's X), as a part of the beam
+#: along (its Y, the file's C0 plane: so Cycles lays a file out).
+PROFILE = (("beam", 2.0, 170.0, 40.0), ("field", 3.0, 179.0, 70.0), ("peak", 0.0, 80.0, 0.0),
+           ("up", 0.0, 1.0, 0.0), ("oval", 0.1, 4.0, 1.0))
 
 #: Lumens per Blender watt for a white light. Blender's watts are radiant,
 #: not a bulb's electrical watts; its manual's table puts an 800 lm LED bulb
@@ -208,6 +223,8 @@ def read_ies(path) -> dict | None:
             n = int(nums[1])                    # lamp geometry, pairs, angles, factors
             nums = nums[2 + 2 * n:]
         n_lamps, lm_lamp, mult, n_v, n_h = nums[0], nums[1], nums[2], int(nums[3]), int(nums[4])
+        # the luminous opening, in metres (a negative width: a round one's diameter)
+        opening = max(abs(nums[7]), abs(nums[8])) * (0.3048 if int(nums[6]) == 1 else 1.0)
         nums = nums[13:]                        # past the 10 header numbers and the 3 ballast ones
         vert, nums = nums[:n_v], nums[n_v:]
         horiz, nums = nums[:n_h], nums[n_h:]
@@ -218,7 +235,7 @@ def read_ies(path) -> dict | None:
         return None
     flux = _ies_flux(vert, horiz, cd)
     return {"vertical": vert, "horizontal": horiz, "candela": cd,
-            "lumens": n_lamps * lm_lamp if lm_lamp > 0 else None,
+            "lumens": n_lamps * lm_lamp if lm_lamp > 0 else None, "opening": opening,
             "flux": flux, "mean_cd": flux / (4.0 * math.pi)}
 
 
@@ -248,6 +265,85 @@ def _ies_flux(vert, horiz, cd) -> float:
     if span <= 1e-9:
         return 2.0 * math.pi * rings[0]
     return tot * (2.0 * math.pi / span)
+
+
+def clean_profile(raw) -> dict | None:
+    if not isinstance(raw, dict):
+        return None
+    out = {key: round(_num(raw.get(key, default), lo, hi, default), 4) for key, lo, hi, default in PROFILE}
+    out["field"] = max(out["field"], round(out["beam"] * 1.05, 4))      # the tenth is always outside the half
+    return out
+
+
+def _lobe(angle: float, beam: float, field: float, peak: float) -> float:
+    """Relative intensity ``angle`` degrees off the axis: a half at ``beam``/2 past the peak, a tenth at ``field``/2."""
+    power = math.log(math.log(10.0) / math.log(2.0)) / math.log(field / beam)
+    return math.exp(-math.log(2.0) * (abs(angle - peak) / (beam / 2.0)) ** min(power, 60.0))
+
+
+def profile_grid(profile: dict) -> dict:
+    """The profile as :func:`read_ies` gives a file's: candelas per vertical and horizontal angle, 1000 cd at the peak."""
+    p = clean_profile(profile)
+    step = 1.0 if p["beam"] < 20.0 else 2.5
+    vert = [i * step for i in range(int(180 / step) + 1)]
+    horiz = [0.0] if abs(p["oval"] - 1.0) < 1e-3 else [15.0 * i for i in range(7)]      # to 90°: a quadrant, mirrored
+    down = []
+    for h in horiz:
+        a = math.radians(h)
+        k = 1.0 / math.hypot(math.cos(a), math.sin(a) / p["oval"])             # how wide the beam is that way
+        down.append([_lobe(v, min(p["beam"] * k, 179.0), min(p["field"] * k, 188.0), min(p["peak"] * k, 90.0)) for v in vert])
+    # the same lobe back and front, each with its part of the light
+    cd = [[1000.0 * ((1.0 - p["up"]) * f + p["up"] * b) for f, b in zip(row, reversed(row))] for row in down]
+    flux = _ies_flux(vert, horiz, cd)
+    return {"vertical": vert, "horizontal": horiz, "candela": cd, "lumens": None, "flux": flux,
+            "mean_cd": flux / (4.0 * math.pi)}
+
+
+def ies_text(grid: dict) -> str:
+    """The grid as the text of an .ies file (LM-63-2002)."""
+    def row(values):
+        return "\n".join(" ".join(f"{v:.6g}" for v in values[i:i + 12]) for i in range(0, len(values), 12))
+    vert, horiz = grid["vertical"], grid["horizontal"]
+    return "\n".join(["IESNA:LM-63-2002", "[TEST] Render Studio", "TILT=NONE",
+                      f"1 -1 1 {len(vert)} {len(horiz)} 1 2 0 0 0", "1 1 0", row(vert), row(horiz),
+                      *(row(r) for r in grid["candela"])]) + "\n"
+
+
+def profile_of(grid: dict) -> dict:
+    """The figures that come closest to a measured grid (:func:`read_ies`): to go on from a manufacturer's file."""
+    vert, horiz = grid["vertical"], grid["horizontal"]
+
+    def widths(row):
+        top = max(row) or 1.0
+        at = vert[row.index(top)]
+        at = 180.0 - at if at > 90.0 else at
+
+        def reach(part):                         # the widest angle that still has ``part`` of the peak
+            out = 0.0
+            for (v, c), (w, d) in zip(zip(vert, row), zip(vert[1:], row[1:])):
+                for angle in ([v] if c >= part * top else []) + ([w] if d >= part * top else []) + (
+                        [v + (w - v) * (part * top - c) / (d - c)] if (c - part * top) * (d - part * top) < 0 else []):
+                    out = max(out, angle if angle <= 90.0 else 180.0 - angle)
+            return out
+        half, tenth = reach(0.5), reach(0.1)
+        return at, max(2.0 * (half - at), 2.0), max(2.0 * (tenth - at), 3.0)
+    peak, beam, field = widths(grid["candela"][0])
+    across = min(range(len(horiz)), key=lambda i: abs(horiz[i] - 90.0))
+    oval = 1.0 if len(horiz) < 2 or abs(horiz[across] - 90.0) > 20.0 else widths(grid["candela"][across])[1] / beam
+    back = [[c if v > 90.0 else 0.0 for v, c in zip(vert, row)] for row in grid["candela"]]
+    up = _ies_flux(vert, horiz, back) / grid["flux"] if grid["flux"] > 0 else 0.0
+    return clean_profile({"beam": beam, "field": field, "peak": peak, "up": up if up > 0.02 else 0.0, "oval": oval})
+
+
+def distribution(light: dict) -> dict | None:
+    """The grid that shapes the light (its own profile, else its .ies file), or None: it shines as Blender's do."""
+    if light.get("type") not in IES_TYPES:
+        return None
+    if light.get("profile"):
+        grid = profile_grid(light["profile"])
+    else:
+        grid = read_ies(light["ies"]) if light.get("ies") else None
+    return grid if grid is not None and grid["mean_cd"] > 0.0 else None
 
 
 # ---- directions ---------------------------------------------------------------------
@@ -377,9 +473,12 @@ def clean_light(raw) -> dict | None:
         "sun_angle": _num(raw.get("sun_angle", d.get("sun_angle", 0.53)), 0.0, 90.0, 0.53),
         "shadow": bool(raw.get("shadow", True)),
         "ies": str(ies) if isinstance(ies, str) else "",
+        "profile": clean_profile(raw.get("profile")) if kind in IES_TYPES else None,
     }
     if shape == "square" or shape == "disk":
         out["size_y"] = out["size"]
+    if out["profile"] and kind == "spot":
+        out["profile"]["up"] = 0.0                  # (nothing leaves a Blender spot backwards)
     b = raw.get("blender")
     if isinstance(b, dict) and isinstance(b.get("blend"), str) and b["blend"] and isinstance(b.get("object"), str):
         # A light edited in Blender (a proxy): the light as Blender has it, kept whole (its nodes too). The fields
@@ -474,6 +573,43 @@ def group_lights(group) -> list:
     ext = getattr(group, "ext", None) or {}
     block = ext.get(KEY) if isinstance(ext, dict) else None
     return clean_lights((block or {}).get("lights")) if isinstance(block, dict) else []
+
+
+def is_light_object(group) -> bool:
+    """A component that is a light and nothing else (see the top of this file)."""
+    ext = getattr(group, "ext", None) or {}
+    block = ext.get(KEY) if isinstance(ext, dict) else None
+    return isinstance(block, dict) and bool(block.get("light_object"))
+
+
+def _length(v) -> float:
+    return math.sqrt(sum(c * c for c in v))
+
+
+def light_object_world(light: dict, frame) -> dict:
+    """A light object's light in the world: its place, aim and turn are its component's, and the Scale tool resizes a
+    panel. (A light ON an object keeps its turn when the object turns: drawings already made count on it.)"""
+    out = dict(light)
+    frame = frame or [[1.0, 0, 0, 0], [0, 1.0, 0, 0], [0, 0, 1.0, 0], [0, 0, 0, 1.0]]
+    x, y, z = ([frame[r][c] for r in range(3)] for c in range(3))
+    out["pos"] = [round(frame[r][3], 5) + 0.0 for r in range(3)]
+    out["dir"] = [round(c, 6) + 0.0 for c in _unit([-c for c in z])]
+    bx, by, _bz = light_basis(out["dir"], 0.0)
+    if _length(x) > 1e-9:
+        spin = math.degrees(math.atan2(sum(a * b for a, b in zip(x, by)), sum(a * b for a, b in zip(x, bx))))
+        out["spin"] = round(spin, 3) + 0.0
+    if light["type"] == "area":
+        out["size"] = round(light["size"] * _length(x), 5)
+        out["size_y"] = round(light["size_y"] * _length(y), 5)
+        if abs(out["size"] - out["size_y"]) > 1e-4:          # squeezed one way: no longer a square, nor a disc
+            out["shape"] = {"square": "rectangle", "disk": "ellipse"}.get(out["shape"], out["shape"])
+    return out
+
+
+def light_object_frame(light: dict) -> list:
+    """The placement (4×4 rows, no scale) that puts a light object's component where the world ``light`` is."""
+    x, y, z = light_basis(light["dir"], light.get("spin", 0.0))
+    return [[x[r], y[r], z[r], float(light["pos"][r])] for r in range(3)] + [[0.0, 0.0, 0.0, 1.0]]
 
 
 def to_world(light: dict, frame) -> dict:
@@ -621,7 +757,8 @@ def all_lights(scene) -> list:
     """Every light, in the world: ``[{"key", "source", "light", "world", "group"}]``.
 
     ``key``: ``("free", id)``, ``("object", path, id)`` or ``("tab", index)`` —
-    what the editor and the viewport name a light by.
+    what the editor and the viewport name a light by. ``source``: "free",
+    "own" (a light object), "object" (a light on an object) or "tab".
 
     Remembered for the model's ``content_version`` (the selection and the
     camera do not change it): the walk below visits every placement of the
@@ -650,11 +787,22 @@ def _all_lights(scene) -> list:
     for lt in free_lights(getattr(scene, "plugin_data", None)):
         out.append({"key": ("free", lt["id"]), "source": "free", "light": lt, "world": lt, "group": None})
     for group, path, frame, lt in iter_object_lights(scene):
-        out.append({"key": ("object", path, lt["id"]), "source": "object", "light": lt,
-                    "world": to_world(lt, frame), "group": group})
+        own = is_light_object(group)
+        out.append({"key": ("object", path, lt["id"]), "source": "own" if own else "object", "light": lt,
+                    "world": light_object_world(lt, frame) if own else to_world(lt, frame), "group": group})
     for i, lt in enumerate(render_tab_lights(scene)):
         out.append({"key": ("tab", i), "source": "tab", "light": lt, "world": lt, "group": None})
     return out
+
+
+def own_id(entry) -> str:
+    """A light of Render Studio's own by a name no copy shares: every copy of a component has its light's id."""
+    return entry["light"]["id"] if entry["source"] == "free" else f"{entry['light']['id'][:12]}@{entry['key'][1][-1]}"[:32]
+
+
+def own_lights(scene) -> dict:
+    """:func:`own_id` → entry of the lights that are Render Studio's own: the free ones and the light objects."""
+    return {own_id(e): e for e in all_lights(scene) if e["source"] in ("free", "own")}
 
 
 def job_block(scene) -> list:
@@ -668,16 +816,26 @@ def job_block(scene) -> list:
             continue
         lt["energy"] = blender_watts(lt)
         lt["basis"] = [list(a) for a in light_basis(lt["dir"], lt["spin"])]
-        prof = read_ies(lt["ies"]) if lt["ies"] and lt["type"] in IES_TYPES else None
-        if prof is None or prof["mean_cd"] <= 0.0:
-            lt["ies"] = ""
-        else:
+        own, lt_file = lt.pop("profile", None), lt["ies"]
+        grid = distribution(dict(lt, profile=own))
+        lt["ies"] = ""
+        if grid is not None:
             # The profile spreads the light itself: a spot's lumens are not
             # gathered into its cone then.
-            if lt["type"] == "spot" and lt["unit"] == "lm":
-                lt["energy"] = lt["power"] / LM_PER_W
-            lt["ies_scale"] = 1.0 / (CYCLES_IES_PER_CD * prof["mean_cd"])
-        lt["source"] = entry["source"]
+            lt["ies_scale"] = 1.0 / (CYCLES_IES_PER_CD * grid["mean_cd"])
+            if own:
+                lt["ies_text"] = ies_text(grid)     # (written by the job itself: no file to lose)
+                if lt["type"] == "spot":            # Cycles: no cone, the profile alone; EEVEE keeps the cone
+                    lt["energy_ies"] = lumens(lt) / LM_PER_W
+            else:
+                if lt["type"] == "spot" and lt["unit"] == "lm":
+                    lt["energy"] = lt["power"] / LM_PER_W
+                lt["ies"] = lt_file
+        lt["source"] = "free" if entry["source"] == "own" else entry["source"]
+        if entry["source"] == "own":
+            lt["id"] = own_id(entry)
+            if lt.get("blender"):
+                lt["turns"] = True                  # (a Blender light kept whole: it turns with its object)
         out.append(lt)
     return out
 
@@ -723,7 +881,17 @@ def gizmo_lines(light: dict) -> list:
 
     kind = light["type"]
     out = []
-    if kind == "spot":
+    if kind in IES_TYPES and light.get("profile"):        # its own profile: the beam, as wide each way as it is
+        prof = light["profile"]
+        half = math.radians(min(85.0, prof["peak"] + prof["beam"] / 2.0))
+        ry = math.tan(half)
+        rx = math.tan(min(math.radians(85.0), half * prof["oval"]))
+        length = min(0.8, 1.4 / max(rx, ry))
+        ring = [at(rx * length * math.cos(2 * math.pi * i / 24), ry * length * math.sin(2 * math.pi * i / 24), length)
+                for i in range(24)]
+        out.append((ring, True))
+        out.extend(([list(p), ring[i]], False) for i in (0, 6, 12, 18))
+    elif kind == "spot":
         half = math.radians(min(170.0, light.get("spot_angle", 60.0))) / 2.0
         length = 0.8 if half < math.radians(60) else 0.8 * math.cos(half) / math.cos(math.radians(60))
         r = length * math.tan(half)

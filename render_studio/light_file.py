@@ -6,8 +6,8 @@ It is to a light what IngeTrazo's ``.igmat`` is to a material, one file with all
     light.json      {"format": 1, "name": "…", "light": {…, "ies": "profiles/<file>"}}
     profiles/       the light's photometric profile (.ies), as it is
 
-with no place in the light (``id``, ``pos``, ``on``): it gets them where it is put. The Library's own files (``.rslight``:
-the JSON by itself, its profile beside it) are read too."""
+with no place in the light (``id``, ``pos``, ``on``): it gets them where it is put. The Library keeps the same
+file; the ``.rslight`` of before (the JSON by itself, its profile beside it) is still read."""
 from __future__ import annotations
 
 import hashlib
@@ -19,9 +19,9 @@ from pathlib import Path
 from . import lights as L
 
 SUFFIX = ".iglight"
-LIBRARY_SUFFIX = ".rslight"
+OLD_SUFFIX = ".rslight"
 FORMAT = 1                                       # the newest this version reads
-_LIBRARY_FORMAT = "render-studio-light"
+_OLD_FORMAT = "render-studio-light"
 _DOC = "light.json"
 _PROFILES = "profiles/"
 _PLACE = ("id", "pos", "on")                     # what a light in a drawing has and one in a file has not
@@ -60,7 +60,7 @@ def read(path) -> dict | None:
         if zipfile.is_zipfile(path):
             with zipfile.ZipFile(path) as zf:
                 return _read_zip(zf, path)
-        return _read_library(path)
+        return _read_old(path)
     except (OSError, ValueError, KeyError, RuntimeError, NotImplementedError, zipfile.BadZipFile):
         return None
 
@@ -80,11 +80,11 @@ def _read_zip(zf, path: Path) -> dict | None:
     return L.clean_light(light)
 
 
-def _read_library(path: Path) -> dict | None:
+def _read_old(path: Path) -> dict | None:
     if path.stat().st_size > _MAX:
         return None
     data = json.loads(path.read_text(encoding="utf-8"))
-    light = _light(data, path) if isinstance(data, dict) and data.get("format") == _LIBRARY_FORMAT else None
+    light = _light(data, path) if isinstance(data, dict) and data.get("format") == _OLD_FORMAT else None
     if light is None:
         return None
     ies = str(light.get("ies") or "")

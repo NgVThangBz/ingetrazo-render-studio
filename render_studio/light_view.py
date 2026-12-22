@@ -5,7 +5,9 @@
   the outline of an area light and the way it faces, a sun's incoming rays.
   Its colour is the light's, grey when it is off; the one chosen in the
   Lights tab is ringed and named.
-* The Select tool picks them (``add_pickable``) and Supr deletes them.
+* The Select tool picks them (``add_pickable``) and Supr deletes them. A light that is an object of the
+  drawing (:mod:`light_object`) has its own figure there: only its beam is drawn over it, and the tools
+  work on the object itself (a click near its place selects it, however small it looks).
 * A one-click tool places, moves or aims a light: it gives the snapped point,
   the face under it (its normal, turned toward the camera) and the object
   that face belongs to.
@@ -80,6 +82,11 @@ def draw(tab, viewport, painter) -> None:
         if marker is None:
             continue
         c = QPointF(*marker)
+        if e["source"] == "own":
+            if e["key"] == chosen:
+                painter.setPen(QPen(QColor(20, 20, 20)))
+                painter.drawText(QPointF(c.x() + 16, c.y() - 10), _label(lt, n))
+            continue
         painter.setPen(QPen(QColor(40, 40, 40), 1.2))
         painter.setBrush(tint)
         kind = lt["type"]
@@ -128,8 +135,14 @@ def pick(tab, viewport, px: float, py: float):
             continue
         d = math.hypot(p[0] - px, p[1] - py)
         if d <= best_d:
-            best, best_d = e["key"], d
-    return best
+            best, best_d = e, d
+    if best is None:
+        return None
+    if best["source"] == "own":
+        from PySide6.QtGui import QGuiApplication
+        if QGuiApplication.keyboardModifiers() & (Qt.ShiftModifier | Qt.ControlModifier):
+            return None                             # adding to the selection: IngeTrazo picks it, as any object
+    return best["key"]
 
 
 def face_under(viewport, x: float, y: float):

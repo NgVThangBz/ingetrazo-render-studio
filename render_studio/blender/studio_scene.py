@@ -3703,9 +3703,13 @@ def measure_exposure(scene, target=0.2, bias=0.0, fraction=25, samples=8, white=
 BLENDER_LIGHT = {"point": "POINT", "spot": "SPOT", "area": "AREA", "sun": "SUN"}
 
 
-def _ies_nodes(data, path, scale=1.0):
+#: The name of the profile's node: a light with this one and nothing else done to it is still Render Studio's.
+IES_NODE = "Render Studio IES"
+
+
+def _ies_nodes(data, path, scale=1.0, text=None):
     """An IES profile on a light (Cycles reads it; EEVEE ignores light nodes):
-    the profile's shape drives the light's emission strength."""
+    the profile's shape drives the light's emission strength. ``text``: the profile itself, kept in the scene."""
     data.use_nodes = True
     nt = data.node_tree
     emit = next((n for n in nt.nodes if n.type == "EMISSION"), None)
@@ -3714,8 +3718,14 @@ def _ies_nodes(data, path, scale=1.0):
         out = next((n for n in nt.nodes if n.type == "OUTPUT_LIGHT"), None) or nt.nodes.new("ShaderNodeOutputLight")
         nt.links.new(emit.outputs[0], out.inputs[0])
     ies = nt.nodes.new("ShaderNodeTexIES")
-    ies.mode = "EXTERNAL"
-    ies.filepath = path
+    ies.name = IES_NODE
+    if text:
+        ies.mode = "INTERNAL"
+        ies.ies = bpy.data.texts.new(data.name + ".ies")
+        ies.ies.write(text)
+    else:
+        ies.mode = "EXTERNAL"
+        ies.filepath = path
     ies.inputs["Strength"].default_value = float(scale)
     nt.links.new(ies.outputs[0], emit.inputs["Strength"])
     return ies
@@ -3741,9 +3751,25 @@ def _blender_light(lt, col, name):
     pos = lt.get("pos")
     if pos and obj.parent is None:
         obj.location = Vector(pos)
+        if lt.get("turns") and lt.get("basis"):          # an object of the drawing: turned there too
+            from mathutils import Matrix
+            obj.matrix_world = Matrix.Translation(Vector(pos)) @ Matrix(lt["basis"]).transposed().to_4x4()
     obj.hide_render = False
     say("blender light", name, obj.data.type)
     return obj
+
+
+def spots_for_engine(scene, *_a):
+    """A spot with a profile of its own: with Cycles the profile alone shapes it (Blender's cone opened all the way);
+    EEVEE, which reads no profile, keeps the cone. Set before each render, for the engine it is made with."""
+    cycles = scene.render.engine == "CYCLES"
+    for data in bpy.data.lights:
+        cone = data.get("rs_cone")
+        if cone is None or data.type != "SPOT":
+            continue
+        want = (math.pi, 0.0, float(data["rs_ies_energy"])) if cycles else tuple(float(c) for c in cone)
+        if any(abs(a - b) > 1e-5 * max(1.0, abs(b)) for a, b in zip((data.spot_size, data.spot_blend, data.energy), want)):
+            data.spot_size, data.spot_blend, data.energy = want
 
 
 def add_studio_lights(scene, lights):
@@ -3782,9 +3808,12 @@ def add_studio_lights(scene, lights):
                 data.spread = math.radians(float(lt.get("spread", 180.0)))
         elif kind == "SUN":
             data.angle = math.radians(float(lt.get("sun_angle", 0.53)))
-        if lt.get("ies") and kind != "SUN":
+        if (lt.get("ies") or lt.get("ies_text")) and kind != "SUN":
             try:
-                _ies_nodes(data, lt["ies"], lt.get("ies_scale", 1.0))
+                _ies_nodes(data, lt["ies"], lt.get("ies_scale", 1.0), lt.get("ies_text"))
+                if kind == "SPOT" and "energy_ies" in lt:
+                    data["rs_cone"] = [data.spot_size, data.spot_blend, data.energy]
+                    data["rs_ies_energy"] = float(lt["energy_ies"])
             except Exception as exc:  # noqa: BLE001 - the light stays, without its profile
                 say("ies failed", os.path.basename(lt["ies"]), exc)
         obj = bpy.data.objects.new(name, data)
@@ -3809,6 +3838,10 @@ def add_studio_lights(scene, lights):
                 d = Vector((0.0, 0.0, -1.0))
             obj.rotation_euler = d.normalized().to_track_quat("-Z", "Y").to_euler()
         made.append(obj)
+    if any(o.data.get("rs_cone") for o in made):
+        spots_for_engine(scene)
+        if spots_for_engine not in bpy.app.handlers.render_pre:   # the scene is built before its engine is chosen, and the
+            bpy.app.handlers.render_pre.append(spots_for_engine)  # live one renders with either
     if lights:
         kinds = {}
         for lt in lights:
@@ -4768,6 +4801,8 @@ def replace_studio_lights(scene, lights):
             bpy.data.objects.remove(obj, do_unlink=True)
             if data is not None and data.users == 0:
                 bpy.data.lights.remove(data)
+        for text in [t for t in bpy.data.texts if t.name.endswith(".ies") and t.users == 0]:
+            bpy.data.texts.remove(text)
         bpy.data.collections.remove(col)
     return add_studio_lights(scene, lights)
 

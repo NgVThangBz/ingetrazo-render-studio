@@ -449,22 +449,24 @@ def write_studio_job(scene, camera, work: Path, preset_key: str, sliders: dict, 
         except Exception:  # noqa: BLE001 - never stops a video: they stand still
             _log.exception("walkers not read")
     # The ground is sized and set at the model's foot with the proxies in it.
-    ground_block = rb.ground_dict(scene) if (ground and out_of_file) else None
+    try:
+        symbols = studio_lights.symbols_out_of_render(scene)   # the figures of the lights: in the drawing only
+    except Exception:  # noqa: BLE001 - never stops a render: the symbols, as drawn
+        _log.exception("light symbols not read")
+        symbols = []
+    with proxies.left_out(symbols):
+        ground_block = rb.ground_dict(scene) if (ground and out_of_file) else None
     if ground_shadow and not ground:
         # No ground is made, but the model still throws its shadow on the floor: an invisible plane
         # at the model's foot that only shows shadows (Blender's shadow catcher).
         try:
-            gd = rb.ground_dict(scene)
+            with proxies.left_out(symbols):
+                gd = rb.ground_dict(scene)
         except Exception:  # noqa: BLE001 - never stops a render: no shadow plane
             _log.exception("shadow ground not sized")
             gd = None
         if gd:
             block["shadow_catcher"] = {"z": gd["z"], "size": gd["size"]}
-    try:
-        symbols = studio_lights.symbols_out_of_render(scene)   # an imported light's component
-    except Exception:  # noqa: BLE001 - never stops a render: the symbols, as drawn
-        _log.exception("light symbols not read")
-        symbols = []
     shared = _shared_copies(scene, keep=live, delta=None if reuse_model else delta)
     total = 0
     if progress is not None and not reuse_model:
@@ -1134,6 +1136,7 @@ class StudioPanel(QWidget):
         self.library_link = LibraryLink(self)         # what the Library asks of Render Studio (library_link.py)
         self.lights_window = LightEditor(self.lights_tab, self)
         self.lights_tab.find_blender = self.blender_or_none
+        self.lights_tab.final_engine = self.final_engine
         self.lights_tab.edit_scene = lambda: self.open_in_blender(lights=True)      # the whole model in the Blender
         translate_on_show(self.lights_window)
         from .sun_panel import SunTab

@@ -93,7 +93,7 @@ import json, zipfile
 (folder / "old.rslight").write_text(json.dumps({"format": "render-studio-light", "version": 1, "name": "Old",
                                                 "light": {"type": "spot", "power": 55, "ies": "beam.ies"}}))
 old = light_file.read(folder / "old.rslight")
-ok(old["name"] == "Old" and old["power"] == 55 and Path(old["ies"]) == folder / "beam.ies", "the Library's .rslight still opens")
+ok(old["name"] == "Old" and old["power"] == 55 and Path(old["ies"]) == folder / "beam.ies", "an .rslight of before still opens")
 (folder / "bad.iglight").write_text("{}")
 with zipfile.ZipFile(folder / "zip.iglight", "w") as zf: zf.writestr("x.txt", "x")
 with zipfile.ZipFile(folder / "new.iglight", "w") as zf: zf.writestr("light.json", json.dumps({"format": 99, "light": {"type": "spot"}}))
@@ -117,7 +117,8 @@ win.resize(820, 900); qa.processEvents(); ok(abs(tab.split.pane.height() - 300) 
 
 # the list's right click
 menu = tab.list_menu(); texts = [a.text() for a in menu.actions() if a.text()]
-ok(texts == ["Switched on", "Move…", "Aim…", "Rename…", "Duplicate", "Save to the Library", "Save to disk…", "Put on selected object",
+ok(texts == ["Switched on", "Move…", "Aim…", "Rename…", "Duplicate", "Save to the Library", "Save to disk…",
+             "Make it an object of the drawing", "Put on selected object",
              "Free it", "Delete"], f"the right click has the quick tools ({texts})")
 act = {a.text(): a for a in menu.actions()}
 ok(act["Move…"].isEnabled() and not act["Put on selected object"].isEnabled() and not act["Free it"].isEnabled(), "…only what can be done")
