@@ -2,8 +2,19 @@
 
 The newest first. Versions before 0.29.0 are told in the git history and in the release notes on GitHub.
 
-## Unreleased
+## 0.38.0
 
+- **The Library beside Materials and Lights:** a button opens Render Studio Library, which keeps your lights and materials for any drawing. Its
+  **Lights** tab needs this version of Render Studio.
+- **EEVEE outdoors:** it measures the light that bounces around the model, so what the sun does not reach is no longer lit as if nothing stood
+  in between; the edge of the sun's shadow is soft. The **live view** follows the camera several times faster and, at rest, has the final picture's light.
+  With Cycles, the live lawn moves faster too.
+- **People walking** in a video: the walking people of the Library go straight on, the way they face. *People walking*, on the video page, turns it off.
+- **Woven threads** as a relief, with the thread's true size, and the ready-made **Natural fabric (linen, cotton)**. The *Fabric* of before looks like
+  velvet, and now says so.
+- **A scale of colours** on the sliders that change colour.
+- **Materials' right-click menu:** **Replace with ▸** another material or a file, in the whole drawing and in one undo step; where each material is used; and
+  merging the copies of one.
 - **Load… opens Blender files** (`.blend`) in the material editor, and so does *Replace with ▸ a file*. With several materials it asks which.
   Each is kept whole, as one edited in Blender: the render uses its nodes as they are, the editor shows the same notice, and «Edit in
   Blender…» opens it. Its pictures travel inside the drawing; when a material weighs more than 8 MB they are reduced to 2048 pixels, and it says
@@ -57,6 +68,9 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
   and focal point («60% · f/0.69»); it changes with the angle of view, the focal point and the picture's shape. With *Aperture (f-stop)* set
   (Expert) the slider says that f-number and is greyed, since the amount does nothing then. At the distances of a building the f-numbers are
   often below f/1, which no real lens has: that is why the amount, not the f-number, is the main control.
+
+- The ready-made materials, waters and skies have their names in the 20 languages too (they were in English outside Catalan and Spanish). All the
+  new texts are in the 20 languages: automatic translations, not reviewed by native speakers.
 
 ## 0.37.0
 

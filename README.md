@@ -10,7 +10,7 @@ developed: new versions are published here and in the extension catalog before t
 
 ![Render Studio in IngeTrazo: the panel and the live preview](docs/render_studio_cataleg.png)
 
-*Version 0.37.0. What changed in each version: [CHANGELOG.md](CHANGELOG.md). Technical details:
+*Version 0.38.0. What changed in each version: [CHANGELOG.md](CHANGELOG.md). Technical details:
 [docs/REFERENCE.md](docs/REFERENCE.md).*
 
 **Contents:** [Getting started](#getting-started) · [The panel](#the-panel) · [Preview window](#preview-window-and-live-view) ·
@@ -249,7 +249,7 @@ The newest versions of all of them, before the official catalog reviews them, ar
 
 - **IngeTrazo 0.6.5 or later** already has Render Studio as its *Render*. To get a newer version, install it from
   **Extensions ▸ Manage extensions…**.
-- **By hand**: each version is in `releases/` and tagged (`v0.37.0` → `releases/render_studio-0.37.0.zip`). Unpack the
+- **By hand**: each version is in `releases/` and tagged (`v0.38.0` → `releases/render_studio-0.38.0.zip`). Unpack the
   `render_studio` folder into IngeTrazo's plugins folder (`%APPDATA%\IngeTrazo\plugins` on Windows) and restart.
 - It needs Extension API 2 (IngeTrazo 0.6.2.1 or later) and Blender 4.2 or later. A few features need a newer
   IngeTrazo: section boxes and `.igmat` files 0.6.3; settings per scene and *Same background as the style* 0.6.5. In an

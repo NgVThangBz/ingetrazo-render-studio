@@ -36,7 +36,8 @@ DEFAULT_WAVES = 0.5
 
 def water_body_label(key: str, lang: str = "en") -> str:
     names = WATER_BODIES[key][0]
-    return names.get(lang) or names["en"]
+    from . import i18n
+    return names.get(lang) or i18n.catalog(lang).get(names["en"], names["en"])
 
 
 #: What choosing the type gives to start with (0 = opaque): see-through, not a solid slab.
@@ -317,7 +318,8 @@ def with_detected(scene, specs: dict | None) -> dict:
 
 def preset_label(key: str, lang: str = "en") -> str:
     names = PRESETS[key][0]
-    return names.get(lang) or names["en"]
+    from . import i18n
+    return names.get(lang) or i18n.catalog(lang).get(names["en"], names["en"])
 
 
 def export_name(name: str) -> str:

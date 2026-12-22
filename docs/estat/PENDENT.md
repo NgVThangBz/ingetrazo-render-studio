@@ -1,24 +1,24 @@
 # Estat i feina pendent (totes les extensions)
 
-Actualitzat el 21-12-2026 (Render Studio 0.37.0 publicada el 20-12-2026; algunes seccions de més avall són d'abans i cal comprovar-les al codi). Aquest és el document **mestre**; si tanqueu o obriu alguna cosa, poseu-ho aquí al dia.
+Actualitzat el 22-12-2026 (Render Studio 0.38.0 i Biblioteca 0.10.0 publicades el 22-12-2026; algunes seccions de més avall són d'abans i cal comprovar-les al codi). Aquest és el document **mestre**; si tanqueu o obriu alguna cosa, poseu-ho aquí al dia.
 
 ## Les extensions
 
 | Extensió | Carpeta | Repositori | Versió publicada |
 |---|---|---|---|
-| Render Studio | `render_studio/` | `moominot/ingetrazo-render-studio` | 0.37.0 (20-12-2026) |
+| Render Studio | `render_studio/` | `moominot/ingetrazo-render-studio` | 0.38.0 (22-12-2026) |
 | Render Studio 360 Tour | `visita_virtual/` | `moominot/ingetrazo-render-studio-tour` | 0.5.0 |
-| Render Studio Library | `asset_manager/` | `moominot/ingetrazo-skp-dc-import` | 0.9.0 (20-12-2026) |
+| Render Studio Library | `asset_manager/` | `moominot/ingetrazo-skp-dc-import` | 0.10.0 (22-12-2026) |
 | Components dinàmics | `dc_tools/` | el mateix | 0.3.9 |
-| Fitxers .skp | `skp_dc_import/` | el mateix | 0.8.1 |
+| Fitxers .skp | `skp_dc_import/` | el mateix | 0.9.0 |
 
 Als dos repositoris, `main` és la branca bona.
 
-## Enllaç amb la Biblioteca (a `main`, sense publicar)
+## Enllaç amb la Biblioteca (publicat a la 0.38.0)
 
-El botó **Biblioteca** al costat de Materials i Llums, i desar-hi llums i materials (`library_link.py`). La pestanya Llums de la Biblioteca 0.9.0 el necessita: funcionarà quan es publiqui una versió de Render Studio posterior a la 0.37.0.
+El botó **Biblioteca** al costat de Materials i Llums, i desar-hi llums i materials (`library_link.py`). La pestanya Llums de la Biblioteca el necessita (Render Studio 0.38.0 o posterior).
 
-## Llums com a objectes i forma IES (en una PR, sense publicar)
+## Llums com a objectes i forma IES (publicat a la 0.38.0)
 
 Cada llum nova és un component del dibuix (`light_object.py`) i la forma IES es pot definir a Expert (`profile`, només Cycles). Pendent:
 

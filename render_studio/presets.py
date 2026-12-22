@@ -69,7 +69,8 @@ ORDER = ("clear", "overcast", "golden_hour", "night", "interior")
 
 def label(key: str, lang: str = "en") -> str:
     names = PRESETS[key][0]
-    return names.get(lang) or names["en"]
+    from . import i18n
+    return names.get(lang) or i18n.catalog(lang).get(names["en"], names["en"])
 
 
 def studio(key: str) -> tuple:
