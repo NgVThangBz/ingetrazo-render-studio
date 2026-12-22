@@ -2858,9 +2858,9 @@ def apply_texture_sets(matched, specs):
     explicit choices stay: a roughness or metal map picked there wins, its
     Roughness slider scales the set's roughness (0.5 leaves it as it is), its
     Metal slider is a floor under the set's metalness; glass and water take
-    only the normal map. A source «none» leaves the set's map out; the opacity
-    relief of the set also gives way to an image file chosen in the editor; the opacity
-    map of a solid surface (``opacity_unused``) goes on only with «set»."""
+    only the normal map. A source «none» leaves the set's map out, and
+    an image file chosen for the relief replaces the set's. The opacity map of a
+    solid surface (``opacity_unused``) goes on only with «set»."""
     done = []
     for mat in _live_materials():
         ts = matched.get(mat.name)
