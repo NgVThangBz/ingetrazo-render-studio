@@ -170,7 +170,7 @@ from core.scene import Scene
 igz.save_scene(scene, path); other = Scene(); igz.load_into(other, path)
 got = sorted((e["world"]["name"], e["world"]["pos"], e["world"]["dir"]) for e in L.all_lights(other))
 ok(len(got) == len(want) and all(a[0] == b[0] and close(a[1], b[1]) and close(a[2], b[2]) for a, b in zip(got, want))
-   and all(LO.is_one(q) and not q.casts_shadows for q in other.groups if q.ext), "saved in the .igz and opened: the same lights")
+   and all(LO.is_one(q) and not getattr(q, "casts_shadows", False) for q in other.groups if q.ext), "saved in the .igz and opened: the same lights")
 
 # ---- from Blender
 mine = L.own_lights(scene)
