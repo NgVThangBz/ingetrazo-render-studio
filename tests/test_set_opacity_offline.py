@@ -100,6 +100,25 @@ ok(source("Asphalt012", "bump") is None and source("Asphalt012", "ao") is None, 
 ok(all("" in [v for v, _l in s] and (k == "bump") == ("none" in [v for v, _l in s]) for k, s in ME._SOURCES.items()),
    "every setting with a picture has a way out of it")
 
+# an image of one's own for the relief: one button, heights and normals told apart
+flat = os.path.join(folder, "my_normals.png")
+img = QImage(8, 8, QImage.Format_RGB32); img.fill(QColor(128, 128, 255)); img.save(flat)
+heights = pics["Fence003"]
+answer = [""]
+ME.QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (answer[0], ""))
+bump.own_file.click(); ed._flush()
+ok(source("Asphalt012", "bump") is None, "cancelling the dialog changes nothing")
+ok(bump.own_file.isVisibleTo(ed), "the relief offers an image file")
+answer[0] = heights
+bump.own_file.click(); ed._flush()
+own = app.data["materials"]["Asphalt012"]
+ok(own["maps"]["bump"]["source"] == "file" and own["maps"]["bump"]["path"] == heights and own["bump"] > 0, "…a grey one is heights")
+ok("normal" not in ed.set_label.text() and "displacement" not in ed.set_label.text(), "…instead of the set's relief")
+answer[0] = flat
+bump.own_file.click(); ed._flush()
+ok(source("Asphalt012", "bump") == "normal", "…a bluish one is normals")
+bump._button_chosen(0); ed._flush()
+
 ed.select("Plain")
 ok(not ao.isVisibleTo(ed), "no ambient occlusion without a set")
 ok(texts() == ["No map", "Picture (B/W)", "Image file…"], f"a material with no set: as before ({texts()})")

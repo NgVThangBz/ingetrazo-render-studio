@@ -140,6 +140,17 @@ def map_preview(path, invert=False, contrast=0.0, normal=False, size=44, channel
     return QPixmap.fromImage(img)
 
 
+def looks_like_normals(path) -> bool:
+    """Whether an image is a normal map by its colours: mostly the light blue of a flat surface."""
+    img = QImage(str(path))
+    if img.isNull():
+        return False
+    img = img.scaled(16, 16, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+    px = [img.pixelColor(x, y) for y in range(img.height()) for x in range(img.width())]
+    r, g, b = (sum(getattr(c, k)() for c in px) / len(px) for k in ("redF", "greenF", "blueF"))
+    return b > 0.7 and abs(r - 0.5) < 0.15 and abs(g - 0.5) < 0.15
+
+
 #: The little cube drawn by the editor is not what the render shows, so it is not in the window. When there is a
 #: way of drawing the material as it renders, it goes back, centred above the name.
 SHOW_PREVIEW = False
@@ -177,8 +188,12 @@ class MapRow(QWidget):
             self.buttons.activated.connect(self._button_chosen)
             tips = dict(_SOURCES[key])
             for v, _words, _icon in _RELIEF_BUTTONS:
-                self.buttons.button(v).setToolTip(tr(tips[v]))
+                self.buttons.button(v).setToolTip(tr("The material's picture") if v == "picture" else tr(tips[v]))
             outer.addWidget(self.buttons)
+            self.own_file = MV.tool_button("Image file…", "folder", "Choose an image of your own for the relief: a height map "
+                                           "(white is high, black is low) or a normal map, told apart by its colours.")
+            self.own_file.clicked.connect(self._own_file)
+            outer.addWidget(self.own_file)
         self.where = QLabel("")                       # (the relief: where its map comes from)
         self.where.setStyleSheet("color: gray")
         self.where.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
@@ -291,15 +306,27 @@ class MapRow(QWidget):
         src = self.source.currentData()
         return bool(self.set_path) and (src == "set" or (not src and not self.set_unused))
 
+    def _ask_file(self) -> str:
+        """An image file from the person, or "" when they cancel; the folder is remembered."""
+        st = QSettings()
+        start = self.path or str(st.value(_SETTINGS + "map_dir", "") or "")
+        path, _f = QFileDialog.getOpenFileName(self, tr("Map image"), start, MAP_FILTER)
+        if path:
+            st.setValue(_SETTINGS + "map_dir", str(Path(path).parent))
+        return path
+
+    def _own_file(self):
+        """The relief from an image of the person's own: heights, or normals when it looks like them."""
+        path = self._ask_file()
+        if path:
+            self.set_file(path, "normal" if looks_like_normals(path) else "file")
+
     def _source_chosen(self, _i):
         src = self.source.currentData()
         if src in ("file", "normal"):
-            st = QSettings()
-            start = self.path or str(st.value(_SETTINGS + "map_dir", "") or "")
-            path, _f = QFileDialog.getOpenFileName(self, tr("Map image"), start, MAP_FILTER)
+            path = self._ask_file()
             if path:
                 self.path = path
-                st.setValue(_SETTINGS + "map_dir", str(Path(path).parent))
             elif not self.path:
                 self.source.setCurrentIndex(0)
         self._changed()
@@ -1041,7 +1068,10 @@ class MaterialEditor(QDialog):
         chosen = {key: self.maps[row].source.currentData() for key, row in rows.items()}
         if ts.get("opacity_unused") and not chosen["opacity"]:
             chosen["opacity"] = "none"
-        found = [label for key, label in names if ts.get(key) and chosen.get(key) != "none"]
+        # (the set's relief stays under a grain, a weave or the picture's own)
+        used = {key: src in (("", "set") if rows[key] != "bump" else ("", "grain", "weave", "picture"))
+                for key, src in chosen.items()}
+        found = [label for key, label in names if ts.get(key) and used.get(key, True)]
         self.set_label.setText(tr("Texture set: {maps}. The render uses these maps.", maps=", ".join(found))
                                if found else "")
         self.set_label.setVisible(bool(found))

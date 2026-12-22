@@ -2859,6 +2859,7 @@ def apply_texture_sets(matched, specs):
     Roughness slider scales the set's roughness (0.5 leaves it as it is), its
     Metal slider is a floor under the set's metalness; glass and water take
     only the normal map. A source «none» leaves the set's map out; the opacity
+    relief of the set also gives way to an image file chosen in the editor; the opacity
     map of a solid surface (``opacity_unused``) goes on only with «set»."""
     done = []
     for mat in _live_materials():
@@ -2878,7 +2879,7 @@ def apply_texture_sets(matched, specs):
         chosen = spec.get("maps") or {}
         used = []
         # normal map (or displacement as relief)
-        end = None if (chosen.get("bump") or {}).get("source") == "none" else _normal_chain_end(bsdf)
+        end = None if (chosen.get("bump") or {}).get("source") in ("none", "file", "normal") else _normal_chain_end(bsdf)
         if ts.get("normal") and end is not None:
             node = _set_image(mat, pic, ts["normal"], "normal")
             if node is not None:

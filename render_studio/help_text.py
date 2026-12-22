@@ -448,7 +448,7 @@ when it downloads a set; the files it lists must be in the picture's folder);</l
 <p>A picture with none renders as before. With a set:</p>
 <ul>
 <li>The <b>normal map</b> replaces the <b>automatic</b> relief guessed from the picture; a relief source you chose
-(grain, woven threads, picture, height or normal map file) still applies, on top. A normal map drawn the other common way (its green channel inverted) is turned the right way by itself.
+(grain, woven threads, picture) still applies, on top; an <b>image file</b> of your own (heights or normals) replaces it. A normal map drawn the other common way (its green channel inverted) is turned the right way by itself.
 Without a normal map, the <b>displacement</b> map gives the relief (1 cm from black to white).</li>
 <li><b>Roughness</b>: the set's map, scaled by the slider (0.5 leaves it as it is; lower polishes it, higher roughens it).
 A roughness map you chose here wins.</li>

@@ -474,6 +474,7 @@
 "≈ {w:.3g} W in Blender": "≈ {w:.3g} W a Blender",
 "No map": "Sense mapa",
 "Picture (B/W)": "Imatge (B/N)",
+"Choose an image of your own for the relief: a height map (white is high, black is low) or a normal map, told apart by its colours.": "Tria una imatge teva per al relleu: un mapa d'alçades (el blanc és alt, el negre és baix) o un mapa de normals; es distingeixen pels colors.",
 "Image file…": "Fitxer d'imatge…",
 "Fine grain": "Gra fi",
 "Height map file…": "Fitxer de mapa d'alçades…",
