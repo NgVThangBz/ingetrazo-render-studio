@@ -1613,13 +1613,14 @@ class LightsTab(QWidget):
         self.blender_note.setText(tr("Saved {name} in {path}", name=name, path=done))
 
     @staticmethod
-    def _file_filter() -> str:
-        return f"{tr('Lights')} (*{light_file.SUFFIX})"
+    def _file_filter(*suffixes) -> str:
+        return f"{tr('Lights')} ({' '.join('*' + s for s in suffixes or (light_file.SUFFIX,))})"
 
     def load_from_file(self):
         """A saved light into this drawing: it goes where the next click says (a sun, over the model)."""
         start = str(QSettings().value(_SETTINGS + "dir", "") or Path.home())
-        path, _f = QFileDialog.getOpenFileName(self, tr("Load a light"), start, self._file_filter())
+        path, _f = QFileDialog.getOpenFileName(self, tr("Load a light"), start, self._file_filter(
+            light_file.SUFFIX, light_file.OLD_SUFFIX))
         if not path:
             return
         light = light_file.read(path)

@@ -81,15 +81,28 @@ folder = Path(tempfile.mkdtemp()); (folder / "src").mkdir()
 ok([a.text() for a in tab.save_btn.menu().actions()] == ["Save to the Library", "Save to disk…"], "Save has its two places")
 QFileDialog.getSaveFileName = staticmethod(lambda *a, **k: (str(folder / "mine"), ""))
 tab.save_to_disk()
-back = light_file.read(folder / "mine.rslight"); now = ops.entry(tab.app.scene, tab.selected_key())["world"]
+back = light_file.read(folder / "mine.iglight"); now = ops.entry(tab.app.scene, tab.selected_key())["world"]
 ok(back is not None and all(back[k] == now[k] for k in now if k not in ("id", "pos", "on", "name")), "saved to disk and read back the same")
-done = light_file.write(folder / "p.rslight", dict(now, ies=str(folder / "src" / "beam.ies")), "P")
-ok(Path(light_file.read(done)["ies"]).read_text().startswith("IESNA") and (folder / "beam.ies").read_text() == "another one",
-   "its profile goes beside it, over nobody else's")
-(folder / "bad.rslight").write_text("{}")
-ok(light_file.read(folder / "bad.rslight") is None, "a file that is not a light is refused")
+light_file.profiles_dir = lambda: folder / "kept"
+done = light_file.write(folder / "p.iglight", dict(now, ies=str(folder / "src" / "beam.ies")), "P")
+(folder / "moved").mkdir(); done = done.rename(folder / "moved" / "p.iglight"); (folder / "src" / "beam.ies").unlink()
+one, two = light_file.read(done), light_file.read(done)
+ok(Path(one["ies"]).read_text().startswith("IESNA") and one["ies"] == two["ies"] and (folder / "beam.ies").read_text() == "another one",
+   "its profile travels inside the file, and is kept once")
+import json, zipfile
+(folder / "old.rslight").write_text(json.dumps({"format": "render-studio-light", "version": 1, "name": "Old",
+                                                "light": {"type": "spot", "power": 55, "ies": "beam.ies"}}))
+old = light_file.read(folder / "old.rslight")
+ok(old["name"] == "Old" and old["power"] == 55 and Path(old["ies"]) == folder / "beam.ies", "an .rslight of before still opens")
+(folder / "bad.iglight").write_text("{}")
+with zipfile.ZipFile(folder / "zip.iglight", "w") as zf: zf.writestr("x.txt", "x")
+with zipfile.ZipFile(folder / "new.iglight", "w") as zf: zf.writestr("light.json", json.dumps({"format": 99, "light": {"type": "spot"}}))
+with zipfile.ZipFile(folder / "out.iglight", "w") as zf:
+    zf.writestr("light.json", json.dumps({"format": 1, "light": {"type": "spot", "ies": "../../x.ies"}})); zf.writestr("../../x.ies", "x")
+ok(all(light_file.read(folder / f"{n}.iglight") is None for n in ("bad", "zip", "new", "missing")), "a file that is not a light is refused")
+ok(light_file.read(folder / "out.iglight")["ies"] == "", "a profile from outside its folder is left out")
 picked = []; tab.begin_pick = lambda purpose, what=None: picked.append((purpose, what))
-QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (str(folder / "mine.rslight"), ""))
+QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (str(folder / "mine.iglight"), ""))
 tab.load_btn.click()
 ok(len(picked) == 1 and picked[0][0] == "new" and picked[0][1]["type"] == now["type"], "Load…: the next click places it")
 
