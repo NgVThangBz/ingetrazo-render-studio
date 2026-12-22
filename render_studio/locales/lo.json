@@ -681,6 +681,7 @@
 "Load material…": "ໂຫຼດວັດສະດຸ…",
 "Makes the final picture now, with the Engine, Quality and size above, without the live preview. It opens in a window with the retouch tools and Save image….": "ສ້າງຮູບສຸດທ້າຍດຽວນີ້, ດ້ວຍເອັນຈິນ, ຄຸນນະພາບ ແລະ ຂະໜາດຂ້າງເທິງ, ໂດຍບໍ່ມີຕົວຢ່າງສົດ. ມັນເປີດໃນໜ້າຕ່າງພ້ອມເຄື່ອງມືແຕ່ງຮູບ ແລະ ບັນທຶກຮູບ….",
 "Asks where to save, makes the final picture and saves it straight away, without the live preview and without retouching.": "ຖາມບ່ອນບັນທຶກ, ສ້າງຮູບສຸດທ້າຍ ແລະ ບັນທຶກທັນທີ, ໂດຍບໍ່ມີຕົວຢ່າງສົດ ແລະ ບໍ່ແຕ່ງຮູບ.",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "ລາຍການໂປດ: ຮູບນີ້ຢູ່ໃນລາຍການຂອງທຸກແບບ. ຖ້າບໍ່ມີດາວ ຈະຢູ່ສະເພາະໃນແບບທີ່ໃຊ້ມັນ.",
 "Open the picture in another program (GIMP, Krita, the system's own…) and take it back into the material when it is saved there. The original file is not touched: it is edited as a copy. In GIMP save with File ▸ Overwrite (or Export As). Each save is one undo step.": "ເປີດຮູບໃນໂປຣແກຣມອື່ນ (GIMP, Krita, ຂອງລະບົບເອງ…) ແລ້ວນຳກັບເຂົ້າວັດສະດຸເມື່ອບັນທຶກຢູ່ບ່ອນນັ້ນ. ໄຟລ໌ຕົ້ນສະບັບບໍ່ຖືກແຕະຕ້ອງ: ມັນຖືກແກ້ໄຂເປັນສຳເນົາ. ໃນ GIMP ບັນທຶກດ້ວຍ File ▸ Overwrite (ຫຼື Export As). ແຕ່ລະການບັນທຶກເປັນຂັ້ນຕອນຍົກເລີກດຽວ.",
 "Choose the program that edits pictures (GIMP and Krita are found by themselves; otherwise the system's own program for the picture is used).": "ເລືອກໂປຣແກຣມທີ່ແກ້ໄຂຮູບ (GIMP ແລະ Krita ຖືກພົບເອງ; ບໍ່ດັ່ງນັ້ນໃຊ້ໂປຣແກຣມຂອງລະບົບສຳລັບຮູບ).",
 "Opened {file} in {program}. Save it there (in GIMP: File ▸ Overwrite) and the material takes it.": "ເປີດ {file} ໃນ {program} ແລ້ວ. ບັນທຶກຢູ່ບ່ອນນັ້ນ (ໃນ GIMP: File ▸ Overwrite) ແລ້ວວັດສະດຸຈະຮັບມັນ.",
@@ -1361,6 +1362,5 @@
 "{n} painted whole": "ທາທັງຊິ້ນ {n}",
 "…and {n} more": "…ແລະອີກ {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "ສຳເນົາມີຊື່ດຽວກັນ ຍົກເວັ້ນຕົວເລກທ້າຍຊື່ («ໄມ້ໂອກ (2)», «ໄມ້ໂອກ.001») ແລະເບິ່ງຄືກັນ: ສີ, ຮູບ, ຄວາມໂປ່ງໃສ ແລະການຕັ້ງຄ່າເຣັນເດີດຽວກັນ. ສິ່ງທີ່ໃຊ້ສຳເນົາຈະໃຊ້ວັດສະດຸນີ້ແທນ ແລະສຳເນົາຈະອອກຈາກແບບ. ຍົກເລີກໄດ້ໃນຂັ້ນດຽວ",
-"1 painted whole": "ທາທັງຊິ້ນ 1",
-"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "ລາຍການໂປດ: ຮູບນີ້ຢູ່ໃນລາຍການຂອງທຸກແບບ. ຖ້າບໍ່ມີດາວ ຈະຢູ່ສະເພາະໃນແບບທີ່ໃຊ້ມັນ."
+"1 painted whole": "ທາທັງຊິ້ນ 1"
 }

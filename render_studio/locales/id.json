@@ -681,6 +681,7 @@
 "Load material…": "Muat material…",
 "Makes the final picture now, with the Engine, Quality and size above, without the live preview. It opens in a window with the retouch tools and Save image….": "Membuat gambar akhir sekarang, dengan Mesin, Kualitas, dan ukuran di atas, tanpa pratinjau langsung. Dibuka di jendela dengan alat retus dan Simpan gambar….",
 "Asks where to save, makes the final picture and saves it straight away, without the live preview and without retouching.": "Menanyakan tempat menyimpan, membuat gambar akhir dan langsung menyimpannya, tanpa pratinjau langsung dan tanpa retus.",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Favorit: gambar ini ada di daftar pada setiap gambar kerja. Tanpa bintang, hanya pada gambar kerja yang memakainya.",
 "Open the picture in another program (GIMP, Krita, the system's own…) and take it back into the material when it is saved there. The original file is not touched: it is edited as a copy. In GIMP save with File ▸ Overwrite (or Export As). Each save is one undo step.": "Buka gambar di program lain (GIMP, Krita, bawaan sistem…) dan ambil kembali ke material saat disimpan di sana. Berkas aslinya tidak disentuh: salinannya yang diedit. Di GIMP simpan dengan Berkas ▸ Timpa (atau Ekspor Sebagai). Setiap penyimpanan adalah satu langkah urungkan.",
 "Choose the program that edits pictures (GIMP and Krita are found by themselves; otherwise the system's own program for the picture is used).": "Pilih program pengedit gambar (GIMP dan Krita ditemukan otomatis; jika tidak, program bawaan sistem untuk gambar yang dipakai).",
 "Opened {file} in {program}. Save it there (in GIMP: File ▸ Overwrite) and the material takes it.": "{file} dibuka di {program}. Simpan di sana (di GIMP: Berkas ▸ Timpa) dan material mengambilnya.",
@@ -1361,6 +1362,5 @@
 "{n} painted whole": "{n} dicat utuh",
 "…and {n} more": "…dan {n} lagi",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Salinan punya nama yang sama kecuali angka di akhir («Jati (2)», «Jati.001») dan tampak sama: warna, gambar, dan transparansi yang sama serta pengaturan render yang sama. Apa pun yang memakai salinan kini memakai yang ini, dan salinan keluar dari gambar. Satu langkah urungkan.",
-"1 painted whole": "1 dicat utuh",
-"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Favorit: gambar ini ada di daftar pada setiap gambar kerja. Tanpa bintang, hanya pada gambar kerja yang memakainya."
+"1 painted whole": "1 dicat utuh"
 }

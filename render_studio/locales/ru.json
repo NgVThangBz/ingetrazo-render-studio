@@ -681,6 +681,7 @@
 "Load material…": "Загрузить материал…",
 "Makes the final picture now, with the Engine, Quality and size above, without the live preview. It opens in a window with the retouch tools and Save image….": "Сразу создаёт финальное изображение с движком, качеством и размером выше, без живого предпросмотра. Открывается в окне с инструментами ретуши и «Сохранить изображение…».",
 "Asks where to save, makes the final picture and saves it straight away, without the live preview and without retouching.": "Спрашивает, куда сохранить, создаёт финальное изображение и сразу сохраняет без живого предпросмотра и без ретуши.",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Избранное: это изображение есть в списке в каждом чертеже. Без звезды — только в чертежах, которые его используют.",
 "Open the picture in another program (GIMP, Krita, the system's own…) and take it back into the material when it is saved there. The original file is not touched: it is edited as a copy. In GIMP save with File ▸ Overwrite (or Export As). Each save is one undo step.": "Открыть изображение в другой программе (GIMP, Krita, системной…) и забрать обратно в материал после сохранения. Исходный файл не затрагивается: правится его копия. В GIMP сохраняйте через Файл ▸ Перезаписать (или Экспортировать как). Каждое сохранение — один шаг отмены.",
 "Choose the program that edits pictures (GIMP and Krita are found by themselves; otherwise the system's own program for the picture is used).": "Выберите программу для правки изображений (GIMP и Krita находятся сами; иначе используется системная программа для изображения).",
 "Opened {file} in {program}. Save it there (in GIMP: File ▸ Overwrite) and the material takes it.": "{file} открыт в {program}. Сохраните его там (в GIMP: Файл ▸ Перезаписать), и материал подхватит его.",
@@ -1361,6 +1362,5 @@
 "{n} painted whole": "Окрашено целиком: {n}",
 "…and {n} more": "…и ещё {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Копии имеют то же имя, кроме числа в конце («Дуб (2)», «Дуб.001»), и выглядят одинаково: тот же цвет, изображение, прозрачность и те же настройки рендера. Всё, что носит копию, получает этот материал, а копия удаляется из чертежа. Один шаг отмены.",
-"1 painted whole": "Окрашено целиком: 1",
-"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Избранное: это изображение есть в списке в каждом чертеже. Без звезды — только в чертежах, которые его используют."
+"1 painted whole": "Окрашено целиком: 1"
 }

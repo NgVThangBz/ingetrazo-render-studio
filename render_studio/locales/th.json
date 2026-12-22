@@ -681,6 +681,7 @@
 "Load material…": "โหลดวัสดุ…",
 "Makes the final picture now, with the Engine, Quality and size above, without the live preview. It opens in a window with the retouch tools and Save image….": "สร้างภาพสุดท้ายตอนนี้ ด้วยเอนจิน คุณภาพ และขนาดด้านบน โดยไม่มีตัวอย่างสด เปิดในหน้าต่างพร้อมเครื่องมือปรับแต่งและบันทึกภาพ…",
 "Asks where to save, makes the final picture and saves it straight away, without the live preview and without retouching.": "ถามที่บันทึก สร้างภาพสุดท้ายและบันทึกทันที โดยไม่มีตัวอย่างสดและไม่ปรับแต่ง",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "รายการโปรด: ภาพนี้อยู่ในรายการของทุกแบบ หากไม่มีดาว จะอยู่เฉพาะในแบบที่ใช้ภาพนี้",
 "Open the picture in another program (GIMP, Krita, the system's own…) and take it back into the material when it is saved there. The original file is not touched: it is edited as a copy. In GIMP save with File ▸ Overwrite (or Export As). Each save is one undo step.": "เปิดภาพในโปรแกรมอื่น (GIMP, Krita, ของระบบ…) และนำกลับเข้าวัสดุเมื่อบันทึกที่นั่น ไม่แตะไฟล์ต้นฉบับ: แก้ไขเป็นสำเนา ใน GIMP บันทึกด้วย ไฟล์ ▸ เขียนทับ (หรือส่งออกเป็น) แต่ละการบันทึกเป็นหนึ่งขั้นเลิกทำ",
 "Choose the program that edits pictures (GIMP and Krita are found by themselves; otherwise the system's own program for the picture is used).": "เลือกโปรแกรมแก้ไขภาพ (พบ GIMP และ Krita เอง มิฉะนั้นใช้โปรแกรมของระบบสำหรับภาพ)",
 "Opened {file} in {program}. Save it there (in GIMP: File ▸ Overwrite) and the material takes it.": "เปิด {file} ใน {program} แล้ว บันทึกที่นั่น (ใน GIMP: ไฟล์ ▸ เขียนทับ) แล้ววัสดุจะรับไป",
@@ -1361,6 +1362,5 @@
 "{n} painted whole": "ทาทั้งชิ้น {n}",
 "…and {n} more": "…และอีก {n}",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "สำเนามีชื่อเดียวกันยกเว้นตัวเลขท้ายชื่อ («ไม้โอ๊ค (2)», «ไม้โอ๊ค.001») และดูเหมือนกัน: สี รูปภาพ ความโปร่งใส และการตั้งค่าเรนเดอร์เดียวกัน สิ่งที่ใช้สำเนาจะใช้วัสดุนี้แทน และสำเนาจะออกจากแบบ เลิกทำได้ในขั้นเดียว",
-"1 painted whole": "ทาทั้งชิ้น 1",
-"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "รายการโปรด: ภาพนี้อยู่ในรายการของทุกแบบ หากไม่มีดาว จะอยู่เฉพาะในแบบที่ใช้ภาพนี้"
+"1 painted whole": "ทาทั้งชิ้น 1"
 }

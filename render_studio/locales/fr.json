@@ -681,6 +681,7 @@
 "Load material…": "Charger un matériau…",
 "Makes the final picture now, with the Engine, Quality and size above, without the live preview. It opens in a window with the retouch tools and Save image….": "Produit l'image finale maintenant, avec le Moteur, la Qualité et la taille ci-dessus, sans l'aperçu en direct. Elle s'ouvre dans une fenêtre avec les outils de retouche et Enregistrer l'image….",
 "Asks where to save, makes the final picture and saves it straight away, without the live preview and without retouching.": "Demande où enregistrer, produit l'image finale et l'enregistre aussitôt, sans l'aperçu en direct et sans retouche.",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Favori : cette image figure dans la liste de tous les dessins. Sans l'étoile, seulement dans les dessins qui l'utilisent.",
 "Open the picture in another program (GIMP, Krita, the system's own…) and take it back into the material when it is saved there. The original file is not touched: it is edited as a copy. In GIMP save with File ▸ Overwrite (or Export As). Each save is one undo step.": "Ouvre l'image dans un autre programme (GIMP, Krita, celui du système…) et la reprend dans le matériau une fois enregistrée là. Le fichier original n'est pas touché : il est modifié en copie. Dans GIMP, enregistrez avec Fichier ▸ Écraser (ou Exporter sous). Chaque enregistrement est une étape d'annulation.",
 "Choose the program that edits pictures (GIMP and Krita are found by themselves; otherwise the system's own program for the picture is used).": "Choisissez le programme qui modifie les images (GIMP et Krita sont trouvés automatiquement ; sinon le programme du système pour l'image est utilisé).",
 "Opened {file} in {program}. Save it there (in GIMP: File ▸ Overwrite) and the material takes it.": "{file} ouvert dans {program}. Enregistrez-le là (dans GIMP : Fichier ▸ Écraser) et le matériau le prend.",
@@ -1361,6 +1362,5 @@
 "{n} painted whole": "{n} peints en entier",
 "…and {n} more": "…et {n} de plus",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Les copies ont le même nom à un numéro final près (« Chêne (2) », « Chêne.001 ») et le même aspect : même couleur, image et transparence et mêmes réglages de rendu. Ce qui porte une copie porte désormais celui-ci, et la copie quitte le dessin. Une seule étape d'annulation.",
-"1 painted whole": "1 peint en entier",
-"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Favori : cette image figure dans la liste de tous les dessins. Sans l'étoile, seulement dans les dessins qui l'utilisent."
+"1 painted whole": "1 peint en entier"
 }

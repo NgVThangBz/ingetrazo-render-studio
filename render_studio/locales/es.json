@@ -680,6 +680,7 @@
 "Program to edit pictures": "Programa para editar imágenes",
 "Programs": "Programas",
 "All files": "Todos los archivos",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Favorito: esta imagen sale en la lista en todos los dibujos. Sin la estrella, solo en los dibujos que la usan.",
 "Pictures will be edited with {program}.": "Las imágenes se editarán con {program}.",
 "«{name}» has no picture file to edit.": "«{name}» no tiene ningún archivo de imagen para editar.",
 "Could not prepare the picture: {error}": "No se ha podido preparar la imagen: {error}",
@@ -1360,6 +1361,5 @@
 "{n} painted whole": "{n} pintados enteros",
 "…and {n} more": "…y {n} más",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Las copias tienen el mismo nombre salvo un número al final («Roble (2)», «Roble.001») y se ven igual: el mismo color, imagen y transparencia y los mismos ajustes de render. Lo que lleva una copia pasa a llevar este, y la copia sale del dibujo. Un solo paso de deshacer.",
-"1 painted whole": "1 pintado entero",
-"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Favorito: esta imagen sale en la lista en todos los dibujos. Sin la estrella, solo en los dibujos que la usan."
+"1 painted whole": "1 pintado entero"
 }

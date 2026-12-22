@@ -680,6 +680,7 @@
 "Show": "Mostra",
 "Sky of the look": "Cel de l'aspecte",
 "360° panorama": "Panorama 360°",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Preferit: aquesta imatge surt a la llista a tots els dibuixos. Sense l'estrella, només als dibuixos que la fan servir.",
 "Fixed picture": "Imatge fixa",
 "What is seen behind the model. Sky of the look: the sky the look makes. 360° panorama: a photo all round you, which also lights the model. Fixed picture: one flat picture behind it, which stays put when the view turns.": "El que es veu darrere del model. Cel de l'aspecte: el cel que fa l'aspecte. Panorama 360°: una foto tot al voltant, que també il·lumina el model. Imatge fixa: una imatge plana darrere seu, que no es mou quan gira la vista.",
 "A picture (.jpg, .png, .exr…) shown flat behind the model.": "Una imatge (.jpg, .png, .exr…) mostrada plana darrere del model.",
@@ -1360,6 +1361,5 @@
 "{n} painted whole": "{n} pintats sencers",
 "…and {n} more": "…i {n} més",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "Les còpies tenen el mateix nom llevat d'un número al final («Roure (2)», «Roure.001») i es veuen igual: el mateix color, imatge i transparència i els mateixos ajustaments de render. El que porta una còpia passa a portar aquest, i la còpia surt del dibuix. Un sol pas de desfer.",
-"1 painted whole": "1 pintat sencer",
-"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "Preferit: aquesta imatge surt a la llista a tots els dibuixos. Sense l'estrella, només als dibuixos que la fan servir."
+"1 painted whole": "1 pintat sencer"
 }

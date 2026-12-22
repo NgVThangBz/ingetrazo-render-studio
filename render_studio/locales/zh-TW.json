@@ -681,6 +681,7 @@
 "Load material…": "載入材料…",
 "Makes the final picture now, with the Engine, Quality and size above, without the live preview. It opens in a window with the retouch tools and Save image….": "立即以上方的引擎、品質與尺寸產生最終圖像，不經即時預覽。它會在帶有修飾工具與「儲存圖像…」的視窗中開啟。",
 "Asks where to save, makes the final picture and saves it straight away, without the live preview and without retouching.": "詢問儲存位置，產生最終圖像並立即儲存，不經即時預覽，也不經修飾。",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "收藏：此圖片會出現在每個圖面的清單中。沒有星號時，只出現在使用它的圖面中。",
 "Open the picture in another program (GIMP, Krita, the system's own…) and take it back into the material when it is saved there. The original file is not touched: it is edited as a copy. In GIMP save with File ▸ Overwrite (or Export As). Each save is one undo step.": "用其他程式（GIMP、Krita、系統內建程式…）開啟圖像，並在那裡儲存後帶回材料中。原始檔案不會被動到：編輯的是副本。在 GIMP 中請用「檔案 ▸ 覆寫」（或「匯出為」）儲存。每次儲存為一個復原步驟。",
 "Choose the program that edits pictures (GIMP and Krita are found by themselves; otherwise the system's own program for the picture is used).": "選擇編輯圖像的程式（GIMP 與 Krita 會自動找到；否則使用系統為該圖像指定的程式）。",
 "Opened {file} in {program}. Save it there (in GIMP: File ▸ Overwrite) and the material takes it.": "已用 {program} 開啟 {file}。請在那裡儲存（GIMP：檔案 ▸ 覆寫），材料就會採用。",
@@ -1361,6 +1362,5 @@
 "{n} painted whole": "整體塗色 {n}",
 "…and {n} more": "…另有 {n} 個",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "副本的名稱除結尾數字外相同（「橡木 (2)」、「橡木.001」），外觀也相同：相同的顏色、圖片、透明度與算圖設定。使用副本的物件改用此材質，副本從圖面移除。一步復原。",
-"1 painted whole": "整體塗色 1",
-"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "收藏：此圖片會出現在每個圖面的清單中。沒有星號時，只出現在使用它的圖面中。"
+"1 painted whole": "整體塗色 1"
 }

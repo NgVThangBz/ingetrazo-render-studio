@@ -681,6 +681,7 @@
 "Load material…": "マテリアルを読み込み…",
 "Makes the final picture now, with the Engine, Quality and size above, without the live preview. It opens in a window with the retouch tools and Save image….": "上のエンジン、品質、サイズで、ライブプレビューなしで最終画像を今すぐ生成します。レタッチツールと「画像を保存…」付きのウィンドウで開きます。",
 "Asks where to save, makes the final picture and saves it straight away, without the live preview and without retouching.": "保存先を尋ね、ライブプレビューなし・レタッチなしで最終画像を生成してすぐ保存します。",
+"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "お気に入り: この画像はすべての図面のリストに表示されます。星がない場合は、この画像を使っている図面だけに表示されます。",
 "Open the picture in another program (GIMP, Krita, the system's own…) and take it back into the material when it is saved there. The original file is not touched: it is edited as a copy. In GIMP save with File ▸ Overwrite (or Export As). Each save is one undo step.": "画像を別のプログラム(GIMP、Krita、システム標準など)で開き、そこで保存するとマテリアルに取り込みます。元のファイルには触れず、コピーを編集します。GIMP ではファイル ▸ 上書き(または名前を付けてエクスポート)で保存してください。保存ごとに元に戻す操作 1 回分になります。",
 "Choose the program that edits pictures (GIMP and Krita are found by themselves; otherwise the system's own program for the picture is used).": "画像を編集するプログラムを選択します(GIMP と Krita は自動で検出され、見つからなければ画像用のシステム標準プログラムを使います)。",
 "Opened {file} in {program}. Save it there (in GIMP: File ▸ Overwrite) and the material takes it.": "{file} を {program} で開きました。そこで保存すると(GIMP ではファイル ▸ 上書き)、マテリアルに反映されます。",
@@ -1361,6 +1362,5 @@
 "{n} painted whole": "全体塗り {n}",
 "…and {n} more": "…ほか {n} 件",
 "Copies have the same name but for a number at its end («Oak (2)», «Oak.001») and look the same: the same colour, picture and translucency and the same render settings. What wears a copy wears this one, and the copy leaves the drawing. One undo step.": "コピーとは、末尾の番号以外は同じ名前（「オーク (2)」「オーク.001」）で、見た目も同じもの：同じ色・画像・透明度、同じレンダー設定です。コピーを使っているものはこのマテリアルを使うようになり、コピーは図面から消えます。元に戻すは 1 回です。",
-"1 painted whole": "全体塗り 1",
-"Favourite: this picture is in the list in every drawing. Without the star, only in the drawings that use it.": "お気に入り: この画像はすべての図面のリストに表示されます。星がない場合は、この画像を使っている図面だけに表示されます。"
+"1 painted whole": "全体塗り 1"
 }
