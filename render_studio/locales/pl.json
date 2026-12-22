@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "Duże, miękkie plamy nieco jaśniejsze i ciemniejsze, aby duża powierzchnia nie miała jednolitego tonu.",
 "Translucency": "Prześwitywanie",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "Światło przechodzące przez cienką powierzchnię: liście, zasłony, papier, klosze.",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "Szkło opalowe lub mleczne: rozświetla się tym, co jest za nim, i to rozmywa. 0 to szkło przezroczyste; przy 100% nic przez nie nie widać.",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "Edytowany w Blenderze: render używa materiału dokładnie tak, jak go zostawiono. Jego ustawienia są tu ukryte.",
 "Choose the program…": "Wybierz program…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "Obraz otwiera się jako kopia i wraca do materiału po każdym zapisaniu (za każdym razem jeden krok cofania); oryginalny plik pozostaje nietknięty. W GIMP zapisz przez Plik ▸ Nadpisz (lub Eksportuj jako).",

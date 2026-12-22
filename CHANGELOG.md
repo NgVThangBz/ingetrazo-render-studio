@@ -2,6 +2,20 @@
 
 The newest first. Versions before 0.29.0 are told in the git history and in the release notes on GitHub.
 
+## Not published yet
+
+- **Choosing a material from the preview:** the material editor's eyedropper (**Pick**) also works with a click on the preview's picture, live or
+  finished. A right click on the picture has **Edit the material**, which opens the editor with that one chosen.
+- **Sliders of the materials and the lights windows:** a change is sent once the slider is let go, not while it moves: only its number follows the
+  hand. The same with an arrow key or a number box's arrow held down; a number typed is taken with Enter or on leaving the box.
+- **Materials with a texture set:** moving a slider no longer reads all the set's images again at each step, which made it stick.
+- A change made just before choosing another material no longer lands on that other one (transparency, size of the picture).
+- **Opal glass:** a *Glass* material has **Translucency** too, in the Expert tab. The glass lights up with what is behind it, keeps its shine, and
+  hides what is on the other side: at 100 % nothing is seen through. It is 0 until you move it, so the glass you have renders the same.
+- **Size of a material's picture:** it now reaches the faces that were moved, turned or imported too, in the model and in the render; a face
+  whose texture was scaled by hand (*Texture ▸ Position*) keeps its own. The sample is made
+  again with it, and *Properties ▸ Materials* and the material editor show the same size, whichever changes it.
+
 ## 0.38.0
 
 - **The Library beside Materials and Lights:** a button opens Render Studio Library, which keeps your lights and materials for any drawing. Its

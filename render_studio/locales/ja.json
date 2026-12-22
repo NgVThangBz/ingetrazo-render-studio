@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "少し明るい部分と暗い部分の大きく柔らかなむらで、広い面が一様な色調にならないようにします。",
 "Translucency": "透過光",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "薄い面を通り抜ける光：葉、カーテン、紙、ランプシェード。",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "オパールガラスや乳白ガラス：背後の光で明るくなり、向こう側をぼかします。0 は透明なガラス、100 % では向こうは何も見えません。",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "Blender で編集済み：レンダリングは保存したそのままのマテリアルを使います。ここでは設定を隠しています。",
 "Choose the program…": "プログラムを選択…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "画像はコピーとして開き、そこで保存するたびにマテリアルへ取り込みます（毎回、元に戻す1ステップ）。元のファイルは変更しません。GIMP では ファイル ▸ 上書き（または名前を付けてエクスポート）で保存してください。",

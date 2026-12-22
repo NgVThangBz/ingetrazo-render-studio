@@ -112,6 +112,7 @@ class LiveSession(QObject):
         self._kept_specs = None                # the materials' settings the live scene has
         self._frozen = None                    # the camera kept while Follow the camera is off
         self.frozen_camera = None              # ...as a camera object (Render and New scene use it)
+        self._asked_camera = self.shown_camera = None      # the camera of the frame being made, and of the one on screen
         self._still_since = 0.0
         self._work = None
         self._count = 0
@@ -429,6 +430,8 @@ class LiveSession(QObject):
             req["camera"] = view_camera.camera_dict(self.panel.app.viewport.camera)
         req["samples"] = samples
         req["kind"] = kind
+        kept = self.frozen_camera if not self.follow_camera else None
+        self._asked_camera = _copy_camera(kept if kept is not None else self.panel.app.viewport.camera)
         # The outlines are drawn here (outlines.py: tenths of a second on an ordinary model, seconds on a very big one, and the 3D view
         # waits meanwhile): not on the frames of a moving camera, and not on a big model; the final render always has them.
         try:
@@ -490,6 +493,7 @@ class LiveSession(QObject):
                 self.state.emit("Blender: " + line[len("INGETRAZO "):].strip()[:70] + "…")      # the step it is at (a big model takes a while)
             elif line.startswith("INGETRAZO done "):
                 self._busy = False
+                self.shown_camera = self._asked_camera
                 self.image.emit(Path(line[len("INGETRAZO done "):].strip()))
                 if self._done_key is not None and self._done_key == self._quick_key:
                     self.state.emit("Live view: in sync")

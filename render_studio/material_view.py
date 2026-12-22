@@ -19,7 +19,7 @@ _EYES = "render_studio/material_eyes"
 
 #: The settings that start hidden in the Material tab (the finer ones).
 HIDDEN = {"ior", "coat", "coat_roughness", "sheen", "relief_height", "rough_min", "rough_max", "ao_strength",
-          "variation", "translucency", "map:ao"}
+          "variation", "translucency", "glass_translucency", "map:ao"}
 #: …except where one is what the type is about.
 SHOWN_FOR = {"foliage": {"translucency"}}
 
@@ -46,11 +46,13 @@ OPTIONAL = {
                                                     "is not one even tone."),
     "translucency": ("Translucency", 0.0, 1.0, 0.0, "Light that comes through a thin surface: leaves, curtains, paper, "
                                                      "lamp shades."),
+    "glass_translucency": ("Translucency", 0.0, 1.0, 0.0, "Opal or milky glass: it lights up with what is behind it and "
+                                                           "blurs it away. 0 clear glass; at 100 % nothing is seen through."),
 }
 
 
 def shown_value(key: str, v: float) -> str:
-    if key in ("set_relief", "set_heights", "ao_strength", "variation", "translucency"):
+    if key in ("set_relief", "set_heights", "ao_strength", "variation", "translucency", "glass_translucency"):
         return f"{v * 100:.0f}%"
     if key == "relief_height":
         return f"{v:.0f} mm"

@@ -261,7 +261,7 @@
 "Contrast: 0 the map as it is, 100 pure black or white.": "Contraste: 0 el mapa tal como es, 100 negro o blanco puro.",
 "Render Studio — materials": "Render Studio — materiales",
 "Pick from the view": "Elegir desde la vista",
-"The eyedropper: click a face or an object in the 3D view and its material is chosen here. (It is IngeTrazo's own sampler: the Paint tool gets the same material.)": "El cuentagotas: haz clic en una cara o un objeto en la vista 3D y aquí se elige su material. (Es el muestreador propio de IngeTrazo: la herramienta Pintar obtiene el mismo material.)",
+"The eyedropper: click a face or an object in the 3D view, or in the preview, and its material is chosen here. (It is IngeTrazo's own sampler: the Paint tool gets the same material.)": "El cuentagotas: haz clic en una cara o un objeto en la vista 3D, o en la vista previa, y aquí se elige su material. (Es el muestreador propio de IngeTrazo: la herramienta Pintar obtiene el mismo material.)",
 "Paint with it": "Pintar con él",
 "The paint bucket: pick the Paint tool with this material, then click a face or an object in the 3D view to paint it.": "El bote de pintura: elige la herramienta Pintar con este material y haz clic en una cara o un objeto en la vista 3D para pintarlo.",
 "New…": "Nuevo…",
@@ -1166,6 +1166,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "Manchas grandes y suaves algo más claras y oscuras, para que una superficie grande no tenga un tono uniforme.",
 "Translucency": "Translucidez",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "La luz que atraviesa una superficie fina: hojas, cortinas, papel, pantallas de lámpara.",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "Vidrio opal o lechoso: se ilumina con lo que tiene detrás y lo difumina. 0, vidrio claro; al 100 % no se ve nada a través.",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "Editado en Blender: el render usa el material exactamente como lo dejaste. Aquí los ajustes quedan ocultos.",
 "Choose the program…": "Elegir el programa…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "La imagen se abre como copia y vuelve al material cada vez que se guarda allí (un paso de deshacer cada vez); el archivo original no se toca. En GIMP guarda con Archivo ▸ Sobrescribir (o Exportar como).",
@@ -1454,5 +1455,10 @@
 "Light panel (glows)": "Panel de luz (brilla)",
 "Clear day": "Día despejado",
 "Partly cloudy": "Parcialmente nublado",
-"Overcast": "Nublado"
+"Overcast": "Nublado",
+"Edit the material": "Editar el material",
+"There is nothing of the model there. Click on something else.": "Aquí no hay nada del modelo. Haz clic en otra cosa.",
+"This picture cannot say which material is there. Pick it in the 3D view.": "En esta imagen no se puede saber qué material hay. Elígelo en la vista 3D.",
+"Click the preview to choose its material here.": "Haz clic en la vista previa para elegir aquí su material.",
+"Click a face or an object, in the 3D view or in the preview, to choose its material here.": "Haz clic en una cara o un objeto, en la vista 3D o en la vista previa, para elegir aquí su material."
 }

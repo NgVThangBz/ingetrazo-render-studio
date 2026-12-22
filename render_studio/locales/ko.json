@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "약간 밝고 어두운 크고 부드러운 얼룩으로, 넓은 표면이 한 가지 색조가 되지 않게 합니다.",
 "Translucency": "투과광",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "얇은 표면을 통과하는 빛: 나뭇잎, 커튼, 종이, 전등갓.",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "오팔 유리 또는 우윳빛 유리: 뒤에 있는 빛으로 밝아지고 뒤쪽을 흐리게 합니다. 0은 투명 유리, 100%에서는 아무것도 비쳐 보이지 않습니다.",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "Blender에서 편집됨: 렌더는 저장한 상태 그대로 재질을 사용합니다. 여기서는 설정이 숨겨집니다.",
 "Choose the program…": "프로그램 선택…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "그림은 사본으로 열리며, 거기서 저장할 때마다 재질로 가져옵니다(매번 실행 취소 한 단계). 원본 파일은 건드리지 않습니다. GIMP에서는 파일 ▸ 덮어쓰기(또는 다른 이름으로 내보내기)로 저장하세요.",

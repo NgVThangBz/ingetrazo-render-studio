@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "大塊柔和、稍亮與稍暗的斑塊，讓大面積表面不致色調單一。",
 "Translucency": "透光",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "穿過薄表面的光：樹葉、窗簾、紙張、燈罩。",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "乳白玻璃：被背後的光照亮，並使背後的景物模糊。0 為透明玻璃；100% 時完全看不透。",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "已在 Blender 中編輯：算圖完全按您儲存的狀態使用該材質。此處隱藏其設定。",
 "Choose the program…": "選擇程式…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "圖片以副本開啟，每次在該程式中儲存都會帶回材質（每次為一個復原步驟）；原始檔案不會更動。在 GIMP 請用 檔案 ▸ 覆寫（或匯出為）儲存。",

@@ -42,7 +42,7 @@ from .expert import ExpertTab
 from .fine_controls import FineControls
 from .header_tools import HeaderTools
 from .library_link import LibraryLink
-from .live import LiveSession
+from .live import LiveSession, _copy_camera
 from .preview import ImageWindow  # noqa: F401 - re-exported: panel.ImageWindow
 from .widgets import SliderRow
 
@@ -2069,6 +2069,8 @@ class StudioPanel(QWidget):
             win.view.picked.disconnect(self._focus_clicked)
         except (RuntimeError, TypeError):
             pass
+        if on:
+            win.let_go_material()                       # (the material editor's eyedropper: one at a time)
         win.view.set_pick_mode(on)
         if on:
             win.view.picked.connect(self._focus_clicked)
@@ -3248,6 +3250,21 @@ class StudioPanel(QWidget):
         self.editor.activateWindow()
         return self.editor
 
+    def drawing_materials(self) -> dict:
+        """The drawing's materials, as the material editor lists them."""
+        from . import materials
+        return materials.used_materials(self.app.scene)
+
+    def ground_name(self) -> str | None:
+        """The material chosen for the ground of the render, or None."""
+        return None if not self.ground.isChecked() else (self.ground_material_settings() or {}).get("name")
+
+    def edit_material(self, name: str) -> bool:
+        """The material editor with ``name`` chosen. False (and nothing opens) when the drawing has no such material."""
+        if name not in self.drawing_materials():
+            return False
+        return self.open_materials().choose(name)
+
     def document_changed(self):
         if self.editor is not None and self.editor.isVisible():
             self.editor.refresh()
@@ -3271,7 +3288,7 @@ class StudioPanel(QWidget):
 
     def material_specs(self) -> dict:
         if self.editor is not None:
-            self.editor._flush()               # a change still waiting its pause
+            self.editor.pending_done()         # a change still waiting its pause
         try:
             return (self.app.document_data({}) or {}).get("materials") or {}
         except Exception:  # noqa: BLE001 - an old IngeTrazo: no document data
@@ -3328,6 +3345,8 @@ class StudioPanel(QWidget):
             return False
         self._remember()
         camera = self.render_camera()             # the preview's view when it keeps one (Follow the camera off)
+        ordinary = self.output_tab.settings().get("projection") not in ("flat", "360")
+        self._picture_camera = _copy_camera(camera) if ordinary else None      # (what a point of the picture shows is looked up from it)
         win = self.preview()
         self._direct = not win.isVisible()        # from the panel, no preview open: its window only shows this render
         if self._direct or win.isMinimized():
@@ -3796,6 +3815,7 @@ class StudioPanel(QWidget):
         self._set_status(tr("Done: {name}", name=self.output.name) + (" · " + tr("also saved in {path}", path=kept) if kept else "")
                          + (f" · {stamp}" if stamp else ""))
         win.set_image(self.output)                        # the retouch tools and Save image…
+        win.picture_camera = getattr(self, "_picture_camera", None)
         if getattr(self, "_baked", None):
             win.set_outlines(*self._baked)                # the outlines, still vectors
             win.outline_files = bool(self.output_tab.settings().get("outlines", True))

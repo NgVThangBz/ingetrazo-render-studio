@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "Bercak besar yang lembut, sedikit lebih terang dan lebih gelap, agar bidang luas tidak satu rona rata.",
 "Translucency": "Tembus cahaya",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "Cahaya yang menembus permukaan tipis: daun, tirai, kertas, kap lampu.",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "Kaca opal atau kaca susu: menyala oleh apa yang ada di belakangnya dan mengaburkannya. 0 kaca bening; pada 100% tidak ada yang tembus terlihat.",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "Disunting di Blender: render memakai material persis seperti yang Anda tinggalkan. Pengaturannya disembunyikan di sini.",
 "Choose the program…": "Pilih program…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "Gambar dibuka sebagai salinan dan diambil kembali ke material setiap kali disimpan di sana (masing-masing satu langkah urungkan); berkas asli tidak disentuh. Di GIMP simpan dengan Berkas ▸ Timpa (atau Ekspor sebagai).",

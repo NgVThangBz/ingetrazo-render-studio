@@ -337,7 +337,8 @@ moves (and Render and New scene use it). <b>Ctrl</b>+wheel and <b>Ctrl</b>+drag 
 <p><b>Panel</b> (in the window's bar) brings Render Studio's panel into view; if the window covers it, it moves aside.</p>
 <p><b>The bar</b> (at the top) has the live view's switches too (<b>Sync camera</b>, <b>Sync changes</b> and <b>Update preview</b>, the same as the toolbar's) and the preview's quality; in a narrow window some buttons show their icon alone.</p>
 <p><b>Saving the preview</b>: <b>Save picture…</b> (or a right click on the picture) saves exactly what is on screen,
-as PNG or JPEG, without rendering; <b>Copy picture</b> puts it on the clipboard. <b>Render</b> is another picture, made
+as PNG or JPEG, without rendering; <b>Copy picture</b> puts it on the clipboard. The right click's <b>Edit the material</b> opens the material editor with
+the material under the pointer. <b>Render</b> is another picture, made
 anew at the panel's size with more samples and every effect, even with the same engine and High quality.</p>
 <p><b>Zoom and move</b> (final picture): the mouse wheel zooms where the cursor is, dragging moves the picture, a
 double click goes between <b>Fit</b> and <b>100 %</b> (one picture pixel per screen pixel); the keys <b>+</b> and <b>-</b> zoom,
@@ -364,7 +365,8 @@ view</b> goes back. The eyes change what is in view, never a value. The finer se
 <b>Relief height</b> in millimetres. Also: the <b>lowest and highest roughness</b> a roughness map stands for, the
 <b>ambient occlusion</b> strength of a texture set, <b>Tone variation</b> and <b>Translucency</b>. <b>Break the
 repetition</b> (Variation group) hides a picture's repeat on irregular surfaces; not for bricks or tiles with joints.
-The <b>Foliage</b> type is for leaves and thin cloth: light comes through them. <b>Normals</b> also say there whether the map
+The <b>Foliage</b> type is for leaves and thin cloth: light comes through them. On a <b>Glass</b>, <b>Translucency</b>
+makes it opal or milky: it lights up, but what is behind it is no longer seen. <b>Normals</b> also say there whether the map
 is <b>OpenGL</b> or <b>DirectX</b>, and every black-and-white map has <b>Invert</b> and its contrast. Choosing a
 displacement with the amount at 0 sets it to 0.5.</p>
 <p>Controls how each material of the model <b>renders</b>, in a few simple settings. The list shows the
@@ -384,7 +386,7 @@ for see-through water or glass, move <b>Transparency</b>. In Blender's EEVEE (ev
 the picture with a strength, or a <b>Flat colour</b> instead of the picture. Only what you change is kept. The render and the preview show
 them (a change is made in a fraction of a second in the preview); the 3D view keeps the original picture. A material without a picture
 takes the hue, saturation, brightness, contrast and tint on its colour. <b>Reset the picture</b> goes back.</td></tr>
-<tr><td valign='top'><b>Pick, paint, new, duplicate</b></td><td>Under the list: <b>Pick from the view</b> is the eyedropper (click a face or an object in the 3D view and its
+<tr><td valign='top'><b>Pick, paint, new, duplicate</b></td><td>Under the list: <b>Pick from the view</b> is the eyedropper (click a face or an object in the 3D view, or in the preview, and its
 material is chosen here); <b>Paint with it</b> is the paint bucket (the Paint tool with this material: click a face or an object to paint it);
 <b>New…</b> makes a material (a name, a colour or a picture and its tile width) and paints the selection with it if you ask; <b>Duplicate</b>
 makes a copy of the chosen material, its render settings included, as <i>Name (2)</i>. Making and copying are one undo step.</td></tr>

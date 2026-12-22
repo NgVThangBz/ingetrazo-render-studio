@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "Những mảng lớn, mềm, sáng và tối hơn một chút, để bề mặt lớn không chỉ có một sắc độ.",
 "Translucency": "Độ xuyên sáng",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "Ánh sáng xuyên qua bề mặt mỏng: lá cây, rèm, giấy, chụp đèn.",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "Kính opal hoặc kính trắng sữa: sáng lên nhờ những gì ở phía sau và làm mờ chúng. 0 là kính trong; ở 100 % không nhìn xuyên qua được gì.",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "Đã sửa trong Blender: bản render dùng vật liệu đúng như bạn để lại. Các thiết lập của nó được ẩn ở đây.",
 "Choose the program…": "Chọn chương trình…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "Ảnh được mở dưới dạng bản sao và được đưa lại vào vật liệu mỗi lần lưu ở đó (mỗi lần là một bước hoàn tác); tệp gốc không bị đụng đến. Trong GIMP, lưu bằng Tệp ▸ Ghi đè (hoặc Xuất thành).",

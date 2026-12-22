@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "ຈ້ຳໃຫຍ່ນຸ່ມທີ່ແຈ້ງ ແລະ ເຂັ້ມກວ່າໜ້ອຍໜຶ່ງ ເພື່ອໃຫ້ພື້ນຜິວກວ້າງບໍ່ເປັນໂທນດຽວ.",
 "Translucency": "ການສ່ອງຜ່ານ",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "ແສງທີ່ຜ່ານພື້ນຜິວບາງ: ໃບໄມ້ ຜ້າກັ້ງ ເຈ້ຍ ໂຄມໄຟ.",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "ແກ້ວໂອປອລ ຫຼື ແກ້ວຂາວຂຸ່ນ: ສະຫວ່າງຂຶ້ນດ້ວຍສິ່ງທີ່ຢູ່ທາງຫຼັງ ແລະ ເຮັດໃຫ້ມັນມົວ. 0 ແມ່ນແກ້ວໃສ; ຢູ່ທີ່ 100% ຈະເບິ່ງບໍ່ເຫັນຫຍັງຜ່ານໄດ້.",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "ແກ້ໄຂໃນ Blender: ການເຣນເດີໃຊ້ວັດສະດຸຕາມທີ່ທ່ານປະໄວ້ທຸກຢ່າງ. ການຕັ້ງຄ່າຖືກເຊື່ອງຢູ່ບ່ອນນີ້.",
 "Choose the program…": "ເລືອກໂປຣແກຣມ…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "ຮູບຈະເປີດເປັນສຳເນົາ ແລະ ນຳກັບເຂົ້າວັດສະດຸທຸກຄັ້ງທີ່ບັນທຶກຢູ່ບ່ອນນັ້ນ (ເທື່ອລະໜຶ່ງຂັ້ນຍົກເລີກ); ໄຟລ໌ຕົ້ນສະບັບບໍ່ຖືກແຕະຕ້ອງ. ໃນ GIMP ໃຫ້ບັນທຶກດ້ວຍ File ▸ Overwrite (ຫຼື Export As).",
