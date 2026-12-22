@@ -3271,7 +3271,7 @@ class StudioPanel(QWidget):
 
     def material_specs(self) -> dict:
         if self.editor is not None:
-            self.editor._flush()               # a change still waiting its pause
+            self.editor.pending_done()         # a change still waiting its pause
         try:
             return (self.app.document_data({}) or {}).get("materials") or {}
         except Exception:  # noqa: BLE001 - an old IngeTrazo: no document data

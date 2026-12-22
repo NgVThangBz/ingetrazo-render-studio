@@ -4,6 +4,10 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 
 ## Not published yet
 
+- **Sliders of the materials and the lights windows:** a change is sent once the slider is let go, not while it moves: only its number follows the
+  hand. The same with an arrow key or a number box's arrow held down; a number typed is taken with Enter or on leaving the box.
+- **Materials with a texture set:** moving a slider no longer reads all the set's images again at each step, which made it stick.
+- A change made just before choosing another material no longer lands on that other one (transparency, size of the picture).
 - **Opal glass:** a *Glass* material has **Translucency** too, in the Expert tab. The glass lights up with what is behind it, keeps its shine, and
   hides what is on the other side: at 100 % nothing is seen through. It is 0 until you move it, so the glass you have renders the same.
 - **Size of a material's picture:** it now reaches the faces that were moved, turned or imported too, in the model and in the render; a face

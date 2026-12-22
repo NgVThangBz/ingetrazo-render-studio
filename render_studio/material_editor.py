@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from .i18n import tr, translate_on_show  # noqa: F401
 
+import functools
 import json
 import re
 import logging
@@ -24,7 +25,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QF
                                QPushButton, QScrollArea, QSizePolicy, QSlider, QStyle, QTabBar, QToolButton, QVBoxLayout,
                                QWidget)
 
-from . import icons, wheel_guard
+from . import icons, settle, wheel_guard
 from . import cube_preview
 from . import opacity as opacity_mod
 from . import materials as M
@@ -116,17 +117,30 @@ def _make_swatch(mat) -> QIcon:
     return QIcon(pix)
 
 
+def _signature(specs) -> str:
+    return json.dumps(specs, sort_keys=True, default=str)
+
+
+@functools.lru_cache(maxsize=64)
+def _map_thumbnail(path, _stamp, size) -> QImage:
+    """An image file, small and square. Kept while the file stays the same: a 4K map takes a tenth of a second to read, and a
+    material may have five."""
+    img = QImage(path)
+    if img.isNull():
+        return img
+    img = img.scaled(size, size, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+    return img.copy((img.width() - size) // 2, (img.height() - size) // 2, size, size)
+
+
 def map_preview(path, invert=False, contrast=0.0, normal=False, size=44, channel=None):
     """What the render reads from a map: the image in black and white (or one
     of its channels: 0 red, 1 green, 2 blue, for a packed map), inverted, with
     contrast — as a small square picture. None if unreadable."""
     if not path or not Path(path).is_file():
         return None
-    img = QImage(str(path))
+    img = QImage(_map_thumbnail(str(path), Path(path).stat().st_mtime_ns, size))
     if img.isNull():
         return None
-    img = img.scaled(size, size, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-    img = img.copy((img.width() - size) // 2, (img.height() - size) // 2, size, size)
     if normal:
         return QPixmap.fromImage(img)
     if channel is None:
@@ -379,6 +393,7 @@ class MaterialEditor(QDialog):
         self.setWindowTitle(tr("Render Studio — materials"))
         self.resize(820, 700)
         self._loading = False
+        self._shown = None
         self._pending = None
         self._extra = {}                         # the finer settings chosen for this material
         self._locked = False
@@ -391,18 +406,13 @@ class MaterialEditor(QDialog):
         self.map_toggles = {}                    # setting → the little button that opens its map options
         self.sliders, self.values, self.maps = {}, {}, {}
         self._rows = {}                          # control → what is hidden when it does nothing
-        self._commit_timer = QTimer(self)
-        self._commit_timer.setSingleShot(True)
-        self._commit_timer.setInterval(350)
-        self._commit_timer.timeout.connect(self._commit)
-        self._opacity_timer = QTimer(self)
-        self._opacity_timer.setSingleShot(True)
-        self._opacity_timer.setInterval(350)
-        self._opacity_timer.timeout.connect(self._apply_transparency)
-        self._tile_timer = QTimer(self)
-        self._tile_timer.setSingleShot(True)
-        self._tile_timer.setInterval(350)
-        self._tile_timer.timeout.connect(self._apply_tile)
+        # A slider says its number while it moves; the rest is done once it is let go, in this order.
+        self._hand = settle.Hand(self)
+        self._late = self._hand.settle(self._changed)
+        self._commit_timer = self._hand.settle(self._commit)
+        self._opacity_timer = self._hand.settle(self._apply_transparency)
+        self._tile_timer = self._hand.settle(self._apply_tile)
+        self._refresh_late = self._hand.settle(self.refresh)
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(_MARGIN, _MARGIN, _MARGIN, _MARGIN)
@@ -442,6 +452,7 @@ class MaterialEditor(QDialog):
         self._build_foot(right, outer)
         self.set_expert(str(QSettings().value(_SETTINGS + "material_expert", "false")).lower() == "true")
         wheel_guard.watch(self)          # (the wheel scrolls; it changes only a picked field)
+        self._hand.watch()
         self.refresh()
 
     # -- the window's parts ---------------------------------------------------------
@@ -749,6 +760,7 @@ class MaterialEditor(QDialog):
         self.map_size.setSingleStep(0.1)
         self.map_size.setValue(1.0)
         self.map_size.setSuffix(" m")
+        self.map_size.setKeyboardTracking(False)
         self.map_size.setToolTip("How big one image of a map file is on the model — used when "
                                  "the material has no picture of its own (with one, the maps "
                                  "follow the picture's size).")
@@ -841,6 +853,7 @@ class MaterialEditor(QDialog):
             sp.setDecimals(2)
             sp.setSingleStep(0.1)
             sp.setSuffix(" m")
+            sp.setKeyboardTracking(False)       # one change when the typing ends, not one per digit
             sp.setToolTip(tip)
         self.tile_w.valueChanged.connect(lambda _v: self._tile_moved("w"))
         self.tile_h.valueChanged.connect(lambda _v: self._tile_moved("h"))
@@ -1074,13 +1087,16 @@ class MaterialEditor(QDialog):
         """Rebuild the list from the document (keeps the current material). Nothing is rebuilt
         when no row would change (it runs on every change of the document, selections included);
         ``force`` rebuilds anyway."""
+        if not force and self._hand.held():
+            self._refresh_late.start()           # never under the hand: it would put the sliders back
+            return
         current = self.current_name()
         scene = self.app.scene
         used = M.used_materials(scene)
         specs = self.specs()
         shown = [(name, "● " if name in specs else "◦ " if self.detected(name) else "", used[name],
                   _swatch_key(scene.materials.get(name))) for name in sorted(used, key=str.lower)]
-        spec_sig = json.dumps(specs, sort_keys=True, default=str)
+        spec_sig = _signature(specs)
         if not force and shown == getattr(self, "_shown_rows", None) and self.list.count() == len(shown):
             if spec_sig != getattr(self, "_shown_specs", None):
                 self._shown_specs = spec_sig       # a setting changed (an undo, say): the pane only
@@ -1308,7 +1324,8 @@ class MaterialEditor(QDialog):
     def _apply_tile(self):
         """The size the picture has on the model, on every face and object that wears the material."""
         from . import material_tools
-        name, mat = self._material()
+        name = self._shown
+        mat = (getattr(self.app.scene, "materials", None) or {}).get(name) if name else None
         if mat is not None and mat.texture and material_tools.set_texture_size(
                 self.app, name, self.tile_w.value(), self.tile_h.value()):
             self._update_cube()
@@ -1970,6 +1987,7 @@ class MaterialEditor(QDialog):
             return
         self._flush()
         name = item.data(Qt.UserRole) if item is not None else None
+        self._shown = name                     # whose settings the controls have (the list may be one ahead)
         enabled = name is not None
         for w in (self.paint_btn, self.dup_btn, self.save_btn, self.edit_btn):
             w.setEnabled(name is not None)
@@ -2046,7 +2064,7 @@ class MaterialEditor(QDialog):
 
     def _apply_transparency(self):
         """The model: the opacity of the material on every face that wears it."""
-        name = self.current_name()
+        name = self._shown
         if name is None:
             return
         done, message = opacity_mod.set_opacity(self.app, name, 1.0 - self._get("transparency"))
@@ -2235,9 +2253,12 @@ class MaterialEditor(QDialog):
     def _changed(self, *_a, from_preset=None):
         if self._loading or getattr(self, "_locked", False):
             return
+        if self._hand.held() and from_preset is None:
+            self._late.start()                 # being dragged: its number is enough until it is let go
+            return
         self._enable_glow()
         self._update_cube()
-        name = self.current_name()
+        name = self._shown
         if name is None:
             return
         spec = {"type": self.kind.currentData()}
@@ -2282,12 +2303,21 @@ class MaterialEditor(QDialog):
         if self.untile.isChecked():
             spec["untile"] = True
         self._pending = (name, spec)
-        self._commit_timer.start()             # one undo step per pause, not per pixel
+        self._commit_timer.start()             # one undo step per change, not per pixel
+
+    def pending_done(self):
+        """Write what is waiting, for whoever is to read the settings; not while a slider is being dragged."""
+        if not self._hand.held():
+            self._flush()
 
     def _flush(self):
-        if self._opacity_timer.isActive():
-            self._opacity_timer.stop()
-            self._apply_transparency()
+        self._hand.let_go()
+        for box in (self.tile_w, self.tile_h, self.map_size):
+            if box.hasFocus():
+                box.interpretText()            # a number typed and not yet taken
+        self._late.run()
+        self._opacity_timer.run()
+        self._tile_timer.run()
         if self._pending is not None:
             self._commit_timer.stop()
             self._commit()
@@ -2297,7 +2327,11 @@ class MaterialEditor(QDialog):
             return
         name, spec = self._pending
         self._pending = None
-        self._store(name, spec)
+        specs = self.specs()
+        if specs.get(name) != spec:            # (the transparency of most types is the model's alone)
+            specs[name] = spec
+            self._shown_specs = _signature(specs)      # what the window shows already: it is not filled in again
+            self._store(name, spec)
         self._mark(name, True)
         self._request_sample()
 
@@ -2314,6 +2348,7 @@ class MaterialEditor(QDialog):
         if name is None:
             return
         self._pending = None
+        self._late.stop()
         self._commit_timer.stop()
         self._store(name, None)
         self._mark(name, False)

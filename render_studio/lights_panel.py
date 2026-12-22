@@ -17,7 +17,7 @@ on a ceiling shines down). Each is an object of the drawing (:mod:`light_object`
 to move, turn and copy with IngeTrazo's own tools; with «On the object clicked» the
 light goes on that object instead and moves, turns and copies with it.
 
-Every change is one undo step, a moment after the last touch.
+Every change is one undo step, once the control is let go (:mod:`settle`).
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComb
                                QMenu, QScrollArea, QSizePolicy, QSpinBox, QStyle, QTabBar, QToolButton,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from . import colour_scale, icons, wheel_guard, widgets
+from . import colour_scale, icons, settle, wheel_guard, widgets
 from . import blender_edit as BlenderEdit
 from . import material_view as MV
 from .material_preview import MaterialPreview
@@ -331,10 +331,9 @@ class LightsTab(QWidget):
         self._picking = None                # (purpose, kind or preset key)
         self._filling = False
         self._key = None                    # the light the editor shows
-        self._timer = QTimer(self)
-        self._timer.setSingleShot(True)
-        self._timer.setInterval(350)
-        self._timer.timeout.connect(self._commit)
+        self._hand = settle.Hand(self)
+        self._timer = self._hand.settle(self._commit)      # a change is sent once its control is let go, as in Materials
+        self._refresh_late = self._hand.settle(self.document_changed)
         st = QSettings()
         self.eyes = MV.Eyes(_SETTINGS + "eyes", _HIDDEN, {})
         self.blocks, self.cards = {}, {}
@@ -375,6 +374,7 @@ class LightsTab(QWidget):
         self.split.set_settings(scroll)
         right.addWidget(self.split, 1)
         self._build_foot(right, outer)
+        self._hand.watch()
         self._ready = True
         self.set_expert(str(st.value(_SETTINGS + "expert", "false")).lower() == "true")
         self.refresh()
@@ -1447,9 +1447,8 @@ class LightsTab(QWidget):
         self._timer.start()
 
     def _flush(self):
-        if self._timer.isActive():
-            self._timer.stop()
-            self._commit()
+        self._hand.let_go()
+        self._timer.run()
 
     def _copies(self, e) -> bool:
         return e["source"] in ("object", "own") and self.all_copies.isChecked()
@@ -1801,6 +1800,9 @@ class LightsTab(QWidget):
 
     def document_changed(self):
         self.view_pick = None
+        if self._hand.held():
+            self._refresh_late.start()      # never under the hand: it would put the controls back
+            return
         if not self.isVisible():
             # Called on every edit and selection: with the tab out of sight
             # nobody reads the list, and building it walks the whole model.
