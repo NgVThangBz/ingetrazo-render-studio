@@ -7,6 +7,7 @@ Run: ``blender -b --factory-startup --python preview_server.py``. It reads one j
 material) and says ``RSPREVIEW {...}`` for each. The material is made by the same code as «Edit in Blender»
 (``edit_scene.make_materials``), which uses the render's own steps."""
 import json
+import math
 import os
 import sys
 import time
@@ -165,15 +166,38 @@ def _light_room(edit, payload, width, height):
     scene.render.image_settings.file_format = "PNG"
 
 
+def _shape_light(edit, lt, folder):
+    """The light's profile, with the render's own nodes. Only Cycles reads it: True when there is one."""
+    if not (lt.get("ies") or lt.get("ies_text")):
+        return False
+    studio = _shape_light.__dict__.setdefault("studio", None) or edit["_studio"](folder)
+    if studio is None:
+        return False
+    _shape_light.studio = studio
+    data = next(o for o in bpy.context.scene.objects if o.type == "LIGHT").data
+    studio["_ies_nodes"](data, lt.get("ies") or "", lt.get("ies_scale", 1.0), lt.get("ies_text"))
+    if data.type == "SPOT" and "energy_ies" in lt:          # the profile alone: no cone
+        data.spot_size, data.spot_blend, data.energy = math.pi, 0.0, float(lt["energy_ies"])
+    return True
+
+
 def render(edit, job):
     with open(job["payload"], encoding="utf-8") as fh:
         payload = json.load(fh)
     if job.get("kind") == "light":
         _light_room(edit, payload, job["width"], job["height"])
         scene = bpy.context.scene
-        _engine(scene)
-        if hasattr(scene.eevee, "use_raytracing"):
-            scene.eevee.use_raytracing = True
+        if _shape_light(edit, payload[0], os.path.dirname(os.path.abspath(job["payload"]))):
+            scene.render.engine = "CYCLES"
+            scene.cycles.samples = SAMPLES
+            scene.cycles.use_denoising = True
+            scene.cycles.max_bounces = 3
+        else:
+            _engine(scene)
+            if hasattr(scene.eevee, "light_threshold"):
+                scene.eevee.light_threshold = 0.0001        # (its usual cut leaves a bulb's floor unlit)
+            if hasattr(scene.eevee, "use_raytracing"):
+                scene.eevee.use_raytracing = True
         scene.render.filepath = job["out"]
         bpy.ops.render.render(write_still=True)
         return

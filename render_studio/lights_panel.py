@@ -13,8 +13,9 @@ light's settings, which change with its kind:
 
 New lights are placed with a click in the 3D view: on a face, a point light
 sits a hand away from it and spots and areas shine away from it (a downlight
-on a ceiling shines down). With «On the object clicked» the light goes on that
-object and moves, turns and copies with it.
+on a ceiling shines down). Each is an object of the drawing (:mod:`light_object`),
+to move, turn and copy with IngeTrazo's own tools; with «On the object clicked» the
+light goes on that object instead and moves, turns and copies with it.
 
 Every change is one undo step, a moment after the last touch.
 """
@@ -39,14 +40,14 @@ from . import material_view as MV
 from .material_preview import MaterialPreview
 from . import library_link, light_file
 from .sample_pane import SampleSplitter, SampleView
-from . import light_ops as ops, light_view, lights as L
+from . import light_object, light_ops as ops, light_view, lights as L
 
 _SETTINGS = "render_studio/lights_"
 _log = logging.getLogger(__name__)
 #: The finer settings: out of the Light tab until their eye is opened (the Expert tab has them all).
-_HIDDEN = {"name", "radius", "spot_blend", "spread", "sun_angle", "spin", "aim", "pos", "ies", "attach", "detach"}
+_HIDDEN = {"p_beam", "p_field", "p_peak", "p_up", "p_oval", "name", "radius", "spot_blend", "spread", "sun_angle", "spin", "aim", "pos", "ies", "attach", "detach"}
 #: What stays in view of a light edited in Blender: its name and its place.
-_PROXY_KEEPS = {"name", "pick", "aim", "pos"}
+_PROXY_KEEPS = {"name", "pick", "aim", "pos", "as_object"}
 _ICON = 28                                       # px: a light's little picture in the list, as a material's
 #: The window's own measures, those of the materials window.
 _MARGIN, _GAP, _TOP_ROW = 10, 6, 28
@@ -64,7 +65,7 @@ def sample_light(lt: dict) -> dict:
     _heading, tilt = L.angles_from_aim(lt["dir"])
     out["pos"] = list(_SAMPLE_PLACE[lt["type"]])
     out["dir"] = L.aim_from_angles(40.0 if lt["type"] == "sun" else 0.0, tilt)
-    out["on"], out["name"], out["id"], out["ies"] = True, "sample", "sample", ""
+    out["on"], out["name"], out["id"] = True, "sample", "sample"
     return out
 KIND_LABEL = {"point": "Point light", "spot": "Spot", "area": "Area light", "sun": "Sun"}
 SECTION = {"free": "Lights", "object": "On objects", "tab": "From IngeTrazo's Render tab"}
@@ -125,6 +126,65 @@ def kelvin_name(k: int) -> str:
     return ""
 
 
+class PolarView(QWidget):
+    """The profile's polar diagram, as a lamp's data sheet draws it: how much light goes each way, straight ahead
+    being down. The full line is the beam along (C0), the dashed one across (C90)."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedHeight(130)
+        self.setToolTip("The polar diagram of the profile, from its real figures: how much light goes each way. Down is "
+                        "where the light looks; the dashed line is the beam across.")
+        self._grid = None
+
+    def set_grid(self, grid) -> None:
+        self._grid = grid
+        self.setVisible(grid is not None)
+        self.update()
+
+    def paintEvent(self, _ev):  # noqa: N802
+        import math
+        from PySide6.QtCore import QPointF, QRectF
+        from PySide6.QtGui import QPen, QPolygonF
+        grid = self._grid
+        if grid is None:
+            return
+        vert, horiz, cd = grid["vertical"], grid["horizontal"], grid["candela"]
+        top = max(max(row) for row in cd) or 1.0
+        back = any(c > 0.02 * top for row in cd for v, c in zip(vert, row) if v > 95.0)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        w, h = self.width(), self.height()
+        reach = min(w / 2.0 - 6, h / 2.0 - 6 if back else h - 14.0)
+        c = QPointF(w / 2.0, h / 2.0 if back else 7.0)
+        ink = self.palette().windowText().color()
+        faint = QColor(ink)
+        faint.setAlpha(55)
+        p.setPen(QPen(faint, 1.0))
+        for part in (0.5, 1.0):
+            r = QRectF(c.x() - reach * part, c.y() - reach * part, 2 * reach * part, 2 * reach * part)
+            p.drawEllipse(r) if back else p.drawArc(r, 180 * 16, 180 * 16)
+        for deg in range(0, 360 if back else 181, 30):
+            a = math.radians(deg if back else deg - 90)
+            p.drawLine(c, QPointF(c.x() + reach * math.sin(a), c.y() + reach * math.cos(a)))
+
+        def curve(k):
+            half = [(math.radians(v), reach * i / top) for v, i in zip(vert, cd[k])]
+            pts = [QPointF(c.x() + r * math.sin(a), c.y() + r * math.cos(a)) for a, r in half]
+            return QPolygonF(pts + [QPointF(2 * c.x() - q.x(), q.y()) for q in reversed(pts)])
+        accent = icons._accent()
+        across = min(range(len(horiz)), key=lambda i: abs(horiz[i] - 90.0))
+        if len(horiz) > 1 and abs(horiz[across] - 90.0) < 20.0:
+            p.setPen(QPen(ink, 1.3, Qt.DashLine))
+            p.drawPolyline(curve(across))
+        p.setPen(QPen(accent, 1.8))
+        fill = QColor(accent)
+        fill.setAlpha(45)
+        p.setBrush(fill)
+        p.drawPolygon(curve(0))
+        p.end()
+
+
 class LightPreview(QWidget):
     """A small drawing of the chosen light: its kind, its colour, how bright and how wide it shines,
     over a wall and a floor. Not a render: just enough to see what the settings do."""
@@ -178,6 +238,23 @@ class LightPreview(QWidget):
             p.drawPolygon(beam)
             p.setBrush(base)
             p.drawEllipse(top, 9, 9)
+        elif (grid := L.distribution(lt)) is not None:         # shaped by its profile: how far it shines each way
+            top = max(max(row) for row in grid["candela"]) or 1.0
+            back = any(c > 0.02 * top for row in grid["candela"] for v, c in zip(grid["vertical"], row) if v > 95.0)
+            y, reach = (h * 0.45, h * 0.42) if back else (22.0, floor - 24.0)
+            half = [(math.radians(v), reach * c / top) for v, c in zip(grid["vertical"], grid["candela"][0])]
+            side = [QPointF(cx + r * math.sin(a), y + r * math.cos(a)) for a, r in half]
+            glow = QRadialGradient(QPointF(cx, y), reach)
+            c1, c2 = QColor(base), QColor(base)
+            c1.setAlphaF(0.75 * level)
+            c2.setAlphaF(0.15 * level)
+            glow.setColorAt(0, c1)
+            glow.setColorAt(1, c2)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QBrush(glow))
+            p.drawPolygon(QPolygonF(side + [QPointF(2 * cx - q.x(), q.y()) for q in reversed(side)]))
+            p.setBrush(base)
+            p.drawEllipse(QPointF(cx, y), 5, 5)
         elif kind == "spot":
             half = max(6.0, min(80.0, lt.get("spot_angle", 45.0) / 2.0))
             spread = (floor - 26) * math.tan(math.radians(half))
@@ -314,6 +391,9 @@ class LightsTab(QWidget):
         self.search.textChanged.connect(lambda _t: self._filter_list())
         lay.addWidget(self.search)
         self.show_box = QCheckBox("Show in the 3D view")
+        self.show_box.setToolTip("The lights' figures and beams in the drawing. Hidden, the lights still shine in the render. "
+                                 "The figures have a layer of their own, «Render Studio lights»: its eye in the Layers panel "
+                                 "does the same.")
         self.show_box.setChecked(str(st.value(_SETTINGS + "show", "true")).lower() in ("true", "1"))
         self.show_box.toggled.connect(self._show_toggled)
         self.tree = QTreeWidget()
@@ -347,7 +427,9 @@ class LightsTab(QWidget):
             add.addWidget(b, i // 2, i % 2)
         self.on_object = QCheckBox("On the object clicked")
         self.on_object.setToolTip("The new light goes on the object (group or component) whose face you click: "
-                                  "it moves, turns and is copied with it. Off: it stays where it is put.")
+                                  "it moves, turns and is copied with it. Off: the light is an object of its own, "
+                                  "with a small figure that is not in the render; IngeTrazo's Move, Rotate and copy "
+                                  "work on it.")
         self.on_object.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         self.on_object.setChecked(str(st.value(_SETTINGS + "on_object", "false")).lower() in ("true", "1"))
         self.on_object.toggled.connect(lambda on: QSettings().setValue(_SETTINGS + "on_object", bool(on)))
@@ -485,9 +567,9 @@ class LightsTab(QWidget):
         self.preview.setVisible(False)
         self.split.pane_layout.addWidget(self.preview)
         self.sample = SampleView()
-        self.sample.setToolTip("The light alone in a small room, rendered by Blender (EEVEE): its beam, colour, "
-                               "brightness, size and shadows. Its place and heading are the room's; an IES profile "
-                               "is not shown.")
+        self.sample.setToolTip("The light alone in a small room, rendered by Blender: its beam, colour, brightness, size "
+                               "and shadows. Its place and heading are the room's. With EEVEE, or with Cycles when the "
+                               "light has a shape of its own (IES), which only Cycles shows.")
         self.sample.setVisible(False)
         self.sample.wanted.connect(self._place_changed)
         self.split.pane_layout.addWidget(self.sample)
@@ -570,6 +652,14 @@ class LightsTab(QWidget):
         self.shadow = QCheckBox("Casts shadows")
         self.shadow.toggled.connect(self._changed)
         self._block("shadow", "", self.shadow, into=light)
+        dist = self._card("profile", "Shape of the light (IES)", "light_spot")
+        self.shaping = MV.DataButtons([("none", tr("Even"), "light_point"), ("own", tr("My own"), "pencil"),
+                                       ("file", tr("From a file"), "folder")])
+        self.shaping.button("none").setToolTip(tr("As Blender's lights shine: a bulb all round, a spot evenly over its cone."))
+        self.shaping.button("own").setToolTip(tr("Set the angles a lamp's data sheet gives. With a file chosen, they start from "
+                                                 "that file's."))
+        self.shaping.button("file").setToolTip(tr("A manufacturer's photometric file (.ies): the shape of its light"))
+        self.shaping.activated.connect(self._shaping_chosen)
         irow = QHBoxLayout()
         irow.setContentsMargins(0, 0, 0, 0)
         irow.setSpacing(3)
@@ -579,20 +669,46 @@ class LightsTab(QWidget):
         ies_btn = _icon_button("folder", "A manufacturer's photometric file (.ies): the shape of its light")
         ies_btn.clicked.connect(self._choose_ies)
         ies_clear = _icon_button("trash", "No profile")
-        ies_clear.clicked.connect(lambda: (self.ies.setText(""), self._changed()))
+        ies_clear.clicked.connect(lambda: (self.ies.setText(""), self._set_profile(None)))
         irow.addWidget(self.ies, 1)
         irow.addWidget(ies_btn)
         irow.addWidget(ies_clear)
         self.ies_row = QWidget()
         self.ies_row.setLayout(irow)
-        self.ies_note = QLabel("Cycles only (EEVEE lights it evenly). The power set here stays the total; "
-                               "the profile gives its shape.")
+        self.cycles_note = QLabel("")
+        self.cycles_note.setWordWrap(True)
+        self.ies_note = QLabel("")
         self.ies_note.setWordWrap(True)
         self.ies_note.setStyleSheet("color: gray; font-size: 11px")
-        self._block("ies", "IES profile", self.ies_row, self.ies_note, into=light)
+        self.ies_use = MV.tool_button("Use the file's power and size", "swap", "The light takes the lumens and the opening's "
+                                      "size the file gives.")
+        self.ies_use.clicked.connect(self._use_file_figures)
+        self.polar = PolarView()
+        self._block("ies", "IES profile", self.cycles_note, self.shaping, self.ies_row, self.ies_note, self.ies_use, self.polar,
+                    into=dist)
+        limits = {key: (lo, hi, default) for key, lo, hi, default in L.PROFILE}
+        self.profile = {}
+        for key, name, tip in (("beam", "Beam angle (50 %)", "Inside it the light keeps over half of its peak: the angle lamps "
+                                                             "are sold by. Cycles only."),
+                               ("field", "Field angle (10 %)", "Inside it there is over a tenth of the peak: the wider than the "
+                                                               "beam, the softer its edge. Cycles only."),
+                               ("peak", "Peak off the axis", "How far from straight ahead the strongest light goes: 0° in the "
+                                                             "middle; 30° or more, the «batwing» of an office or street lamp. "
+                                                             "Cycles only."),
+                               ("up", "Light backwards", "The part of the light that goes the other way: a lamp that also lights "
+                                                         "the ceiling. Cycles only."),
+                               ("oval", "Beam across", "The beam's width the other way, as a part of the beam: under 100 % it is "
+                                                       "oval, as a wall washer's. Cycles only.")):
+            lo, hi, default = limits[key]
+            part = key in ("up", "oval")
+            box = _spin(lo * (100 if part else 1), hi * (100 if part else 1), 0 if part else 1, 5.0, " %" if part else "°", tip)
+            box.setValue(default * (100 if part else 1))
+            box.valueChanged.connect(self._changed)
+            self.profile[key] = box
+            self._block("p_" + key, name, box, into=dist)
 
         beam = self._card("beam", "Beam and size", "light_area")
-        self.shape = MV.DataButtons([(k, tr(k.capitalize()), "shape_" + k) for k in L.SHAPES])
+        self.shape = MV.DataButtons([(k, tr(k.capitalize()), "shape_" + k.replace("disk", "disc")) for k in L.SHAPES])
         self.shape.currentIndexChanged.connect(self._changed)
         self._block("shape", "Shape", self.shape, into=beam)
         self.size = _spin(0.001, 100.0, 3, 0.05, " m", "Its width (the diameter of a disc).")
@@ -652,10 +768,16 @@ class LightsTab(QWidget):
         self._block("pos", "Place X Y Z (m)", self.pos_row, into=place)
 
         obj = self._card("object", "Object", "mat_paint")
+        self.as_object_btn = MV.tool_button("Make it an object of the drawing", "mat_selection",
+                                            "The light gets a small figure in the drawing, to select, move, turn and copy it "
+                                            "with IngeTrazo's own tools. The figure is not in the render, and the light "
+                                            "stays as it is.")
+        self.as_object_btn.clicked.connect(self.make_object)
         self.attach_btn = MV.tool_button("Put on selected object", "light_attach",
                                          "The light goes on the object selected in the model (it stays where it is)")
         self.attach_btn.clicked.connect(self.attach_to_selection)
-        self.detach_btn = MV.tool_button("Free it", "light_detach", "The light leaves its object and stays where it is")
+        self.detach_btn = MV.tool_button("Free it", "light_detach", "The light leaves its object and stays where it is, as an "
+                                         "object of its own")
         self.detach_btn.clicked.connect(self.detach)
         self.convert_btn = MV.tool_button("Make it a Render Studio light", "swap",
                                           "It moves out of IngeTrazo's Render tab (which then no longer renders it) "
@@ -666,7 +788,7 @@ class LightsTab(QWidget):
                                    "own place unless you move it inside the object).")
         self.all_copies.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         self.all_copies.setChecked(True)
-        for key, control in (("convert", self.convert_btn), ("all_copies", self.all_copies),
+        for key, control in (("as_object", self.as_object_btn), ("convert", self.convert_btn), ("all_copies", self.all_copies),
                              ("attach", self.attach_btn), ("detach", self.detach_btn)):
             self._block(key, "", control, into=obj)
 
@@ -680,7 +802,7 @@ class LightsTab(QWidget):
             "For experts: open the lights in Blender, over a floor and a cube, and work there; each time you save "
             "(Ctrl+S) they come back here. A light that gets something Render Studio's lights do not have (nodes, "
             "other settings) comes back as a Blender light, kept whole in the list. Only Render Studio's own lights "
-            "(those not on objects, not the Render tab's).")
+            "(those not on another object, not the Render tab's).")
         self.blender_btn.clicked.connect(self.edit_in_blender)
         foot.setSpacing(4)
         self.reset_btn = MV.tool_button("Default values", "undo", "The chosen light's settings go back to those of a new light of "
@@ -772,7 +894,8 @@ class LightsTab(QWidget):
         if e is None:
             return
         try:
-            payload = BlenderEdit.lights_to_blender([L.clean_light(sample_light(e["world"]))])
+            payload = [L.with_profile(lt) for lt in
+                       BlenderEdit.lights_to_blender([L.clean_light(sample_light(e["world"]))])]
         except Exception:  # noqa: BLE001 - no sample for this one
             _log.exception("no sample of the light")
             return
@@ -820,10 +943,22 @@ class LightsTab(QWidget):
 
     # ---- the list ------------------------------------------------------------------------
     def show_in_view(self) -> bool:
-        return self.show_box.isChecked()
+        """Whether the lights are drawn: the eye of their layer, if the drawing has it (the Layers panel's or a scene's
+        too), else the box."""
+        name = L.light_layer(self.app.scene)
+        layer = self.app.scene.layer(name) if name else None
+        return self.show_box.isChecked() if layer is None else bool(layer.visible)
+
+    def _follow_layer(self) -> None:
+        shown = self.show_in_view()
+        if shown != self.show_box.isChecked():
+            self.show_box.blockSignals(True)
+            self.show_box.setChecked(shown)
+            self.show_box.blockSignals(False)
 
     def _show_toggled(self, on):
         QSettings().setValue(_SETTINGS + "show", bool(on))
+        ops.show_figures(self.app, on)
         self.app.viewport.update()
 
     def selected_key(self):
@@ -833,6 +968,7 @@ class LightsTab(QWidget):
         """Show the document's lights (after an edit, an undo, another tab)."""
         if self._timer.isActive():
             return                          # an edit of ours is still to be written
+        self._follow_layer()
         want = select if select is not None else self._key
         entries = L.all_lights(self.app.scene)
         self._filling = True
@@ -841,7 +977,7 @@ class LightsTab(QWidget):
         found = None
         sections = {}
         for n, e in enumerate(entries, 1):
-            src = e["source"]
+            src = "free" if e["source"] == "own" else e["source"]
             if src not in sections:
                 head = QTreeWidgetItem([tr(SECTION[src])])
                 head.setFlags(Qt.ItemIsEnabled)
@@ -942,6 +1078,8 @@ class LightsTab(QWidget):
         if tab:
             add("swap", "Make it a Render Studio light", self.convert)
         else:
+            if e["source"] == "free":
+                add("mat_selection", "Make it an object of the drawing", self.make_object)
             act = add("light_attach", "Put on selected object", self.attach_to_selection, self.selected_object() is not None)
             act.setToolTip(tr("The light goes on the object selected in the model (it stays where it is)"))
             add("light_detach", "Free it", self.detach, on_object)
@@ -985,6 +1123,28 @@ class LightsTab(QWidget):
         key = item.data(0, Qt.UserRole) if item is not None else None
         self._show(key)
         self.app.viewport.update()
+        QTimer.singleShot(0, self._select_object)       # (the list is built anew by it: not inside its own signal)
+
+    def _select_object(self) -> None:
+        """The chosen light, when it is an object of the drawing, selected there too: ready to move."""
+        e = ops.entry(self.app.scene, self._key) if self._key is not None else None
+        scene = self.app.scene
+        if e is None or e["source"] != "own" or e["group"] not in scene.groups or scene.selection == {e["group"]} \
+                or getattr(scene, "edit_group", None) is not None or not scene.entity_selectable(e["group"]):
+            return
+        self._followed = e["group"].uid
+        scene.select([e["group"]])
+        ops.notify(self.app)
+
+    def _follow_selection(self):
+        """The key of the light object just selected in the drawing (None: nothing new to follow)."""
+        chosen = list(getattr(self.app.scene, "selection", ()) or ())
+        group = chosen[0] if len(chosen) == 1 and light_object.is_one(chosen[0]) else None
+        uid = getattr(group, "uid", None)
+        if uid == getattr(self, "_followed", None):
+            return None
+        self._followed = uid
+        return next((e["key"] for e in L.all_lights(self.app.scene) if e["group"] is group), None) if group is not None else None
 
     def _ticked(self, item, _col):
         key = item.data(0, Qt.UserRole)
@@ -1027,7 +1187,7 @@ class LightsTab(QWidget):
         self._filling = True
         widgets = [self.name, self.kind, self.power, self.unit, self.kelvin, self.kelvin_spin, self.radius,
                    self.spot_angle, self.spot_blend, self.shape, self.size, self.size_y, self.spread,
-                   self.sun_angle, self.heading, self.tilt, self.spin, *self.xyz, self.shadow]
+                   self.sun_angle, self.heading, self.tilt, self.spin, *self.xyz, self.shadow, *self.profile.values()]
         for w in widgets:
             w.blockSignals(True)
         try:
@@ -1056,6 +1216,9 @@ class LightsTab(QWidget):
                 w.setValue(v)
             self.shadow.setChecked(lt["shadow"])
             self.ies.setText(lt["ies"])
+            for key, box in self.profile.items():
+                if lt["profile"]:
+                    box.setValue(lt["profile"][key] * (100.0 if key in ("up", "oval") else 1.0))
         finally:
             for w in widgets:
                 w.blockSignals(False)
@@ -1064,6 +1227,7 @@ class LightsTab(QWidget):
         src = e["source"]
         says = {
             "free": tr("A Render Studio light, where it is placed."),
+            "own": tr("A light that is an object of the drawing: select it there to move, turn or copy it."),
             "object": tr("On «{name}»: it moves, turns and is copied with it. Place and aim are in the world.",
                          name=e['group'].name if e['group'] is not None else '?'),
             "tab": tr("A light of IngeTrazo's Render tab: both renders use it. Here only what that tab knows "
@@ -1093,7 +1257,7 @@ class LightsTab(QWidget):
     def unlock(self) -> None:
         """Back to a light of Render Studio's: the Blender light is dropped, its numbers stay."""
         e = ops.entry(self.app.scene, self._key)
-        if e is None or not e["world"].get("blender") or e["source"] != "free":
+        if e is None or not e["world"].get("blender") or e["source"] not in ("free", "own"):
             return
         lt = dict(e["world"])
         lt.pop("blender", None)
@@ -1118,12 +1282,16 @@ class LightsTab(QWidget):
             show(key, w, kind == "area")
         show("size_y", self.size_y, kind == "area" and lt["shape"] in ("rectangle", "ellipse"))
         show("sun_angle", self.sun_angle, kind == "sun")
-        show("aim", self.aim_row, kind != "point")
-        self.aim_btn.setVisible(kind != "point")
-        show("spin", self.spin, kind == "area")
+        shaped = kind in L.IES_TYPES and not tab and bool(lt["profile"] or lt["ies"])
+        show("aim", self.aim_row, kind != "point" or shaped)         # (a bulb with a profile looks somewhere)
+        self.aim_btn.setVisible(kind != "point" or shaped)
+        show("spin", self.spin, kind == "area" or shaped)
         show("shadow", self.shadow, not tab)
-        show("ies", self.ies_row, kind in L.IES_TYPES and not tab)
-        self.ies_note.setVisible(kind in L.IES_TYPES and not tab and bool(lt["ies"]))
+        self._applies["ies"] = kind in L.IES_TYPES and not tab
+        for key, box in self.profile.items():
+            show("p_" + key, box, self._applies["ies"] and bool(lt["profile"]) and not (key == "up" and kind == "spot"))
+        if self._applies["ies"]:
+            self._show_profile(lt)
         self.colour_btn.setVisible(not tab)
         # (the panel, built after this window, lets all its combos shrink: this one got no room in its row at all)
         self.unit.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
@@ -1139,9 +1307,11 @@ class LightsTab(QWidget):
         else:
             self.power_note.setText(f"≈ {L.lumens(lt):,.0f} lm".replace(",", " "))
         on_obj = src == "object"
-        copies = on_obj and len(e["key"][1]) == 1 and len(L.siblings(self.app.scene, e["group"])) > 1
+        own = src == "own"
+        copies = (on_obj or own) and len(e["key"][1]) == 1 and len(L.siblings(self.app.scene, e["group"])) > 1
         show("all_copies", self.all_copies, bool(copies))
         show("attach", self.attach_btn, not tab)
+        show("as_object", self.as_object_btn, src == "free")
         show("detach", self.detach_btn, on_obj)
         show("convert", self.convert_btn, tab)
         self.dup_btn.setEnabled(not tab)
@@ -1181,8 +1351,79 @@ class LightsTab(QWidget):
             return
         QSettings().setValue(_SETTINGS + "ies_dir", os.path.dirname(path))
         self.ies.setText(path)
-        self._changed()
+        self._set_profile(None)
+
+    def _engine_now(self):
+        """The engine the render will use, when the panel can tell ("cycles", "eevee" or None)."""
+        try:
+            return self.final_engine() if callable(getattr(self, "final_engine", None)) else None
+        except Exception:  # noqa: BLE001
+            return None
+
+    def _show_profile(self, lt) -> None:
+        """The card of the light's shape: what gives it, its figures and its diagram."""
+        mode = "own" if lt["profile"] else "file" if lt["ies"] else "none"
+        self.shaping.blockSignals(True)
+        self.shaping.setCurrentIndex(self.shaping.findData(mode))
+        self.shaping.blockSignals(False)
+        eevee = self._engine_now() == "eevee"
+        self.cycles_note.setText(tr("Only with Cycles. The render is now set to EEVEE, which does not show it: change the "
+                                    "engine in Quality.") if eevee else tr("Only with Cycles: EEVEE does not show it."))
+        self.cycles_note.setStyleSheet("color: #8a5a00" if eevee and mode != "none" else "color: gray; font-size: 11px")
+        grid = L.distribution(lt)
+        self.ies_row.setVisible(mode == "file")
+        self.ies_use.setVisible(mode == "file" and grid is not None)
+        if mode == "file" and grid is None:
+            self.ies_note.setText(tr("The file is not there, or it is not an IES profile: the light shines evenly."))
+        elif mode == "file":
+            has = L.profile_of(grid)
+            self.ies_note.setText(tr("The file: beam {beam:.0f}°, field {field:.0f}°, {lm:.0f} lm, opening {cm:.0f} cm. The power "
+                                     "set here stays the total; the profile gives its shape.", beam=has["beam"],
+                                     field=has["field"], lm=grid["lumens"] or grid["flux"], cm=100.0 * grid["opening"]))
+        self.ies_note.setVisible(mode == "file")
+        self.polar.set_grid(grid)
+
+    def _shaping_chosen(self, _i) -> None:
+        e = ops.entry(self.app.scene, self._key)
+        if self._filling or e is None:
+            return
         self._flush()
+        lt = ops.entry(self.app.scene, self._key)["world"]
+        mode = self.shaping.currentData()
+        if mode == "own":
+            if lt["profile"]:
+                return
+            grid = L.distribution(lt)               # (from the file's figures, or the spot's own cone)
+            beam = {"beam": lt["spot_angle"] * 0.8, "field": lt["spot_angle"]} if lt["type"] == "spot" else {}
+            self._set_profile(L.profile_of(grid) if grid is not None else L.clean_profile(beam))
+        elif mode == "none":
+            self.ies.setText("")
+            self._set_profile(None)
+        elif lt["ies"]:
+            self._set_profile(None)
+        else:
+            self._choose_ies()
+            self.refresh(select=self._key)          # (nothing chosen: the buttons as they were)
+
+    def _set_profile(self, profile) -> None:
+        """Write the chosen light's profile (None: the file's, if there is one)."""
+        self._timer.stop()
+        e = ops.entry(self.app.scene, self._key)
+        if e is None:
+            return
+        new = L.clean_light(dict(e["world"], ies=self.ies.text().strip(), profile=profile))
+        self.refresh(select=ops.update(self.app, self._key, new, self._copies(e)))
+
+    def _use_file_figures(self) -> None:
+        self._flush()
+        e = ops.entry(self.app.scene, self._key)
+        grid = L.distribution(e["world"]) if e is not None else None
+        if grid is None:
+            return
+        new = dict(e["world"], unit="lm", power=round(grid.get("lumens") or grid["flux"], 1))
+        if grid.get("opening"):
+            new["radius"] = round(grid["opening"] / 2.0, 4)
+        self.refresh(select=ops.update(self.app, self._key, L.clean_light(new), self._copies(e)))
 
     def _unit_changed(self, _i):
         if self._filling:
@@ -1208,7 +1449,7 @@ class LightsTab(QWidget):
             self._commit()
 
     def _copies(self, e) -> bool:
-        return e["source"] == "object" and self.all_copies.isChecked()
+        return e["source"] in ("object", "own") and self.all_copies.isChecked()
 
     def edited_light(self, e) -> dict:
         """The light as the editor now shows it (world coordinates)."""
@@ -1229,11 +1470,14 @@ class LightsTab(QWidget):
             lt["kelvin"], lt["color"] = None, list(self.custom)
         else:
             lt["kelvin"] = int(self.kelvin_spin.value())
-        lt.update(radius=self.radius.value(), spot_angle=self.spot_angle.value(),
-                  spot_blend=self.spot_blend.value(), shape=self.shape.currentData(),
-                  size=self.size.value(), size_y=self.size_y.value(), spread=self.spread.value(),
-                  sun_angle=self.sun_angle.value(), spin=self.spin.value(),
-                  shadow=self.shadow.isChecked(), ies=self.ies.text().strip())
+        for key, box in (("radius", self.radius), ("spot_angle", self.spot_angle), ("spot_blend", self.spot_blend),
+                         ("size", self.size), ("size_y", self.size_y), ("spread", self.spread),
+                         ("sun_angle", self.sun_angle), ("spin", self.spin)):
+            if abs(box.value() - lt[key]) > 0.51 * 10.0 ** -box.decimals():       # (not the rounding of what it shows)
+                lt[key] = box.value()
+        lt.update(shape=self.shape.currentData(), shadow=self.shadow.isChecked(), ies=self.ies.text().strip())
+        if lt.get("profile"):
+            lt["profile"] = {key: box.value() / (100.0 if key in ("up", "oval") else 1.0) for key, box in self.profile.items()}
         heading, tilt = L.angles_from_aim(e["world"]["dir"])
         if abs(heading - self.heading.value()) > 0.05 or abs(tilt - self.tilt.value()) > 0.05:
             lt["dir"] = L.aim_from_angles(self.heading.value(), self.tilt.value())
@@ -1281,7 +1525,7 @@ class LightsTab(QWidget):
         if aim:
             light["dir"] = L.aim_from_angles(315.0, 45.0)
         self._flush()
-        self.refresh(select=ops.add_free(self.app, light))
+        self.refresh(select=ops.add_object(self.app, light))
 
     def begin_pick(self, purpose: str, what=None):
         if purpose != "new" and self._key is None:
@@ -1324,7 +1568,7 @@ class LightsTab(QWidget):
                 if self.on_object.isChecked() and owner is not None:
                     key = ops.add_to_object(self.app, owner, light)
                 else:
-                    key = ops.add_free(self.app, light)
+                    key = ops.add_object(self.app, light)
                 self.refresh(select=key)
             elif purpose in ("move", "aim"):
                 e = ops.entry(self.app.scene, self._key)
@@ -1363,7 +1607,7 @@ class LightsTab(QWidget):
         if e["source"] == "object" and e["group"] is not None and len(e["key"][1]) == 1:
             key = ops.add_to_object(self.app, e["group"], copy_)
         else:
-            key = ops.add_free(self.app, copy_)
+            key = (ops.add_free if e["source"] == "free" else ops.add_object)(self.app, copy_)
         self.refresh(select=key)
 
     def _chosen_light(self) -> tuple:
@@ -1457,6 +1701,12 @@ class LightsTab(QWidget):
         self._flush()
         self.refresh(select=ops.attach(self.app, self._key, group))
 
+    def make_object(self):
+        """The chosen light, kept apart until now, becomes an object of the drawing."""
+        self._flush()
+        if self._key is not None and self._key[0] == "free":
+            self.refresh(select=ops.make_objects(self.app, [self._key])[0])
+
     def detach(self):
         self._flush()
         self.refresh(select=ops.detach(self.app, self._key))
@@ -1468,10 +1718,27 @@ class LightsTab(QWidget):
 
     # ---- the 3D view's pick -------------------------------------------------------------
     def on_view_pick(self, key):
+        e = ops.entry(self.app.scene, key) if key is not None else None
+        if e is not None and e["source"] == "own":          # the object it is, as any other
+            QTimer.singleShot(0, lambda: self._pick_object(e["group"]))
+            return
         self.view_pick = key
         if key is not None:
             self.select(key)
         self.app.viewport.update()
+
+    def _pick_object(self, group):
+        vp, scene = self.app.viewport, self.app.scene
+        clear = getattr(vp, "clear_extension_pick", None)
+        if callable(clear):
+            clear(notify=False)
+        top = group if group in scene.groups else next(
+            (e["key"][1][0] for e in L.all_lights(scene) if e["group"] is group), None)
+        if isinstance(top, str):                             # inside another object: that one
+            top = L.find_group(scene, (top,))
+        if top is not None and getattr(scene, "edit_group", None) is None:
+            scene.select([top])
+            ops.notify(self.app)
 
     def document_changed(self):
         self.view_pick = None
@@ -1481,11 +1748,11 @@ class LightsTab(QWidget):
             self._stale = True
             return
         self._stale = False
-        self.refresh()
+        self.refresh(select=self._follow_selection())
 
     def showEvent(self, ev):  # noqa: N802
         super().showEvent(ev)
         if getattr(self, "_stale", False):
             self._stale = False
-            self.refresh()
+            self.refresh(select=self._follow_selection())
         QTimer.singleShot(0, self._apply_view)      # (now in sight: its sample)

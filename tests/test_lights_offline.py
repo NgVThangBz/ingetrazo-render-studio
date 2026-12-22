@@ -153,7 +153,7 @@ ok(len(block) == 2 and all("energy" in lt and "basis" in lt for lt in block), "t
 
 # detach / attach
 kd = ops.detach(app, k2)
-ok(kd[0] == "free" and ops.entry(scene, kd) and close(ops.entry(scene, kd)["world"]["pos"], (2.8, 1.2, 2.0))
+ok(ops.entry(scene, kd) and ops.entry(scene, kd)["source"] == "own" and close(ops.entry(scene, kd)["world"]["pos"], (2.8, 1.2, 2.0))
    and not L.group_lights(lamp), "freeing a light keeps it where it is")
 hist.undo()
 ok(len(L.group_lights(lamp)) == 1 and ops.entry(scene, kd) is None, "undo puts it back on the object, in one step")

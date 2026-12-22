@@ -83,7 +83,7 @@ words = {"candle": "candle", "bulb": "bulbs", "bulb_big": "bulbs", "lantern": "b
          "tube": "fluorescent tube", "strip": "LED strip", "window": "window fill", "disk": "ceiling disc",
          "sun": "second sun", "moon": "moonlight"}
 ok(set(words) == {p[0] for p in LT.PRESETS} and all(w in page for w in words.values()), "the ready-made lights are named in the help")
-ok("IES profile" in page and "Cycles" in page and str(int(LT.LM_PER_W)) in page, "the help explains IES profiles and the lumens")
+ok("IES" in page and "Beam angle" in page and "Cycles" in page and str(int(LT.LM_PER_W)) in page, "the help explains IES profiles and the lumens")
 ok("Every copy of the component" in page and "Make it a Render Studio light" in page, "the help explains lights on objects and the Render tab's")
 # the Sun and Output tabs
 from render_studio import output as OUT

@@ -18,6 +18,14 @@ Als dos repositoris, `main` és la branca bona.
 
 El botó **Biblioteca** al costat de Materials i Llums, i desar-hi llums i materials (`library_link.py`). La pestanya Llums de la Biblioteca 0.9.0 el necessita: funcionarà quan es publiqui una versió de Render Studio posterior a la 0.37.0.
 
+## Llums com a objectes i forma IES (en una PR, sense publicar)
+
+Cada llum nova és un component del dibuix (`light_object.py`) i la forma IES es pot definir a Expert (`profile`, només Cycles). Pendent:
+
+- Provar-ho a mà a Windows i amb un model gran: moure una llum amb l'eina d'IngeTrazo torna a exportar el model a la vista prèvia (no s'ha mesurat).
+- Una llum d'àrea posada **sobre un altre objecte** no gira el seu rectangle quan l'objecte gira al voltant de l'eix de la llum (ja era així; s'ha deixat perquè els dibuixos desats no canviïn).
+- Els textos nous només són en català i castellà.
+
 ## Render Studio dins IngeTrazo
 
 - Des d'IngeTrazo 0.6.5 (9-12-2026) Render Studio hi ve inclòs i és el render principal (issue #9). El repositori continua sent on es desenvolupa; cada versió nova la porta IngeTrazo.

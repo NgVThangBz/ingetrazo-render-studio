@@ -174,12 +174,19 @@ capped at 80 % so they do not glow, and a light finish of saturation and vignett
 <p>The <b>Lights…</b> button of the panel opens the lights window: the list and the adding on the left; on the right a
 sketch of the chosen light, its name, its kind (big buttons) and its settings in folding groups. <b>Expert mode</b> adds
 the <b>Expert</b> tab with every setting of the light, a search box and an <b>eye</b> each: the exact place and aim, bulb
-size, soft edge, spread, the IES profile and putting it on an object start hidden there. A light edited in Blender shows
-only its name and place, with <b>Unlock</b>. <b>Edit in Blender…</b> (for experts) opens the free lights in Blender over
+size, soft edge, spread, the shape of the light (IES) and putting it on an object start hidden there. A light edited in Blender shows
+only its name and place, with <b>Unlock</b>. <b>Edit in Blender…</b> (for experts) opens the lights that are not on another object in Blender over
 a floor and a cube; each time you save (Ctrl+S) they come back here, one undo step.</p>
 <p>Lights place lights for the render, of the four kinds Blender has. They are drawn in
 the 3D view (a bulb, a spot's cone, an area light's outline and the way it faces, a sun's rays), in their colour,
 grey when off; <b>Show in the 3D view</b> hides them. Click one with the Select tool to choose it; Supr deletes it.</p>
+<p><b>A light is an object of the drawing.</b> A new light has a small figure in the 3D view: select it and use IngeTrazo's
+own <b>Move</b>, <b>Rotate</b> and copy (Move with Ctrl), hide it or put it in a group, as any object. The figure is not in the
+render. Selecting it there chooses it in this window, and the other way round; a right click on it has <b>Light settings…</b>.
+New lights go to a layer of their own, <b>Render Studio lights</b>: hiding
+it, or turning <b>Show in the 3D view</b> off, hides the figures and the beams but the lights still shine in the render. A light you
+put on another layer goes off with that layer, as any object. <b>Scale</b> changes the size of an area light. Exploding it loses the light. The lights of earlier drawings stay as they were:
+<b>Make it an object of the drawing</b> gives them their figure.</p>
 <table cellspacing='0' cellpadding='3' width='100%'>
 <tr><td valign='top'><b>Point light</b></td><td>A bulb that lights all round. <b>Bulb size</b>: bigger, softer shadows.</td></tr>
 <tr><td valign='top'><b>Spot</b></td><td>A cone of light: <b>Beam angle</b> and <b>Soft edge</b> (0 a hard edge, 1 it fades
@@ -210,9 +217,11 @@ brightness, so what counts most is how the lights compare. <b>Colour</b>: a temp
 sky (12 000 K), or a colour of your own (<b>…</b>). <b>Aim</b>: a heading (0° north, 90° east) and a tilt below the
 horizon (90° straight down), or <b>Aim…</b> and a click on the point to look at. <b>Place</b>: X, Y, Z, or <b>Move…</b>
 and a click. <b>Casts shadows</b> can be turned off for a fill light.</p>
-<p><b>IES profile</b> (point lights and spots): a manufacturer's photometric file gives the light its real shape (the
-scallops of a downlight on a wall). The power set here stays the total; the profile only shapes it. Only <b>Cycles</b>
-reads it: EEVEE lights the same lamp evenly.</p>
+<p><b>Shape of the light (IES)</b> (point lights and spots; in Expert): <b>Even</b>, <b>From a file</b> (a manufacturer's
+photometric file, with the scallops of a downlight on a wall) or <b>My own</b>, with the figures of a lamp's data sheet:
+<b>Beam angle</b> (half of the peak), <b>Field angle</b> (a tenth), <b>Peak off the axis</b> (the «batwing» of an office lamp),
+<b>Light backwards</b> and <b>Beam across</b> (an oval beam). The polar diagram shows the result. The power set here stays the
+total; <b>Use the file's power and size</b> takes the file's. <b>Only with Cycles</b>: EEVEE does not show it.</p>
 <p><b>The Render tab's lights.</b> The point lights and spots placed in IngeTrazo's own Render tab are listed too,
 dashed in the 3D view, and both renders use them. Here only what that tab knows can change (place, aim, power,
 colour, beam); <b>Make it a Render Studio light</b> moves one here, with every setting (the Render tab then no
