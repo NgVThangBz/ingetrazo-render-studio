@@ -1372,5 +1372,10 @@
 "Ctrl or Shift and a click choose several.": "กด Ctrl หรือ Shift แล้วคลิกเพื่อเลือกหลายรายการ",
 "Load": "โหลด",
 "Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "อ่าน {name} ไม่ได้ ไฟล์อาจเสียหาย หรือบันทึกด้วย Blender ที่ใหม่กว่ารุ่นที่ Render Studio ใช้",
-"{name} has no materials.": "{name} ไม่มีวัสดุ"
+"{name} has no materials.": "{name} ไม่มีวัสดุ",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "นำแสงที่บันทึกไว้ หรือแสงจากไฟล์ Blender (.blend) เข้ามาในแบบนี้: คลิกตำแหน่งที่จะวาง",
+"{file} has {n} lights. Choose which to load:": "{file} มีแสง {n} ดวง เลือกดวงที่จะโหลด:",
+"{name} has no lights.": "{name} ไม่มีแสง",
+"{n} lights loaded.": "โหลดแสงแล้ว {n} ดวง",
+"Click the floor in the middle of where the lights go": "คลิกพื้นตรงกลางตำแหน่งที่จะวางแสง"
 }

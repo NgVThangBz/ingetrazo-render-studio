@@ -140,7 +140,6 @@
 "Search a light…": "Buscar una luz…",
 "Ready-made…": "Predefinidas…",
 "Add a ready-made light: a candle, bulbs, downlights, panels, a moon… Then click where it goes.": "Añade una luz predefinida: una vela, bombillas, focos empotrados, paneles, una luna… Luego haz clic donde va.",
-"Bring a saved light into this drawing: click where it goes.": "Trae una luz guardada a este dibujo: haz clic donde va.",
 "Switched on": "Encendida",
 "Rename the light": "Cambiar el nombre de la luz",
 "Default values": "Valores por defecto",
@@ -1419,5 +1418,10 @@
 "The light gets a small figure in the drawing, to select, move, turn and copy it with IngeTrazo's own tools. The figure is not in the render, and the light stays as it is.": "La luz recibe una pequeña figura en el dibujo, para seleccionarla, moverla, girarla y copiarla con las herramientas de IngeTrazo. La figura no sale en el render y la luz queda igual.",
 "The light leaves its object and stays where it is, as an object of its own": "La luz deja su objeto y se queda donde está, como un objeto propio",
 "The new light goes on the object (group or component) whose face you click: it moves, turns and is copied with it. Off: the light is an object of its own, with a small figure that is not in the render; IngeTrazo's Move, Rotate and copy work on it.": "La luz nueva va al objeto (grupo o componente) cuya cara pulses: se mueve, gira y se copia con él. Desactivado: la luz es un objeto propio, con una pequeña figura que no sale en el render; se mueve, se gira y se copia con las herramientas de IngeTrazo.",
-"For experts: open the lights in Blender, over a floor and a cube, and work there; each time you save (Ctrl+S) they come back here. A light that gets something Render Studio's lights do not have (nodes, other settings) comes back as a Blender light, kept whole in the list. Only Render Studio's own lights (those not on another object, not the Render tab's).": "Para expertos: abre las luces en Blender, sobre un suelo y un cubo, y trabaja allí; cada vez que guardes (Ctrl+S) vuelven aquí. Una luz con algo que las de Render Studio no tienen (nodos, otros ajustes) vuelve como luz de Blender, entera en la lista. Solo las luces propias de Render Studio (no las que van en otro objeto ni las de la pestaña Render)."
+"For experts: open the lights in Blender, over a floor and a cube, and work there; each time you save (Ctrl+S) they come back here. A light that gets something Render Studio's lights do not have (nodes, other settings) comes back as a Blender light, kept whole in the list. Only Render Studio's own lights (those not on another object, not the Render tab's).": "Para expertos: abre las luces en Blender, sobre un suelo y un cubo, y trabaja allí; cada vez que guardes (Ctrl+S) vuelven aquí. Una luz con algo que las de Render Studio no tienen (nodos, otros ajustes) vuelve como luz de Blender, entera en la lista. Solo las luces propias de Render Studio (no las que van en otro objeto ni las de la pestaña Render).",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "Trae a este dibujo una luz guardada, o las luces de un archivo de Blender (.blend): haz clic donde van.",
+"{file} has {n} lights. Choose which to load:": "{file} tiene {n} luces. Elige cuáles cargar:",
+"{name} has no lights.": "{name} no tiene luces.",
+"{n} lights loaded.": "{n} luces cargadas.",
+"Click the floor in the middle of where the lights go": "Haz clic en el suelo, en el centro de donde van las luces"
 }

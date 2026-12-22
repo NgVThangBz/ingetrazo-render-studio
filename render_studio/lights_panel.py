@@ -38,7 +38,7 @@ from . import colour_scale, icons, wheel_guard, widgets
 from . import blender_edit as BlenderEdit
 from . import material_view as MV
 from .material_preview import MaterialPreview
-from . import library_link, light_file
+from . import blend_import, library_link, light_file
 from .sample_pane import SampleSplitter, SampleView
 from . import light_object, light_ops as ops, light_view, lights as L
 
@@ -427,7 +427,8 @@ class LightsTab(QWidget):
         self.save_btn = MV.save_button("Keep the chosen light in the Library, to have it in every drawing. The arrow: save it "
                                        "to disk, to take it to another computer.", self._save_places())
         self.save_btn.clicked.connect(self.save_current)
-        self.load_btn = MV.tool_button("Load…", "folder", "Bring a saved light into this drawing: click where it goes.",
+        self.load_btn = MV.tool_button("Load…", "folder", "Bring a saved light into this drawing, or the lights of a Blender "
+                                       "file (.blend): click where they go.",
                                        under=True)
         self.load_btn.clicked.connect(self.load_from_file)
         self.del_btn = MV.tool_button("Delete", "trash", "Take the chosen light out of the drawing.", under=True)
@@ -775,6 +776,7 @@ class LightsTab(QWidget):
     def _build_foot(self, right, outer):
         foot = QHBoxLayout()
         foot.setContentsMargins(0, 0, self._scroll_room, 0)
+        self._import = None                 # the .blend being read, if any
         self.find_blender = None            # set by the panel: the Blender to open (or None)
         self.edit_scene = None              # set by the panel: opens the whole scene in Blender, to edit the lights in it
         self.blender_btn = MV.tool_button(
@@ -894,6 +896,7 @@ class LightsTab(QWidget):
         super().hideEvent(ev)
         if not ev.spontaneous() and getattr(self, "_ready", False):
             self.sampler.stop()                  # out of sight: its Blender goes
+            self._stop_import()
 
     def _help(self):
         from . import ui_help
@@ -1494,11 +1497,12 @@ class LightsTab(QWidget):
         self.refresh(select=ops.add_object(self.app, light))
 
     def begin_pick(self, purpose: str, what=None):
-        if purpose != "new" and self._key is None:
+        if purpose not in ("new", "several") and self._key is None:
             return
         self._flush()
         self._picking = (purpose, what)
         prompts = {"new": tr("Click where the light goes"),
+                   "several": tr("Click the floor in the middle of where the lights go"),
                    "move": tr("Click the light's new place"),
                    "aim": tr("Click the point the light looks at")}
         tool = light_view.make_pick_tool(prompts[purpose], self._picked, self._end_pick)
@@ -1536,6 +1540,10 @@ class LightsTab(QWidget):
                 else:
                     key = ops.add_object(self.app, light)
                 self.refresh(select=key)
+            elif purpose == "several":
+                keys = ops.add_objects(self.app, blend_import.moved_to(what, list(point)))
+                self.refresh(select=keys[0])
+                self.blender_note.setText(f"{tr('{n} lights loaded.', n=len(keys))} {self.blender_note.text()}".strip())
             elif purpose in ("move", "aim"):
                 e = ops.entry(self.app.scene, self._key)
                 if e is not None:
@@ -1620,8 +1628,11 @@ class LightsTab(QWidget):
         """A saved light into this drawing: it goes where the next click says (a sun, over the model)."""
         start = str(QSettings().value(_SETTINGS + "dir", "") or Path.home())
         path, _f = QFileDialog.getOpenFileName(self, tr("Load a light"), start, self._file_filter(
-            light_file.SUFFIX, light_file.OLD_SUFFIX))
+            light_file.SUFFIX, light_file.OLD_SUFFIX, blend_import.EXTENSION))
         if not path:
+            return
+        if blend_import.is_blend(path):
+            self._read_blend(path)
             return
         light = light_file.read(path)
         if light is None:
@@ -1632,6 +1643,54 @@ class LightsTab(QWidget):
             self._place_sun(light, aim=False)
         else:
             self.begin_pick("new", light)
+
+    # -- a .blend: Blender reads it while the window stays usable --
+    def _read_blend(self, path):
+        """The lights of the .blend ``path``, those chosen when it has more than one."""
+        found = self.find_blender() if callable(self.find_blender) else None
+        if found is None:
+            self.blender_note.setText(tr("Blender was not found: choose it in the Render Studio panel."))
+            return
+        self._stop_import()
+        job = self._import = blend_import.BlendImport(found, path, self, kind="lights")
+
+        def over(text=""):
+            self._import = None
+            self.load_btn.setEnabled(True)
+            self.blender_note.setText(text)
+
+        def done(items):
+            over()
+            QSettings().setValue(_SETTINGS + "dir", str(Path(path).parent))
+            try:
+                self._load_lights(blend_import.to_lights(items))
+            except Exception as exc:  # noqa: BLE001 - say it, never crash the app
+                _log.exception("could not load %s", Path(path).name)
+                self.blender_note.setText(tr("Could not take the changes: {error}", error=exc))
+                return
+            self.blender_note.setText(blend_import.remarks(items))
+        job.done.connect(done)
+        job.failed.connect(over)
+        job.stopped.connect(over)
+        self.load_btn.setEnabled(False)
+        self.blender_note.setText(tr("Reading {name} with Blender…", name=Path(path).name))
+        job.start()
+
+    def _stop_import(self):
+        if self._import is not None:
+            self._import.stop()
+            self._import = None
+            self.load_btn.setEnabled(True)
+            self.blender_note.setText("")
+
+    def _load_lights(self, lights):
+        """One light goes where the next click says, as a saved one; several keep their arrangement around the click."""
+        if len(lights) == 1 and lights[0]["type"] != "sun":
+            self.begin_pick("new", lights[0])
+        elif len(lights) == 1:
+            self._place_sun(lights[0], aim=False)
+        elif lights:
+            self.begin_pick("several", lights)
 
     def delete(self):
         if self._key is None:

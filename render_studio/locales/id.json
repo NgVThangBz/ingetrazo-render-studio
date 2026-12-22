@@ -1372,5 +1372,10 @@
 "Ctrl or Shift and a click choose several.": "Ctrl atau Shift dan klik untuk memilih beberapa.",
 "Load": "Muat",
 "Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "Tidak dapat membaca {name}. Mungkin rusak, atau disimpan dengan Blender yang lebih baru daripada yang dipakai Render Studio.",
-"{name} has no materials.": "{name} tidak memiliki material."
+"{name} has no materials.": "{name} tidak memiliki material.",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "Membawa lampu tersimpan, atau lampu dari berkas Blender (.blend), ke gambar ini: klik tempatnya.",
+"{file} has {n} lights. Choose which to load:": "{file} memiliki {n} lampu. Pilih yang akan dimuat:",
+"{name} has no lights.": "{name} tidak memiliki lampu.",
+"{n} lights loaded.": "{n} lampu dimuat.",
+"Click the floor in the middle of where the lights go": "Klik lantai di tengah tempat lampu-lampu itu"
 }

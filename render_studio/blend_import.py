@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""«Load…» with a .blend file: its materials brought into the drawing as if they had been edited in Blender.
+"""«Load…» with a .blend file: its materials (or its lights) brought into the drawing as if they had been edited in Blender.
 
 A Blender without a window reads the file (``blender/import_blend.py``: it never opens it, so no script of it
 runs) and answers with a package per material: a small .blend with that material and its pictures. The material's
 settings keep the package under ``"blender"``, exactly as «Edit in Blender…» leaves it: the render uses it as it is,
-the editor says so and hides its own settings, and «Edit in Blender…» opens it.
+the editor says so and hides its own settings, and «Edit in Blender…» opens it. A light comes as Render Studio's own;
+only one with something those have not (nodes, say) brings its package.
 """
 from __future__ import annotations
 
 import json
 import logging
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -71,6 +73,27 @@ def to_material(item):
                     opacity=round(max(0.02, opacity), 3) if opacity < 0.999 else None), spec
 
 
+def to_lights(items) -> list:
+    """The lights taken from a .blend as Render Studio's own, where they were in it."""
+    from . import blender_edit as BE
+    out = []
+    for item in items:
+        for lt in BE.lights_from_blender([], [dict(item, id="")]):
+            # its own name; the one Blender gives by itself («Spot», «Area.001») says nothing its kind does not
+            plain = re.fullmatch(r"(Light|Point|Spot|Area|Sun)([ .]\d+)?", item["name"])
+            out.append(dict(lt, name="" if plain else item["name"]))
+    return out
+
+
+def moved_to(lights, point) -> list:
+    """``lights`` as they were among themselves, their middle over ``point`` and the floor of their file (its zero) at
+    its height. A sun lights from everywhere, so its place does not count for the middle."""
+    placed = [lt for lt in lights if lt["type"] != "sun"] or lights
+    xs, ys = ([lt["pos"][i] for lt in placed] for i in (0, 1))
+    move = (point[0] - (min(xs) + max(xs)) / 2, point[1] - (min(ys) + max(ys)) / 2, point[2])
+    return [dict(lt, pos=[a + b for a, b in zip(lt["pos"], move)]) for lt in lights]
+
+
 def remarks(items) -> str:
     """What the person should know of what was taken: '' when it all came as it was."""
     said = []
@@ -85,15 +108,17 @@ def remarks(items) -> str:
 
 
 class ChooseDialog(QDialog):
-    """Which of the file's materials: several with «Load…», one to replace another."""
+    """Which of the file's materials or lights: several with «Load…», one to replace another."""
 
-    def __init__(self, parent, file_name, names, several=True):
+    def __init__(self, parent, file_name, names, several=True, kind="materials"):
         super().__init__(parent)
-        self.setWindowTitle(tr("Load a material"))
+        lights = kind == "lights"
+        self.setWindowTitle(tr("Load a light") if lights else tr("Load a material"))
         self.resize(360, 420)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(10, 10, 10, 10)
-        label = QLabel(tr("{file} has {n} materials. Choose which to load:", file=file_name, n=len(names)))
+        label = QLabel(tr("{file} has {n} lights. Choose which to load:", file=file_name, n=len(names)) if lights else
+                       tr("{file} has {n} materials. Choose which to load:", file=file_name, n=len(names)))
         label.setWordWrap(True)
         lay.addWidget(label)
         self.search = QLineEdit()
@@ -142,16 +167,17 @@ class BlendImport(QObject):
     failed = Signal(str)
     stopped = Signal()
 
-    def __init__(self, found, path, parent=None, *, several=True, choose=None):
+    def __init__(self, found, path, parent=None, *, several=True, choose=None, kind="materials"):
         super().__init__(parent)
         self.found, self.path, self.several = found, Path(path), several
+        self.kind = kind                                 # or "lights"
         self.choose = choose or self._ask                # (tests answer for the person)
         self.folder = None
         self._proc = None
         self._over = False
 
     def _ask(self, names):
-        dlg = ChooseDialog(self.parent(), self.path.name, names, self.several)
+        dlg = ChooseDialog(self.parent(), self.path.name, names, self.several, self.kind)
         return dlg.chosen() if dlg.exec() == QDialog.Accepted else []
 
     def start(self) -> None:
@@ -162,7 +188,7 @@ class BlendImport(QObject):
         from .blender_session import BlenderSession
         out = self.folder / ("list.json" if names is None else "taken.json")
         args = [*self.found.command[1:], "-b", "--factory-startup", "--disable-autoexec", "--python", str(SCRIPT), "--",
-                str(self.path), str(out)]
+                *(["lights"] if self.kind == "lights" else []), str(self.path), str(out)]
         if names is not None:
             chosen = self.folder / "names.json"
             chosen.write_text(json.dumps(names), encoding="utf-8")
@@ -190,13 +216,14 @@ class BlendImport(QObject):
                                       "one Render Studio uses.", name=self.path.name))
         elif answer.get("taken"):
             self._end(self.done, answer["taken"])
-        elif not answer.get("materials"):
-            self._end(self.failed, tr("{name} has no materials.", name=self.path.name))
+        elif not answer.get(self.kind):
+            self._end(self.failed, tr("{name} has no lights.", name=self.path.name) if self.kind == "lights" else
+                      tr("{name} has no materials.", name=self.path.name))
         elif not listing or "taken" in answer:
             _log.warning("%s: nothing taken: %s", self.path.name, said[-2000:])
             self._end(self.failed, tr("Could not read the Blender file."))
         else:
-            names = self.choose(answer["materials"])
+            names = self.choose(answer[self.kind])
             if self._over:
                 return
             if names:

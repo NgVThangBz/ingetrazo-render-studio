@@ -1372,5 +1372,10 @@
 "Ctrl or Shift and a click choose several.": "Mit Strg oder Umschalt und Klick mehrere wählen.",
 "Load": "Laden",
 "Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "{name} konnte nicht gelesen werden. Die Datei ist vielleicht beschädigt oder mit einem neueren Blender gespeichert, als Render Studio verwendet.",
-"{name} has no materials.": "{name} hat keine Materialien."
+"{name} has no materials.": "{name} hat keine Materialien.",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "Holt ein gespeichertes Licht oder die Lichter einer Blender-Datei (.blend) in diese Zeichnung: klicken Sie, wohin sie kommen.",
+"{file} has {n} lights. Choose which to load:": "{file} hat {n} Lichter. Welche sollen geladen werden?",
+"{name} has no lights.": "{name} hat keine Lichter.",
+"{n} lights loaded.": "{n} Lichter geladen.",
+"Click the floor in the middle of where the lights go": "Auf den Boden klicken, in die Mitte der künftigen Lichter"
 }

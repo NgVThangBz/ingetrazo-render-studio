@@ -1372,5 +1372,10 @@
 "Ctrl or Shift and a click choose several.": "Ctrl または Shift を押しながらクリックすると複数選べます。",
 "Load": "読み込む",
 "Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "{name} を読み込めませんでした。破損しているか、Render Studio が使う Blender より新しい版で保存された可能性があります。",
-"{name} has no materials.": "{name} にはマテリアルがありません。"
+"{name} has no materials.": "{name} にはマテリアルがありません。",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "保存したライト、または Blender ファイル (.blend) のライトをこの図面に読み込みます。置く場所をクリックしてください。",
+"{file} has {n} lights. Choose which to load:": "{file} には {n} 個のライトがあります。読み込むものを選んでください:",
+"{name} has no lights.": "{name} にはライトがありません。",
+"{n} lights loaded.": "{n} 個のライトを読み込みました。",
+"Click the floor in the middle of where the lights go": "ライトを置く場所の中央の床をクリック"
 }

@@ -1372,5 +1372,10 @@
 "Ctrl or Shift and a click choose several.": "Ctrl 또는 Shift를 누르고 클릭하면 여러 개를 선택합니다.",
 "Load": "불러오기",
 "Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "{name}을(를) 읽을 수 없습니다. 손상되었거나 Render Studio가 사용하는 Blender보다 새 버전에서 저장되었을 수 있습니다.",
-"{name} has no materials.": "{name}에 재질이 없습니다."
+"{name} has no materials.": "{name}에 재질이 없습니다.",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "저장한 조명이나 Blender 파일(.blend)의 조명을 이 도면으로 가져옵니다. 놓을 곳을 클릭하세요.",
+"{file} has {n} lights. Choose which to load:": "{file}에 조명이 {n}개 있습니다. 불러올 조명을 선택하세요:",
+"{name} has no lights.": "{name}에 조명이 없습니다.",
+"{n} lights loaded.": "조명 {n}개를 불러왔습니다.",
+"Click the floor in the middle of where the lights go": "조명을 놓을 곳의 가운데 바닥을 클릭하세요"
 }

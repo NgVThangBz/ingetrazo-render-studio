@@ -1372,5 +1372,10 @@
 "Ctrl or Shift and a click choose several.": "Ctrl или Shift и щракване избират няколко.",
 "Load": "Зареждане",
 "Could not read {name}. It may be damaged, or saved by a newer Blender than the one Render Studio uses.": "{name} не може да се прочете. Може да е повреден или запазен с по-нов Blender от този, който Render Studio използва.",
-"{name} has no materials.": "{name} няма материали."
+"{name} has no materials.": "{name} няма материали.",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "Добавя в този чертеж запазена светлина или светлините от файл на Blender (.blend): щракнете къде да бъдат.",
+"{file} has {n} lights. Choose which to load:": "Светлини в {file}: {n}. Изберете кои да се заредят:",
+"{name} has no lights.": "{name} няма светлини.",
+"{n} lights loaded.": "Заредени светлини: {n}.",
+"Click the floor in the middle of where the lights go": "Щракнете върху пода в средата на мястото за светлините"
 }

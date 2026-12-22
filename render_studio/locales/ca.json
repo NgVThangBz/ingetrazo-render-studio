@@ -140,7 +140,6 @@
 "Search a light…": "Cerca una llum…",
 "Ready-made…": "Predefinides…",
 "Add a ready-made light: a candle, bulbs, downlights, panels, a moon… Then click where it goes.": "Afegeix una llum predefinida: una espelma, bombetes, focus encastats, panells, una lluna… Després clica on va.",
-"Bring a saved light into this drawing: click where it goes.": "Porta una llum desada a aquest dibuix: clica on va.",
 "Switched on": "Encesa",
 "Rename the light": "Canvia el nom de la llum",
 "Default values": "Valors per defecte",
@@ -1419,5 +1418,10 @@
 "The light gets a small figure in the drawing, to select, move, turn and copy it with IngeTrazo's own tools. The figure is not in the render, and the light stays as it is.": "La llum rep una petita figura al dibuix, per seleccionar-la, moure-la, girar-la i copiar-la amb les eines d'IngeTrazo. La figura no surt al render i la llum queda igual.",
 "The light leaves its object and stays where it is, as an object of its own": "La llum deixa el seu objecte i es queda on és, com un objecte propi",
 "The new light goes on the object (group or component) whose face you click: it moves, turns and is copied with it. Off: the light is an object of its own, with a small figure that is not in the render; IngeTrazo's Move, Rotate and copy work on it.": "La llum nova va a l'objecte (grup o component) la cara del qual cliquis: es mou, gira i es copia amb ell. Desactivat: la llum és un objecte propi, amb una petita figura que no surt al render; es mou, es gira i es copia amb les eines d'IngeTrazo.",
-"For experts: open the lights in Blender, over a floor and a cube, and work there; each time you save (Ctrl+S) they come back here. A light that gets something Render Studio's lights do not have (nodes, other settings) comes back as a Blender light, kept whole in the list. Only Render Studio's own lights (those not on another object, not the Render tab's).": "Per a experts: obre les llums al Blender, sobre un terra i un cub, i treballa-hi; cada vegada que deses (Ctrl+S) tornen aquí. Una llum amb alguna cosa que les de Render Studio no tenen (nodes, altres ajustos) torna com a llum de Blender, sencera a la llista. Només les llums pròpies de Render Studio (no les que van en un altre objecte ni les de la pestanya Render)."
+"For experts: open the lights in Blender, over a floor and a cube, and work there; each time you save (Ctrl+S) they come back here. A light that gets something Render Studio's lights do not have (nodes, other settings) comes back as a Blender light, kept whole in the list. Only Render Studio's own lights (those not on another object, not the Render tab's).": "Per a experts: obre les llums al Blender, sobre un terra i un cub, i treballa-hi; cada vegada que deses (Ctrl+S) tornen aquí. Una llum amb alguna cosa que les de Render Studio no tenen (nodes, altres ajustos) torna com a llum de Blender, sencera a la llista. Només les llums pròpies de Render Studio (no les que van en un altre objecte ni les de la pestanya Render).",
+"Bring a saved light into this drawing, or the lights of a Blender file (.blend): click where they go.": "Porta a aquest dibuix una llum desada, o les llums d'un fitxer de Blender (.blend): clica on van.",
+"{file} has {n} lights. Choose which to load:": "{file} té {n} llums. Tria quines vols carregar:",
+"{name} has no lights.": "{name} no té llums.",
+"{n} lights loaded.": "{n} llums carregades.",
+"Click the floor in the middle of where the lights go": "Clica al terra, al mig d'on van les llums"
 }
