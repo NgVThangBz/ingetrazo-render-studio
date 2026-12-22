@@ -26,6 +26,7 @@ tab, win = panel.lights_tab, panel.lights_window
 from core.history import History                  # (the reference panel has no undo history of its own)
 panel.app.viewport.history = History(panel.app.scene)
 win.show()
+tab.sampler.ask = lambda *a, **k: None         # (a computer with Blender: none is started)
 tab.refresh(); qa.processEvents()
 seen = lambda key: tab.blocks[key].isVisibleTo(tab)
 ok(not tab.buttons.isVisibleTo(tab) and not any(c.isVisibleTo(tab) for c, _k in tab.cards.values()) and not seen("name"),
@@ -93,7 +94,8 @@ tab._preset_chosen(tab.preset.findData("file"))
 ok(len(picked) == 1 and picked[0][0] == "new" and picked[0][1]["type"] == now["type"], "«From a file…»: the next click places it")
 
 # the sample stays above the settings, at the height it is given
-ok(tab.split.pane.isVisibleTo(tab) and tab.preview.isVisibleTo(tab) and not tab.scroll.widget().isAncestorOf(tab.preview),
+ok(tab.split.pane.isVisibleTo(tab) and (tab.sample if tab._can_render() else tab.preview).isVisibleTo(tab)
+   and not any(tab.scroll.widget().isAncestorOf(w) for w in (tab.sample, tab.preview)),
    "the sample is not in what scrolls")
 tab.split.set_height(300); qa.processEvents()
 ok(abs(tab.split.pane.height() - 300) <= 1, f"it can be made taller ({tab.split.pane.height()})")
