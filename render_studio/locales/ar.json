@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "بقع كبيرة ناعمة أفتح وأغمق قليلًا، كي لا يكون السطح الكبير بدرجة واحدة.",
 "Translucency": "نفاذ الضوء",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "الضوء الذي يعبر سطحًا رقيقًا: الأوراق والستائر والورق وأغطية المصابيح.",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "زجاج أوبال أو حليبي: يضيء بما خلفه ويطمسه. 0 زجاج شفاف؛ وعند 100% لا يُرى شيء من خلاله.",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "عُدّلت في Blender: يستخدم الرندر المادة تمامًا كما تركتها. إعداداتها مخفية هنا.",
 "Choose the program…": "اختيار البرنامج…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "تُفتح الصورة كنسخة وتعود إلى المادة كلما حُفظت هناك (خطوة تراجع في كل مرة)؛ ولا يُمس الملف الأصلي. في GIMP احفظ عبر ملف ▸ الكتابة فوق (أو تصدير باسم).",

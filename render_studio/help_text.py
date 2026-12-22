@@ -364,7 +364,8 @@ view</b> goes back. The eyes change what is in view, never a value. The finer se
 <b>Relief height</b> in millimetres. Also: the <b>lowest and highest roughness</b> a roughness map stands for, the
 <b>ambient occlusion</b> strength of a texture set, <b>Tone variation</b> and <b>Translucency</b>. <b>Break the
 repetition</b> (Variation group) hides a picture's repeat on irregular surfaces; not for bricks or tiles with joints.
-The <b>Foliage</b> type is for leaves and thin cloth: light comes through them. <b>Normals</b> also say there whether the map
+The <b>Foliage</b> type is for leaves and thin cloth: light comes through them. On a <b>Glass</b>, <b>Translucency</b>
+makes it opal or milky: it lights up, but what is behind it is no longer seen. <b>Normals</b> also say there whether the map
 is <b>OpenGL</b> or <b>DirectX</b>, and every black-and-white map has <b>Invert</b> and its contrast. Choosing a
 displacement with the amount at 0 sets it to 0.5.</p>
 <p>Controls how each material of the model <b>renders</b>, in a few simple settings. The list shows the

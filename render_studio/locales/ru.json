@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "Крупные мягкие пятна чуть светлее и темнее, чтобы большая поверхность не была однотонной.",
 "Translucency": "Просвечивание",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "Свет, проходящий сквозь тонкую поверхность: листья, шторы, бумага, абажуры.",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "Опаловое или молочное стекло: светится от того, что за ним, и размывает это. 0 — прозрачное стекло; при 100 % сквозь него ничего не видно.",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "Изменён в Blender: рендер использует материал точно в том виде, как вы его оставили. Его настройки здесь скрыты.",
 "Choose the program…": "Выбрать программу…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "Картинка открывается как копия и возвращается в материал при каждом сохранении (каждый раз один шаг отмены); исходный файл не изменяется. В GIMP сохраняйте через Файл ▸ Перезаписать (или Экспортировать как).",

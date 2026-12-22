@@ -2,6 +2,11 @@
 
 The newest first. Versions before 0.29.0 are told in the git history and in the release notes on GitHub.
 
+## Not published yet
+
+- **Opal glass:** a *Glass* material has **Translucency** too, in the Expert tab. The glass lights up with what is behind it, keeps its shine, and
+  hides what is on the other side: at 100 % nothing is seen through. It is 0 until you move it, so the glass you have renders the same.
+
 ## 0.38.0
 
 - **The Library beside Materials and Lights:** a button opens Render Studio Library, which keeps your lights and materials for any drawing. Its

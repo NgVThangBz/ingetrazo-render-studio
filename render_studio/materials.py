@@ -158,7 +158,8 @@ def shown_controls(kind: str, *, picture: bool = False, normal: bool = False,
     * Ambient occlusion: when the texture set has one (``set_ao``); not glass or water. How strong it is, unless
       it is left out (``no_ao``).
     * Breaking the repetition: generic with a picture. Tone variation: generic.
-    * Translucency: generic and foliage.
+    * Translucency: generic and foliage. Glass has its own (``glass_translucency``, opal glass), apart: a glass that
+      was generic or foliage before may still carry theirs, which it never used.
 
     * Map image size: a map file on a material without a picture (with one,
       maps follow the picture's size). Change picture: a material with one.
@@ -194,6 +195,8 @@ def shown_controls(kind: str, *, picture: bool = False, normal: bool = False,
             shown.add("untile")
     if kind in ("generic", "foliage"):
         shown.add("translucency")
+    if kind == "glass":
+        shown.add("glass_translucency")
     if kind == "glow":
         shown |= {"glow", "map:glow"}
     if kind == "grass":

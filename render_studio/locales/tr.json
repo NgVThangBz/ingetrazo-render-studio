@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "Büyük bir yüzey tek tonda olmasın diye biraz daha açık ve koyu, geniş yumuşak lekeler.",
 "Translucency": "Yarı geçirgenlik",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "İnce bir yüzeyden geçen ışık: yapraklar, perdeler, kâğıt, abajurlar.",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "Opal veya süt cam: arkasındakiyle aydınlanır ve onu bulanıklaştırır. 0 saydam cam; %100'de arkası hiç görünmez.",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "Blender'da düzenlendi: render bu malzemeyi tam bıraktığınız gibi kullanır. Ayarları burada gizlidir.",
 "Choose the program…": "Programı seç…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "Resim bir kopya olarak açılır ve orada her kaydedildiğinde malzemeye geri alınır (her seferinde bir geri alma adımı); özgün dosyaya dokunulmaz. GIMP'te Dosya ▸ Üzerine yaz (veya Farklı dışa aktar) ile kaydedin.",

@@ -776,6 +776,7 @@ class MaterialEditor(QDialog):
         self.transparency_value = self.values["transparency"]
         self._map_row("opacity", block)
         optional("translucency", through)
+        optional("glass_translucency", through)
         self._map_row("ao", self._block("map:ao", "Ambient occlusion", into=colour))
         optional("ao_strength", colour)
 

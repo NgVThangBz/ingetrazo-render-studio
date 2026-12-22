@@ -1166,6 +1166,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "Taques grans i suaus una mica més clares i més fosques, perquè una superfície gran no tingui un to uniforme.",
 "Translucency": "Translucidesa",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "La llum que travessa una superfície prima: fulles, cortines, paper, pantalles de llum.",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "Vidre opal o lletós: s'il·lumina amb el que té al darrere i ho difumina. 0, vidre clar; al 100 % no s'hi veu res a través.",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "Editat al Blender: el render fa servir el material exactament com el vas deixar. Aquí els ajustos queden amagats.",
 "Choose the program…": "Tria el programa…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "La imatge s'obre com a còpia i torna al material cada vegada que s'hi desa (un pas de desfer cada cop); el fitxer original no es toca. Al GIMP desa amb Fitxer ▸ Sobreescriu (o Exporta com).",

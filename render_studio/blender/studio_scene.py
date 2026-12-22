@@ -1657,9 +1657,66 @@ def _tone_variation(mat, bsdf, amount):
     links.new(scale.outputs["Vector"], base)
 
 
-def _translucent(mat, bsdf, amount):
+#: From this Translucency on, a glass hides more than it shows: the depth of the picture stops at it.
+OPAL_SOLID = 0.5
+
+
+def _glossy_like(nodes, links, bsdf, body):
+    """``body`` under a glass's own reflection (Fresnel, the same from both sides of a pane): what is mixed with a
+    glass keeps its shine."""
+    def same(name, to):
+        link = next(iter(bsdf.inputs[name].links), None)
+        if link is not None:
+            links.new(link.from_socket, to)
+        elif name != "Normal":
+            to.default_value = bsdf.inputs[name].default_value
+    ior = max(1.0, float(bsdf.inputs["IOR"].default_value))
+    side = nodes.new("ShaderNodeNewGeometry")
+    # (Fresnel turns the index over on the back of a face: turned over beforehand, a pane shines alike on both)
+    turned = _math(nodes, links, "POWER", ior, _math(
+        nodes, links, "SUBTRACT", 1.0, _math(nodes, links, "MULTIPLY", side.outputs["Backfacing"], 2.0)))
+    fresnel = nodes.new("ShaderNodeFresnel")
+    links.new(turned, fresnel.inputs["IOR"])
+    same("Normal", fresnel.inputs["Normal"])
+    gloss = nodes.new("ShaderNodeBsdfAnisotropic")       # (the Glossy BSDF)
+    gloss.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    same("Roughness", gloss.inputs["Roughness"])
+    same("Normal", gloss.inputs["Normal"])
+    mix = nodes.new("ShaderNodeMixShader")
+    mix.label = "Opal glass shine"
+    links.new(fresnel.outputs[0], mix.inputs[0])
+    links.new(body, mix.inputs[1])
+    links.new(gloss.outputs[0], mix.inputs[2])
+    return mix.outputs[0]
+
+
+def _opal_glass(mat, bsdf, amount):
+    """Opal or milky glass: what is seen through the glass goes down with ``amount`` (none at 100 %) and a body that
+    the light goes through takes its place, under the same reflections. Its see-through part is the transmission in
+    Cycles and the alpha in EEVEE (:func:`glass_see_through`); both stay in the BSDF, where the steps after this
+    one look for them."""
+    left = (1.0 - amount) / (1.0 - TRANSLUCENT_MOST * amount)      # (the mix takes its own share)
+    trans = bsdf.inputs.get("Transmission Weight") or bsdf.inputs.get("Transmission")
+    alpha = bsdf.inputs["Alpha"]
+    if trans is not None and not trans.is_linked:
+        trans.default_value *= left
+    if not alpha.is_linked:
+        alpha.default_value = 1.0 - (1.0 - alpha.default_value) * left
+    _translucent(mat, bsdf, amount, glass=True)
+    mat["studio_opal"] = amount
+
+
+def _opal_mix(mat):
+    """The factor of the translucent part of an opal glass, or None."""
+    if not mat.get("studio_opal") or not mat.node_tree:
+        return None
+    return next((n.inputs[0] for n in mat.node_tree.nodes if n.type == "MIX_SHADER" and n.label == "Translucency"), None)
+
+
+def _translucent(mat, bsdf, amount, glass=False):
     """Light through a thin surface (a leaf, a curtain, paper): part of the BSDF is replaced by a translucent
-    one of the same colour. A cut-out stays cut out: its alpha is moved outside the two."""
+    one of the same colour. A cut-out stays cut out: its alpha is moved outside the two. ``glass``: the translucent
+    part shines too, and an even alpha stays in the BSDF (:func:`_opal_glass`)."""
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     out = next((n for n in nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
     surface = next(iter(out.inputs["Surface"].links), None) if out is not None else None
@@ -1679,11 +1736,12 @@ def _translucent(mat, bsdf, amount):
     mix.label = "Translucency"
     mix.inputs[0].default_value = TRANSLUCENT_MOST * amount
     links.new(shader, mix.inputs[1])
-    links.new(through.outputs["BSDF"], mix.inputs[2])
+    links.new(_glossy_like(nodes, links, bsdf, through.outputs["BSDF"]) if glass else through.outputs["BSDF"],
+              mix.inputs[2])
     result = mix.outputs[0]
     alpha = bsdf.inputs["Alpha"]
     cut = next(iter(alpha.links), None)
-    if cut is not None or alpha.default_value < 0.999:
+    if cut is not None or (alpha.default_value < 0.999 and not glass):
         clear = nodes.new("ShaderNodeBsdfTransparent")
         outer = nodes.new("ShaderNodeMixShader")
         outer.label = "Cut-out"
@@ -1724,6 +1782,10 @@ def apply_last_touches(specs, only=None):
             if through > 0.0:
                 _translucent(mat, bsdf, min(1.0, through))
                 what.append("translucent")
+        opal = float(spec.get("glass_translucency", 0.0)) if kind == "glass" else 0.0
+        if opal > 0.0:
+            _opal_glass(mat, bsdf, min(1.0, opal))
+            what.append("opal")
         if what:
             done.append(f"{mat.name}: {', '.join(what)}")
     if done:
@@ -3101,6 +3163,9 @@ def xray_model(opacity=0.08, edge=0.6):
             if sock is not None and not sock.is_linked:
                 sock.default_value = 0.0                 # (a refracting glass would be opaque to the rays it cannot bend)
                 break
+        opal = _opal_mix(mat) if is_glass else None
+        if opal is not None:
+            opal.default_value = 0.0                     # (its milky part would stay opaque)
         _xray_alpha_socket(mat.node_tree.nodes, mat.node_tree.links, bsdf, opacity, edge,
                            XRAY_GLASS_MAX if is_glass else 1.0)
         for attr, val in (("surface_render_method", "DITHERED"), ("blend_method", "HASHED"), ("use_transparent_shadow", True)):
@@ -4728,6 +4793,8 @@ def _light_affecting(a, b, engine="eevee"):
         return True
     if kb == "glass" and engine != "cycles":
         return False
+    if kb == "glass" and float(a.get("glass_translucency", 0.0)) != float(b.get("glass_translucency", 0.0)):
+        return True
     return kb in ("glass", "water") and a.get("transparency") != b.get("transparency")
 
 
@@ -6510,7 +6577,10 @@ def depth_file(png):
 
 
 def _clear_sockets(mat):
-    """``(alpha, transmission)`` sockets of ``mat`` when it lets light through (glass, water: alpha under 1 or transmission), else None."""
+    """``(alpha, transmission)`` sockets of ``mat`` when it lets light through (glass, water: alpha under 1 or transmission), else None.
+    An opal glass that hides more than it shows is a solid."""
+    if float(mat.get("studio_opal") or 0.0) >= OPAL_SOLID:
+        return None
     tree = mat.node_tree if mat.use_nodes else None
     bsdf = next((n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if tree else None
     if bsdf is None:
@@ -6529,13 +6599,18 @@ def _see_through_materials():
 
 class _clear_values:
     """``with`` block that sets the alpha and the transmission of the see-through materials ``clear`` (from :func:`_see_through_materials`)
-    to the given values, and puts them back."""
+    to the given values, and puts them back. A glass that is a little opal loses its milky part meanwhile."""
     def __init__(self, clear, alpha, trans):
         self.clear, self.alpha, self.trans = clear, alpha, trans
 
     def __enter__(self):
         self.held = [(a, a.default_value) for a, _t in self.clear if a is not None] + \
                     [(t, t.default_value) for _a, t in self.clear if t is not None]
+        for mat in bpy.data.materials:
+            mix = _opal_mix(mat)
+            if mix is not None and _clear_sockets(mat) is not None:
+                self.held.append((mix, mix.default_value))
+                mix.default_value = 0.0
         for a, _t in self.clear:
             if a is not None:
                 a.default_value = self.alpha
@@ -6593,7 +6668,32 @@ def _glass_in_view(scene):
         return True
 
 
+class _opal_solid:
+    """``with`` block: opal glass (:data:`OPAL_SOLID`) without its see-through part, which EEVEE takes pixel by pixel
+    by chance, so the depth is the glass's own all over."""
+    def __enter__(self):
+        self.held = []
+        for mat in bpy.data.materials:
+            if float(mat.get("studio_opal") or 0.0) >= OPAL_SOLID and mat.node_tree:
+                bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                if bsdf is not None and not bsdf.inputs["Alpha"].is_linked:
+                    self.held.append((bsdf.inputs["Alpha"], bsdf.inputs["Alpha"].default_value))
+                    bsdf.inputs["Alpha"].default_value = 1.0
+        return self
+
+    def __exit__(self, *exc):
+        for sock, value in self.held:
+            sock.default_value = value
+        return False
+
+
 def _render_depth(scene):
+    """The scene's depth (:func:`_depth_picture`), with opal glass as the solid it looks."""
+    with _opal_solid():
+        return _depth_picture(scene)
+
+
+def _depth_picture(scene):
     """One quick render of the scene's depth (the Z pass, metres) as an H×W array, rows from the top. The compositor of the picture is
     put aside and a plain one used: depth in, depth out."""
     import numpy as np

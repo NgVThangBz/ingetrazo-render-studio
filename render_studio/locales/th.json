@@ -1150,6 +1150,7 @@
 "Large soft patches a little lighter and darker, so a big surface is not one even tone.": "ปื้นใหญ่นุ่มที่สว่างและเข้มกว่าเล็กน้อย เพื่อให้พื้นผิวกว้างไม่เป็นโทนเดียว",
 "Translucency": "การส่องผ่าน",
 "Light that comes through a thin surface: leaves, curtains, paper, lamp shades.": "แสงที่ผ่านพื้นผิวบาง: ใบไม้ ผ้าม่าน กระดาษ โป๊ะโคม",
+"Opal or milky glass: it lights up with what is behind it and blurs it away. 0 clear glass; at 100 % nothing is seen through.": "กระจกโอปอลหรือกระจกขาวขุ่น: สว่างขึ้นด้วยสิ่งที่อยู่ด้านหลังและทำให้สิ่งนั้นเบลอ 0 คือกระจกใส ที่ 100% มองทะลุไม่เห็นอะไรเลย",
 "Edited in Blender: the render uses that material exactly as you left it. Its settings here are hidden.": "แก้ไขใน Blender: การเรนเดอร์ใช้วัสดุตามที่คุณทิ้งไว้ทุกประการ การตั้งค่าถูกซ่อนที่นี่",
 "Choose the program…": "เลือกโปรแกรม…",
 "The picture is opened as a copy and taken back into the material each time it is saved there (one undo step each); the original file is not touched. In GIMP save with File ▸ Overwrite (or Export As).": "ภาพจะเปิดเป็นสำเนา และนำกลับเข้าวัสดุทุกครั้งที่บันทึกที่นั่น (ครั้งละหนึ่งขั้นเลิกทำ) ไฟล์ต้นฉบับไม่ถูกแตะต้อง ใน GIMP ให้บันทึกด้วย แฟ้ม ▸ เขียนทับ (หรือ ส่งออกเป็น)",
