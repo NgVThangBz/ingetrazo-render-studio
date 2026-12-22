@@ -24,7 +24,6 @@ Cada llum nova és un component del dibuix (`light_object.py`) i la forma IES es
 
 - Provar-ho a mà a Windows i amb un model gran: moure una llum amb l'eina d'IngeTrazo torna a exportar el model a la vista prèvia (no s'ha mesurat).
 - Una llum d'àrea posada **sobre un altre objecte** no gira el seu rectangle quan l'objecte gira al voltant de l'eix de la llum (ja era així; s'ha deixat perquè els dibuixos desats no canviïn).
-- «Mostra a la vista 3D» amaga els feixos, no les figures (s'amaguen com qualsevol objecte).
 - Els textos nous només són en català i castellà.
 
 ## Render Studio dins IngeTrazo

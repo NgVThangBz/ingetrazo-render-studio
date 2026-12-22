@@ -183,7 +183,9 @@ grey when off; <b>Show in the 3D view</b> hides them. Click one with the Select 
 <p><b>A light is an object of the drawing.</b> A new light has a small figure in the 3D view: select it and use IngeTrazo's
 own <b>Move</b>, <b>Rotate</b> and copy (Move with Ctrl), hide it or put it in a group, as any object. The figure is not in the
 render. Selecting it there chooses it in this window, and the other way round; a right click on it has <b>Light settings…</b>.
-<b>Scale</b> changes the size of an area light. Exploding it loses the light. The lights of earlier drawings stay as they were:
+New lights go to a layer of their own, <b>Render Studio lights</b>: hiding
+it, or turning <b>Show in the 3D view</b> off, hides the figures and the beams but the lights still shine in the render. A light you
+put on another layer goes off with that layer, as any object. <b>Scale</b> changes the size of an area light. Exploding it loses the light. The lights of earlier drawings stay as they were:
 <b>Make it an object of the drawing</b> gives them their figure.</p>
 <table cellspacing='0' cellpadding='3' width='100%'>
 <tr><td valign='top'><b>Point light</b></td><td>A bulb that lights all round. <b>Bulb size</b>: bigger, softer shadows.</td></tr>

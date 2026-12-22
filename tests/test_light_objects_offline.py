@@ -88,6 +88,30 @@ ok(close(light(ki)["pos"], (12, 3, 2.2)) and close(light(ki)["dir"], (0, 1, 0)),
 ops.delete(app, ki); ok(not box.children, "and deletes it"); hist.undo(); ok(box.children == [inner], "undone")
 scene.groups.remove(box); scene.version += 1
 
+# ---- a layer of their own
+from core.layers import rename_layer
+from render_studio.i18n import tr as _tr
+own_layer = L.light_layer(scene)
+ok(own_layer == _tr("Render Studio lights") and g.layer == own_layer and scene.layer(own_layer).visible, "the lights go to a layer of their own")
+n_on = len(L.job_block(scene))
+ops.show_figures(app, False)
+ok(not scene.entity_visible(g) and g not in scene.selection and len(L.job_block(scene)) == n_on, "hidden: their figures go, the lights still shine")
+inner.layer = None; box2 = Group(Mesh(), name="R2"); box2.adopt([inner]); scene.groups.append(box2); scene.version += 1
+ops.show_figures(app, True); ops.show_figures(app, False)
+ok(inner.layer == own_layer and not scene.layer(own_layer).visible, "one without a layer, inside an object, goes to it too")
+k3 = ops.add_object(app, L.new_light("point", pos=(0, 0, 1)))
+ok(scene.layer(own_layer).visible, "a new light is never drawn into hiding")
+hist.undo(); ok(not scene.layer(own_layer).visible and ops.entry(scene, k3) is None, "undone, as it was")
+rename_layer(scene, own_layer, "Lamps"); scene.version += 1
+ok(L.light_layer(scene) == "Lamps" and len(L.job_block(scene)) == n_on + 1, "renamed, it is still theirs")
+ops.show_figures(app, True)
+from core.history import AssignLayerCommand, SetLayersVisibleCommand
+hist.execute(AssignLayerCommand([g], "Ground floor")); hist.execute(SetLayersVisibleCommand(["Ground floor"], False))
+ok(ops.entry(scene, k) is None, "on another layer, it goes off with that one"); hist.undo(); hist.undo()
+box2.layer = "Lamps"; scene.layer("Lamps").visible = False; scene.version += 1
+ok(any(e["group"] is inner for e in L.all_lights(scene)) is False, "an object on it that is no light hides with all it holds")
+scene.layer("Lamps").visible = True; scene.groups.remove(box2); rename_layer(scene, "Lamps", own_layer); scene.version += 1
+
 # ---- old drawings
 old = [L.new_light("spot", pos=(0, 0, 3), name="Old", spin=20, ies="/nowhere.ies"), L.new_light("area", pos=(1, 1, 3))]
 before = json.dumps([dict(l, profile=None) for l in old])
