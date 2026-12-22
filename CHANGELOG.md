@@ -4,8 +4,9 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
 
 ## Not published yet
 
-- **Size of a material's picture:** it now reaches the faces that were moved, turned, stretched or imported too, in the model and in the render;
-  the sample is made again with it, and the size stays the same in *Properties ▸ Materials* and in the material editor, whichever changes it.
+- **Size of a material's picture:** it now reaches the faces that were moved, turned or imported too, in the model and in the render; a face
+  whose texture was scaled by hand (*Texture ▸ Position*) keeps its own. The sample is made
+  again with it, and *Properties ▸ Materials* and the material editor show the same size, whichever changes it.
 
 ## 0.38.0
 
