@@ -22,6 +22,8 @@ The newest first. Versions before 0.29.0 are told in the git history and in the 
   edited: a grain, weave or picture on a set with a displacement map and no normal map now replaces that map instead of adding to it.
 - **Any of a material's pictures can be taken away.** The transparency's map options are open when the set has an opacity map. An opacity
   picture of your own now replaces the set's; they were multiplied.
+- **The colours on the Hue and Saturation sliders of a grey or dark material:** in the material editor their scale was drawn on the picture's
+  own colour, so asphalt or concrete gave a grey bar. It is now always clear, as in the main panel.
 - **An opacity map passed from one material to the next:** the material editor kept the last one's map options on choosing another material,
   and wrote them to it on its next change.
 - **The styles with EEVEE:** *Sketch* came out blue and without its hatching, and the shadow of *Plan on white* was missing beside the walls.

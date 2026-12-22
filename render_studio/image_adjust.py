@@ -182,8 +182,10 @@ class ImageAdjust(QWidget):
 
     def _update_scale(self):
         flat = self.flat if self.flat_check.isChecked() and self.flat is not None else None
-        for s in (self.sliders["hue"], self.sliders["saturation"], self.tint_strength):
-            s.set_reference(flat or self.own_colour)
+        own = flat or self.own_colour
+        for s in (self.sliders["hue"], self.sliders["saturation"]):
+            s.set_reference(CS.readable(own))
+        self.tint_strength.set_reference(own)
 
     def _result(self, rgb, override):
         """What the colour ``rgb`` becomes with the hue, saturation and tint as they are, ``override`` taking the place of
