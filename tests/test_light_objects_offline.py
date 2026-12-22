@@ -186,4 +186,7 @@ for want_p in ({"beam": 24, "field": 45}, {"beam": 60, "field": 120, "peak": 0, 
     ok(abs(grid["flux"] - L.profile_grid(c)["flux"]) < 1e-3 * grid["flux"] and abs(r["beam"] - c["beam"]) <= 6 and abs(r["field"] - c["field"]) <= 6
        and abs(r["peak"] - c["peak"]) <= 3 and abs(r["oval"] - c["oval"]) < 0.12 and abs(r["up"] - c["up"]) < 0.06, f"written as .ies and read back: {want_p} → {r}")
 lt = L.new_light("spot", profile={"beam": 20, "up": 0.5}); ok(lt["profile"]["up"] == 0 and lt["profile"]["field"] >= 21, "a spot sends nothing backwards; the field is wider than the beam")
+from render_studio import light_file
+saved = light_file.read(light_file.write(Path(tempfile.mkdtemp()) / "lamp", lt, "Lamp"))
+ok(saved["profile"] == lt["profile"], "a light saved to disk (.iglight) keeps the shape of its own")
 print("FAILED" if fails else "ALL PASSED", len(fails)); sys.exit(1 if fails else 0)
