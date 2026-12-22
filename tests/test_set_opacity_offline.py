@@ -36,6 +36,7 @@ ok(not pbr.solid_surface("Tiles012.jpg") and not pbr.solid_surface("x.jpg", {"so
 scene = Scene()
 for n in ("Asphalt012", "Fence003"):
     scene.materials[n] = Material(n, texture={"path": pics[n], "sw": 1.0, "sh": 1.0})
+scene.materials["Bricks001"] = Material("Bricks001", texture={"path": a_set("Bricks001", ("Color", "NormalDX")), "sw": 1.0, "sh": 1.0})
 scene.materials["Plain"] = Material("Plain", color=(0.4, 0.3, 0.2))
 class App:
     def __init__(self): self.scene = scene; self.viewport = None; self.data = {}
@@ -121,12 +122,38 @@ bump._button_chosen(0); ed._flush()
 
 # the set's displacement map: left out by its normal map, chosen with «Heights»
 ok("normal" in ed.set_label.text() and "displacement" not in ed.set_label.text(), "with a normal map the displacement is not said to be used")
-answer[0] = ""
+asked = []
+ME.QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (asked.append(1), (answer[0], ""))[1])
 bump._button_chosen([b[0] for b in ME._RELIEF_BUTTONS].index("file")); ed._flush()
 got = app.data["materials"]["Asphalt012"]["maps"]["bump"]
 ok(got["source"] == "file" and got["path"].endswith("Asphalt012_1K-JPG_Displacement.jpg"), "«Heights» takes the set's displacement without asking")
 ok("displacement" in ed.set_label.text() and "normal" not in ed.set_label.text(), "…and it is said to be used, not the normal map")
-bump._button_chosen(0); ed._flush()
+press = lambda kind: (bump.buttons.button(kind).click(), ed._flush())
+press("normal")
+got = app.data["materials"]["Asphalt012"]["maps"]["bump"]
+ok(got["source"] == "normal" and got["path"].endswith("_NormalGL.jpg") and "normal" in ed.set_label.text(), "«Normals» takes the set's normal map")
+ok(not asked, "…and neither asks for a file")
+press("")
+
+# without a set: greyed, until there is an image of one's own to read one way or the other
+ed.select("Plain")
+usable = lambda: [bump.buttons.button(k).isEnabled() for k in ("file", "normal")]
+ok(usable() == [False, False] and bump.own_file.isEnabled(), "no set: «Heights» and «Normals» greyed, «Image file…» not")
+answer[0] = heights
+bump.own_file.click(); ed._flush()
+ok(source("Plain", "bump") == "file" and usable() == [True, True], "…with an image of one's own both can be pressed")
+asked.clear(); press("normal")
+got = app.data["materials"]["Plain"]["maps"]["bump"]
+ok(got["source"] == "normal" and got["path"] == heights and not asked, "…the same image read as normals")
+press("")
+ok(source("Plain", "bump") is None and usable() == [False, False], "…and back to automatic")
+
+# a set with only a DirectX normal map
+ed.select("Bricks001")
+ok(usable() == [False, True], "a set with no displacement: «Heights» greyed")
+press("normal")
+ok(app.data["materials"]["Bricks001"]["maps"]["bump"].get("flip_green") is True, "a DirectX normal map keeps its green turned")
+press("")
 
 ed.select("Plain")
 ok(not ao.isVisibleTo(ed), "no ambient occlusion without a set")

@@ -59,6 +59,10 @@ _SOURCES = {
 _RELIEF_BUTTONS = (("", "Auto", "rel_auto"), ("none", "No map", "rel_none"), ("grain", "Grain", "rel_grain"), ("weave", "Weave", "rel_weave"),
                    ("picture", "Picture", "rel_picture"),
                    ("file", "Heights", "rel_height"), ("normal", "Normals", "rel_normal"))
+#: The two that say which of the texture set's maps gives the relief, or how an image of one's own is read.
+_RELIEF_TIPS = {"file": "The texture set's height map (displacement), or your own image read as heights.",
+                "normal": "The texture set's normal map, or your own image read as normals."}
+_NO_SUCH_MAP = "This material has no map of this kind: choose one with «Image file…»."
 _MAP_TIPS = {
     "opacity": "A picture that says where the material is see-through: white is opaque, black is transparent, "
                "greys in between (a cut-out: leaves, a fence, a lace). The render and the preview use it; the "
@@ -178,7 +182,8 @@ class MapRow(QWidget):
         self.set_path = ""                      # the texture set's map for this setting, if any
         self.set_channel = None
         self.set_normal = False
-        self.set_heights = ""                   # (the relief: the set's displacement map, which its normal map leaves out)
+        self.set_relief = {}                    # (the relief: the set's own maps, {"file": heights, "normal": normals})
+        self.set_relief_flip = False
         self.set_unused = False                 # the set has the map, but it is left out unless it is chosen
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 4)
@@ -189,7 +194,8 @@ class MapRow(QWidget):
             self.buttons.activated.connect(self._button_chosen)
             tips = dict(_SOURCES[key])
             for v, _words, _icon in _RELIEF_BUTTONS:
-                self.buttons.button(v).setToolTip(tr("The material's picture") if v == "picture" else tr(tips[v]))
+                self.buttons.button(v).setToolTip(tr("The material's picture") if v == "picture" else
+                                                  tr(_RELIEF_TIPS.get(v) or tips[v]))
             outer.addWidget(self.buttons)
             self.own_file = MV.tool_button("Image file…", "folder", "Choose an image of your own for the relief: a height map "
                                            "(white is high, black is low) or a normal map, told apart by its colours.")
@@ -235,8 +241,15 @@ class MapRow(QWidget):
         self._update()
 
     def _button_chosen(self, i):
-        if _RELIEF_BUTTONS[i][0] == "file" and self.set_heights:      # the set has heights: those, without asking
-            self.set_file(self.set_heights)
+        kind = _RELIEF_BUTTONS[i][0]
+        if kind in ("file", "normal"):          # which map, never a question: «Image file…» is the one that asks
+            if self.set_relief.get(kind):
+                self.flip.setChecked(kind == "normal" and self.set_relief_flip)
+                self.set_file(self.set_relief[kind], kind)
+            elif self.path and self.source.currentData() in ("file", "normal"):
+                self.set_file(self.path, kind)              # one's own image, read the other way
+            else:
+                self._update()
             return
         self.source.setCurrentIndex(max(0, self.source.findData(_RELIEF_BUTTONS[i][0])))
         self._source_chosen(0)
@@ -323,6 +336,7 @@ class MapRow(QWidget):
         """The relief from an image of the person's own: heights, or normals when it looks like them."""
         path = self._ask_file()
         if path:
+            self.flip.setChecked(False)
             self.set_file(path, "normal" if looks_like_normals(path) else "file")
 
     def _source_chosen(self, _i):
@@ -359,8 +373,14 @@ class MapRow(QWidget):
             self.buttons.blockSignals(False)
             picture_button = self.buttons.button("picture")
             picture_button.setEnabled(bool(self.picture) or src == "picture")
+            for kind, tip in _RELIEF_TIPS.items():
+                usable = bool(self.set_relief.get(kind)) or src in ("file", "normal")
+                self.buttons.button(kind).setEnabled(usable)
+                self.buttons.button(kind).setToolTip(tr(tip) if usable else tr(_NO_SUCH_MAP))
             if src in ("file", "normal"):
                 words = Path(self.path).name if self.path else ""
+                if self.path and self.path == self.set_relief.get(src):
+                    words = tr("Texture set: {what}", what=words)
             elif src == "none":
                 words = tr("No map")
             elif src == "grain":
@@ -1077,9 +1097,12 @@ class MaterialEditor(QDialog):
                 for key, src in chosen.items()}
         # the displacement is the relief only without a normal map, or when it is chosen («Heights»)
         bump = self.maps["bump"]
-        used["displacement"] = (used["displacement"] and not ts.get("normal")) or (
-            chosen["displacement"] == "file" and bool(ts.get("displacement")) and bump.path == ts["displacement"])
-        bump.set_heights = ts.get("displacement") or ""
+        used["displacement"] = used["displacement"] and not ts.get("normal")
+        bump.set_relief = {"file": ts.get("displacement") or "", "normal": ts.get("normal") or ""}
+        bump.set_relief_flip = bool(ts.get("normal_flip_green"))
+        for key, kind in (("displacement", "file"), ("normal", "normal")):
+            if chosen[key] == kind and ts.get(key) and bump.path == ts[key]:
+                used[key] = True
         found = [label for key, label in names if ts.get(key) and used.get(key, True)]
         self.set_label.setText(tr("Texture set: {maps}. The render uses these maps.", maps=", ".join(found))
                                if found else "")
