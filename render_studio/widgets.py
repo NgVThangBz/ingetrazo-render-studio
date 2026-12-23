@@ -317,6 +317,7 @@ class CentredButton(QToolButton):
         group = QPalette.Active if self.isEnabled() else QPalette.Disabled
         painter.setPen(self.palette().color(group, QPalette.ButtonText))
         painter.drawText(QRect(x + size.width() + gap, 0, words + 2, self.height()), Qt.AlignVCenter | Qt.AlignLeft, text)
+        painter.end()
 
 
 def split_button(text: str, main_slot, tip: str, actions):
