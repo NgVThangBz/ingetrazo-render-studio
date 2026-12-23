@@ -160,6 +160,7 @@ def shown_controls(kind: str, *, picture: bool = False, normal: bool = False,
     * Breaking the repetition: generic with a picture. Tone variation: generic.
     * Translucency: generic and foliage. Glass has its own (``glass_translucency``, opal glass), apart: a glass that
       was generic or foliage before may still carry theirs, which it never used.
+    * Double-sided: glass only.
 
     * Map image size: a map file on a material without a picture (with one,
       maps follow the picture's size). Change picture: a material with one.
@@ -196,7 +197,7 @@ def shown_controls(kind: str, *, picture: bool = False, normal: bool = False,
     if kind in ("generic", "foliage"):
         shown.add("translucency")
     if kind == "glass":
-        shown.add("glass_translucency")
+        shown |= {"glass_translucency", "double_sided"}
     if kind == "glow":
         shown |= {"glow", "map:glow"}
     if kind == "grass":

@@ -31,11 +31,23 @@ if _Base is not None:
             _not_model(scene)
 
 
-def write(app, value) -> None:
+def _alone(app, cmd) -> None:
+    """``cmd`` as its own step, or just done where there is no history."""
+    history = getattr(getattr(app, "viewport", None), "history", None)
+    if history is not None:
+        history.execute(cmd)
+    else:
+        cmd.do(app.scene)
+
+
+def write(app, value, more=()) -> None:
     """``app.set_document_data(value)``, as one undo step, without it counting as a change of
-    the model. Falls back to the plain call where the extension handle is not IngeTrazo's."""
+    the model. Falls back to the plain call where the extension handle is not IngeTrazo's. ``more``: other
+    commands of the same undo step."""
     if _Base is None:
         app.set_document_data(value)
+        for cmd in more:
+            _alone(app, cmd)
         return
     try:
         vp = app.viewport
@@ -43,8 +55,15 @@ def write(app, value) -> None:
         history = vp.history
     except AttributeError:
         app.set_document_data(value)
+        for cmd in more:
+            _alone(app, cmd)
         return
-    history.execute(StudioDataCommand(key, value))
+    data = StudioDataCommand(key, value)
+    if more:
+        from core.history import CompoundCommand
+        history.execute(CompoundCommand([*more, data]))
+    else:
+        history.execute(data)
     notify = getattr(vp, "notify_scene_changed", None)
     if callable(notify):
         notify()

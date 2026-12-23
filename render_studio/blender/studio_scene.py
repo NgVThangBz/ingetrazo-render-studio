@@ -1657,6 +1657,16 @@ def _tone_variation(mat, bsdf, amount):
     links.new(scale.outputs["Vector"], base)
 
 
+def _thin_wall(mat, bsdf):
+    """A pane drawn as a single face: the same from both sides. Without it Cycles takes the face for the skin of a solid
+    glass: seen from behind the eye is INSIDE the glass, so it bends the other way and is a mirror from some 43° on."""
+    sock = bsdf.inputs.get("Thin Wall")
+    if sock is None:
+        say("glass", f"{mat.name}: this Blender has no thin wall, its two sides stay different")
+        return
+    sock.default_value = True
+
+
 #: From this Translucency on, a glass hides more than it shows: the depth of the picture stops at it.
 OPAL_SOLID = 0.5
 
@@ -2386,6 +2396,8 @@ def apply_material_specs(specs, with_sets=(), only=None):
             # Glass refracts instead of blending: the slider is how much it lets through.
             core["_set"](bsdf, ("Transmission Weight", "Transmission"),
                          max(0.0, min(1.0, float(spec["transparency"]))))
+        if kind == "glass" and spec.get("double_sided"):
+            _thin_wall(mat, bsdf)
         # The finer settings: only when the spec says them, else the finish's own stay.
         if "ior" in spec:
             core["_set"](bsdf, ("IOR",), max(1.0, float(spec["ior"])))
@@ -4793,7 +4805,8 @@ def _light_affecting(a, b, engine="eevee"):
         return True
     if kb == "glass" and engine != "cycles":
         return False
-    if kb == "glass" and float(a.get("glass_translucency", 0.0)) != float(b.get("glass_translucency", 0.0)):
+    if kb == "glass" and (float(a.get("glass_translucency", 0.0)) != float(b.get("glass_translucency", 0.0))
+                          or bool(a.get("double_sided")) != bool(b.get("double_sided"))):
         return True
     return kb in ("glass", "water") and a.get("transparency") != b.get("transparency")
 

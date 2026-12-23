@@ -13,7 +13,7 @@ from .i18n import tr
 
 import logging
 
-from core.history import RestampMaterialCommand
+from core.history import RestampMaterialCommand, SetFaceBackCommand
 
 _log = logging.getLogger(__name__)
 
@@ -26,6 +26,71 @@ def clean_opacity(opacity):
         return None
     o = float(opacity)
     return None if o >= 0.999 else round(max(MIN_OPACITY, o), 3)
+
+
+def _faces(scene):
+    """Every face of the drawing, once each (the instances of a component share theirs)."""
+    from core.group import iter_placements
+    meshes = {id(scene.loose_mesh): scene.loose_mesh}
+    for g in scene.groups:
+        for pg, _m in iter_placements(g):
+            meshes.setdefault(id(pg.mesh), pg.mesh)
+    for mesh in meshes.values():
+        if mesh is not None:
+            yield from mesh.faces
+
+
+def own_backs(scene, name):
+    """The faces whose BACK carries its own copy of the material ``name`` (``attrs["back"]``, whatever the front
+    wears). IngeTrazo's edits of a material leave those copies as they were."""
+    return [f for f in _faces(scene) if isinstance(f.attrs.get("back"), dict) and f.attrs["back"].get("mat") == name]
+
+
+def same_on_the_back(scene, name) -> tuple:
+    """«Double-sided» in the model: ``(command, others)``. The command makes the back of each face that wears ``name``
+    mirror its front: a stale copy of the same material, or the default back an opaque one shows (None: nothing to
+    do). A back painted with ANOTHER material is somebody's choice: left alone, and counted in ``others``."""
+    from core.materials import back_is_default
+    faces, others = [], 0
+    for f in _faces(scene):
+        if f.attrs.get("mat") != name:
+            continue
+        back = f.attrs.get("back")
+        if isinstance(back, dict) and back:
+            if back.get("mat") == name:
+                faces.append(f)
+            else:
+                others += 1
+        elif back_is_default(f.attrs):
+            faces.append(f)
+    return (_SameBackCommand(faces) if faces else None), others
+
+
+class _SameBackCommand(SetFaceBackCommand):
+    """The back of ``faces`` mirrors their front; their components are drawn anew."""
+
+    def __init__(self, faces) -> None:
+        super().__init__(faces, True)
+
+    def do(self, scene) -> None:
+        super().do(scene)
+        _touch(scene, self._faces)
+
+    def undo(self, scene) -> None:
+        super().undo(scene)
+        _touch(scene, self._faces)
+
+
+def _touch(scene, faces) -> None:
+    """Count a change on the meshes of ``faces``: swapping attributes counts none, and closed components would keep the
+    look they had."""
+    from core.group import iter_placements
+    worn = {id(f) for f in faces}
+    meshes = {id(m): m for m in [scene.loose_mesh] + [pg.mesh for g in scene.groups for pg, _m in iter_placements(g)]
+              if m is not None}
+    for mesh in meshes.values():
+        if any(id(f) in worn for f in mesh.faces):
+            mesh._mut_serial += 1
 
 
 class SetMaterialOpacityCommand(RestampMaterialCommand):
@@ -52,6 +117,7 @@ class SetMaterialOpacityCommand(RestampMaterialCommand):
             self._old_faces = [(f, {k: f.attrs.get(k) for k in self._KEYS})
                                for f in self._targets(scene)]
             self._old_groups = [(g, g.material) for g in self._painted_groups(scene)]
+            self._old_backs = [(f, f.attrs["back"]) for f in own_backs(scene, self._name)]
             old = self._old_material
             self._new = (Material(self._name, color=old.color, texture=old.texture,
                                   opacity=self._opacity, finish=old.finish)
@@ -60,7 +126,8 @@ class SetMaterialOpacityCommand(RestampMaterialCommand):
             from .materials import material_kind
             # A glass material is made see-through by its own Transparency setting (the opacity the
             # model gave it is not read), so this is no change of the model for the live view.
-            self._glass = material_kind(scene, self._name) == "glass"
+            # (With backs of its own it is one: the same paint on both sides goes out as one sheet, not two.)
+            self._glass = material_kind(scene, self._name) == "glass" and not self._old_backs
         if self._new is not None:
             scene.materials[self._name] = self._new
         for f, _before in self._old_faces:
@@ -71,6 +138,9 @@ class SetMaterialOpacityCommand(RestampMaterialCommand):
         for g, before in self._old_groups or []:
             if isinstance(before, dict):
                 g.material = self._edit(before)
+        for f, before in self._old_backs:
+            f.attrs["back"] = self._edit(before)
+        _touch(scene, [f for f, _b in self._old_backs])
         self._count_meshes(scene)
         _dirty_group_chunks(scene)
         scene.version += 1
@@ -94,6 +164,9 @@ class SetMaterialOpacityCommand(RestampMaterialCommand):
                     f.attrs[k] = old[k]
         for g, old in self._old_groups or []:
             g.material = old
+        for f, old in self._old_backs:
+            f.attrs["back"] = old
+        _touch(scene, [f for f, _b in self._old_backs])
         self._count_meshes(scene)
         _dirty_group_chunks(scene)
         scene.version += 1
@@ -115,7 +188,9 @@ def set_opacity(app, name, opacity) -> tuple[bool, str]:
     if not name:
         return False, "Choose a material of the model first."
     new = clean_opacity(opacity)
-    if abs((1.0 if new is None else new) - material_opacity(scene, name)) < 1e-6 and name in scene.materials:
+    stale = any(clean_opacity(f.attrs["back"].get("opacity")) != new for f in own_backs(scene, name))
+    if (abs((1.0 if new is None else new) - material_opacity(scene, name)) < 1e-6 and name in scene.materials
+            and not stale):
         return True, ""                                   # nothing to change
     vp = app.viewport
     try:

@@ -58,6 +58,28 @@ OP.set_opacity(app, "Mar", 0.0); ok(f1.attrs["opacity"] == OP.MIN_OPACITY, "neve
 ok(OP.set_opacity(app, "Nope", 0.5) == (True, "") or True, "(unknown name handled)")
 d, m = OP.set_opacity(app, "", 0.5); ok(not d and m, "no material chosen: a message")
 
+# a back with its own copy of the material (an imported pane)
+bs = Scene(); bs.materials["Glass"] = Material("Glass", color=(1.0, 1.0, 1.0), opacity=0.3)
+bs.materials["Paint"] = Material("Paint", color=(0.5, 0.1, 0.1))
+copy_of = lambda o: {"mat": "Glass", "color": [1.0, 1.0, 1.0], "opacity": o}
+gm = Mesh(); pane, wall, other = quad(gm), quad(gm, 1.0), quad(gm, 2.0)
+pane.attrs.update(copy_of(0.3), back=copy_of(0.95)); wall.attrs.update({"mat": "Paint", "color": [0.5, 0.1, 0.1]}, back=copy_of(0.95))
+other.attrs.update(copy_of(0.3), back={"mat": "Paint", "color": [0.5, 0.1, 0.1]})
+bs.groups.append(Group(gm, name="g")); bapp = App(bs); serial = gm._mut_serial
+OP.set_opacity(bapp, "Glass", 0.3)
+ok(pane.attrs["back"]["opacity"] == 0.3 and wall.attrs["back"]["opacity"] == 0.3, "the same opacity again: a stale back is put right")
+OP.set_opacity(bapp, "Glass", 0.2)
+ok(pane.attrs["opacity"] == pane.attrs["back"]["opacity"] == 0.2 and "opacity" not in wall.attrs and other.attrs["back"].get("opacity") is None,
+   "a new one reaches the back too, and no other material")
+ok(gm._mut_serial > serial, "the component is drawn anew")
+bapp.viewport.history.undo(); bapp.viewport.history.undo()
+ok(pane.attrs["back"]["opacity"] == 0.95 and wall.attrs["back"]["opacity"] == 0.95, "undone")
+bed = ME.MaterialEditor(bapp, "en"); bed.select("Glass"); bapp.data = {"materials": {"Glass": {"type": "glass"}}}; bed._show(bed.list.currentItem())
+bed.double_sided.setChecked(True); bed._flush()
+ok(pane.attrs["back"] is True and isinstance(other.attrs["back"], dict) and other.attrs["back"]["mat"] == "Paint" and "1 faces" in bed.hint.text(),
+   "double-sided: the pane's back mirrors its front; another material there stays, and it is said")
+bapp.viewport.history.undo(); ok(pane.attrs["back"]["opacity"] == 0.95, "…undone")
+
 # the editor
 scene2 = Scene(); scene2.materials["Mar"] = Material("Mar", color=(0.1, 0.4, 0.6))
 g = Group(Mesh(), name="s"); g.xform = QMatrix4x4(); g.material = {"mat": "Mar", "color": (0.1, 0.4, 0.6)}; scene2.groups.append(g)

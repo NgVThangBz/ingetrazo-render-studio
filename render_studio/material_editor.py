@@ -788,6 +788,13 @@ class MaterialEditor(QDialog):
         self.transparency_value = self.values["transparency"]
         self._map_row("opacity", block)
         optional("translucency", through)
+        self.double_sided = QCheckBox("Double-sided")
+        self.double_sided.setToolTip("For panes drawn as a single face: the same from both sides, without bending what is "
+                                     "behind. Not for glass drawn with its thickness, or solid (bottles, glass blocks). "
+                                     "In the model, the back of its faces takes what the front has. In the render it is for Cycles "
+                                     "(the Interior look) and needs Blender 5.2 or later; in EEVEE both sides are already alike.")
+        self.double_sided.toggled.connect(self._changed)
+        self._rows["double_sided"] = self._block("double_sided", "", self.double_sided, into=through)
         optional("glass_translucency", through)
         self._map_row("ao", self._block("map:ao", "Ambient occlusion", into=colour))
         optional("ao_strength", colour)
@@ -1014,7 +1021,7 @@ class MaterialEditor(QDialog):
         data = self.app.document_data({}) or {}
         return dict(data.get("materials") or {})
 
-    def _store(self, name, spec):
+    def _store(self, name, spec, more=()):
         data = self.app.document_data({}) or {}
         mats = dict(data.get("materials") or {})
         if spec is None:
@@ -1022,7 +1029,7 @@ class MaterialEditor(QDialog):
         else:
             mats[name] = spec
         data["materials"] = mats
-        studio_data.write(self.app, data)
+        studio_data.write(self.app, data, more)
 
     def texture_set(self, name):
         """The companion maps of the material's picture (pbr.find_maps), or None;
@@ -1995,11 +2002,13 @@ class MaterialEditor(QDialog):
         self.lock_box.setVisible(self._locked)
         if self._locked:
             for w in (self.preset, self.kind, self.water_body, self.reset_btn, self.map_size, self.image_adj, self.untile,
+                      self.double_sided,
                       *self.sliders.values(), *self.maps.values(), *self.map_toggles.values(),
                       *(self.blocks[k].reset for k in MV.OPTIONAL)):
                 w.setEnabled(False)
         else:
             for w in (self.preset, self.kind, self.water_body, self.reset_btn, self.map_size, self.image_adj, self.untile,
+                      self.double_sided,
                       *self.sliders.values(), *self.maps.values(), *self.map_toggles.values(),
                       *(self.blocks[k].reset for k in MV.OPTIONAL)):
                 w.setEnabled(True)
@@ -2031,6 +2040,7 @@ class MaterialEditor(QDialog):
         self.del_btn.setToolTip(tr("Take this material out of the drawing.") if unused else
                                 tr("Take this material out of the drawing. Only one that nothing is painted with."))
         for w in (self.preset, self.kind, self.water_body, self.reset_btn, self.map_size, self.image_adj, self.untile,
+                      self.double_sided,
                   *self.sliders.values(), *self.maps.values()):
             w.setEnabled(enabled)
         self.title.setText(name or tr("No material is used in the model."))
@@ -2079,6 +2089,7 @@ class MaterialEditor(QDialog):
         self.image_adj.set_reference(colour_scale.main_colour_of_file(picture) if picture else
                                      (getattr(mat, "color", None) if mat is not None else None))
         self.untile.setChecked(bool(spec.get("untile")))
+        self.double_sided.setChecked(bool(spec.get("double_sided")))
         if spec.get("image"):
             self.cards["image"][0].set_open(True)
         size = next((m.get("size") for m in maps.values() if m and m.get("size")), 1.0)
@@ -2124,7 +2135,8 @@ class MaterialEditor(QDialog):
 
     def _kind_changed(self, *_a):
         """Choosing Water gives it waves to start with (Relief 0 would be a flat mirror),
-        and Water or Glass a transparency to start with (opaque would hide the point)."""
+        and Water or Glass a transparency to start with (opaque would hide the point). A new
+        glass is double-sided: panes are mostly drawn as one face. Those there were keep what they have."""
         kind = self.kind.currentData()
         prev, self._prev_kind = getattr(self, "_prev_kind", None), kind
         if (not self._loading and prev in M.DEFAULT_TRANSPARENCY and kind not in M.DEFAULT_TRANSPARENCY
@@ -2145,6 +2157,8 @@ class MaterialEditor(QDialog):
             self._loading = False
             self._opacity_timer.start()
         was, self._loading = self._loading, True
+        if not was and kind == "glass" and prev != "glass":
+            self.double_sided.setChecked(True)
         for key in MV.OPTIONAL:                      # an automatic one rests where this type has it
             if key not in self._extra and key in self.sliders:
                 self._set_slider(key, self._optional_rest(key, kind))
@@ -2265,6 +2279,8 @@ class MaterialEditor(QDialog):
             return
         spec = M.PRESETS[key][1]
         self._loading = True
+        if spec.get("type") == "glass" and self.kind.currentData() != "glass":
+            self.double_sided.setChecked(True)         # (a new glass, as in _kind_changed)
         self.kind.setCurrentIndex(max(0, self.kind.findData(spec.get("type", "generic"))))
         for k, *_r in _FIELDS:
             self._set_slider(k, spec.get(k, M.DEFAULT.get(k, 0.0)))
@@ -2308,6 +2324,8 @@ class MaterialEditor(QDialog):
             spec["grass_density"] = round(self._get("grass_density"), 1)
         if spec["type"] == "glass":
             spec["transparency"] = self._get("transparency")
+            if self.double_sided.isChecked():
+                spec["double_sided"] = True
         maps = {}
         for key, row in self.maps.items():
             if f"map:{key}" not in kind_maps:      # another type's map: the render ignores it
@@ -2363,9 +2381,15 @@ class MaterialEditor(QDialog):
         self._pending = None
         specs = self.specs()
         if specs.get(name) != spec:            # (the transparency of most types is the model's alone)
+            more = ()
+            if spec.get("double_sided") and not (specs.get(name) or {}).get("double_sided"):
+                same, others = opacity_mod.same_on_the_back(self.app.scene, name)      # in the model too, in one undo step
+                more = (same,) if same is not None else ()
+                if others:
+                    self.hint.setText(tr("{n} faces have another material on their back: it stays as it is.", n=others))
             specs[name] = spec
             self._shown_specs = _signature(specs)      # what the window shows already: it is not filled in again
-            self._store(name, spec)
+            self._store(name, spec, more)
         self._mark(name, True)
         self._request_sample()
 
